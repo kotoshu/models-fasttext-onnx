@@ -214,9 +214,25 @@ def context_ids(sentence: str, idx: int, vocab: dict[str, int], exclude: str) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", required=True)
-    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural"], default="cosine")
+    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll"], default="cosine")
     parser.add_argument("--clean-sample", type=int, default=4000)
+    parser.add_argument("--pll-model", default="distilroberta-base",
+                        help="masked-LM checkpoint for --scorer pll")
+    parser.add_argument("--pll-device", default="auto")
+    parser.add_argument("--pll-batch", type=int, default=256)
+    parser.add_argument("--out", default=None, help="probe JSON path (default: eval/realword/<lang>.probe.<scorer>.json)")
+    parser.add_argument("--progress", type=int, default=2000,
+                        help="stderr progress line every N instances (0 = off)")
+    parser.add_argument("--pair-limit", type=int, default=0,
+                        help="score only the first N pairs (smoke run; 0 = all)")
     args = parser.parse_args()
+
+    import time as _time
+    _t0 = _time.time()
+
+    def _tick(label, i):
+        if args.progress > 0 and i % args.progress == 0:
+            print(f"[{_time.time() - _t0:7.1f}s] {label} {i}", file=sys.stderr, flush=True)
 
     vocab, raw, normalized = load_tier(args.lang)
     if args.scorer == "skipgram":
@@ -228,24 +244,48 @@ def main() -> int:
                               vocab_size=max(vocab.values()) + 1, alpha=0.4)
     elif args.scorer == "neural":
         scorer = _NeuralScorer(REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.ctx-neural.onnx", vocab)
+    elif args.scorer == "pll":
+        from realword_pll import MlmPllScorer
+        scorer = MlmPllScorer(args.pll_model, device=args.pll_device,
+                              batch_size=args.pll_batch)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
+    word_level = hasattr(scorer, "margins_ctx_words")
 
     confusion = json.loads((REPO_ROOT / f"eval/confusion/{args.lang}.json").read_text())["table"]
     realword = json.loads((REPO_ROOT / f"eval/realword/{args.lang}.json").read_text())
     clean_lines = (REPO_ROOT / f"eval/realword/{args.lang}.clean.jsonl").read_text().splitlines()
 
     # ---- recall side -------------------------------------------------
-    n_instances = covered = 0
+    n_instances = covered = n_unmatched = 0
     margins_all: list[float] = []    # max over candidates (flag decision)
     margins_true: list[float] = []   # margin of the true correction
-    for pair in realword["pairs"]:
+    pairs = realword["pairs"][:args.pair_limit] if args.pair_limit else realword["pairs"]
+    for pair in pairs:
         typo, correction = pair["typo"], pair["correction"]
         if typo not in vocab or correction not in vocab:
             continue
         candidates = [w for w in confusion.get(typo, {}) if w in vocab and w != typo]
         true_pos = candidates.index(correction) if correction in candidates else None
         for ctx_info in pair["contexts"]:
+            if word_level:
+                # sentence-level scorer: no fastText context needed; an
+                # instance whose idx token is not the typo is unscoreable
+                n_instances += 1
+                _tick("recall", n_instances)
+                if true_pos is not None:
+                    covered += 1
+                if not candidates:
+                    continue
+                marg = scorer.margins_ctx_words(
+                    typo, candidates, ctx_info["sentence"], ctx_info["idx"])
+                if marg is None:
+                    n_unmatched += 1
+                    continue
+                margins_all.append(float(marg.max()))
+                if true_pos is not None:
+                    margins_true.append(float(marg[true_pos]))
+                continue
             ctx = (adjacent_ids(ctx_info["sentence"], ctx_info["idx"], vocab)
                    if args.scorer == "ctxlm"
                    else context_ids(ctx_info["sentence"], ctx_info["idx"], vocab, typo))
@@ -269,6 +309,7 @@ def main() -> int:
     rng = np.random.default_rng(42)
     sample = rng.choice(len(clean_lines), size=min(args.clean_sample, len(clean_lines)), replace=False)
     fp_margins: list[float] = []
+    fp_seen = 0
     for si in sample:
         sentence = clean_lines[si]
         for idx, raw_tok in enumerate(sentence.split()):
@@ -276,6 +317,16 @@ def main() -> int:
             if not tok or tok not in vocab or tok not in confusion:
                 continue
             candidates = [w for w in confusion[tok] if w in vocab and w != tok]
+            if word_level:
+                if not candidates:
+                    continue
+                fp_seen += 1
+                _tick("clean", fp_seen)
+                marg = scorer.margins_ctx_words(tok, candidates, sentence, idx)
+                if marg is None:
+                    continue
+                fp_margins.append(float(marg.max()))
+                continue
             ctx = (adjacent_ids(sentence, idx, vocab)
                    if args.scorer == "ctxlm"
                    else context_ids(sentence, idx, vocab, tok))
@@ -304,20 +355,24 @@ def main() -> int:
     doc = {
         "language": args.lang,
         "scorer": args.scorer,
+        **({"model": args.pll_model} if args.scorer == "pll" else {}),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "coverage": {
             "n_instances": n_instances,
             "table_covered_instances": covered,
             "table_coverage": round(covered / n_instances, 4) if n_instances else None,
             "scoreable_instances": int(ma.size),
+            "unscoreable_instances": n_unmatched,
             "clean_eligible_tokens": int(mf.size),
         },
         "operating_points_fp_anchored": operating,
         "grid": grid,
     }
-    out = REPO_ROOT / f"eval/realword/{args.lang}.probe.{args.scorer}.json"
+    out = Path(args.out) if args.out else REPO_ROOT / f"eval/realword/{args.lang}.probe.{args.scorer}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1) + "\n")
     print(json.dumps(doc["coverage"]))
+    print(f"[{_time.time() - _t0:.1f}s] wrote {out}")
     print(f"{'tau':>8} {'flag%':>7} {'true-top%':>9} {'fp%':>6}")
     for r in operating:
         print(f"{r['tau']:>8} {r['flag_rate_scoreable']*100:>6.1f}% {r['recall_true_correction_top']*100:>8.1f}% {r['fp_rate']*100:>5.1f}%")
