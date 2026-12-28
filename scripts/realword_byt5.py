@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import re
 
+from transformers.modeling_outputs import BaseModelOutput
+
 _CORE = re.compile(r"[A-Za-z]+")
 SENTINEL = "<extra_id_0>"
 
@@ -29,7 +31,6 @@ class Seq2seqByteScorer:
                  batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-        from transformers.modeling_outputs import BaseModelOutput
 
         self.torch = torch
         # MrT5 ships config + modeling code only; its card says to use the
