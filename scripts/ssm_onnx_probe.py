@@ -124,11 +124,15 @@ def run_ort(path: Path, vocab_size: int, ref) -> dict:
 
 def probe_mamba(model_id: str, workdir: Path) -> dict:
     rec = {"model": model_id, "routes": {}}
+    import numpy as np
+
     torch, model = load_torch(model_id)
     vocab = int(getattr(model.config, "vocab_size", 50277))
     rec["params_m"] = round(sum(p.numel() for p in model.parameters()) / 1e6, 1)
     rec["vocab_size"] = vocab
-    ids = [[3] * SEQ_LENS[0]]
+    # the SAME seeded draw run_ort feeds the session at length 16 — the
+    # torch-vs-ORT diff is only meaningful on identical inputs
+    ids = np.random.default_rng(0).integers(0, vocab, size=(1, SEQ_LENS[0]))
     with torch.no_grad():
         ref = model(input_ids=torch.tensor(ids)).logits.numpy()
 
