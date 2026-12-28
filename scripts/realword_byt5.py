@@ -18,8 +18,6 @@ from __future__ import annotations
 
 import re
 
-from transformers.modeling_outputs import BaseModelOutput
-
 _CORE = re.compile(r"[A-Za-z]+")
 SENTINEL = "<extra_id_0>"
 
@@ -89,9 +87,7 @@ class Seq2seqByteScorer:
         start, end = span
         torch = self.torch
         enc_ids = self.tok(sentence[:start] + SENTINEL + sentence[end:])["input_ids"]
-        enc = torch.tensor([enc_ids], dtype=torch.long, device=self.device)
-        with torch.no_grad():
-            hidden = self.model.get_encoder()(input_ids=enc).last_hidden_state
+        enc = torch.tensor(enc_ids, dtype=torch.long, device=self.device)
 
         scored = {}
         batchable = []
@@ -111,13 +107,14 @@ class Seq2seqByteScorer:
                 dec[i, :len(labels) - 1] = torch.tensor(labels[:-1])
                 tgt[i, :len(labels)] = torch.tensor(labels)
             dec, tgt = dec.to(self.device), tgt.to(self.device)
-            # MrT5's forward reads encoder_outputs.last_hidden_state (attribute,
-            # not tuple index) — hand it a BaseModelOutput
-            enc_out = BaseModelOutput(last_hidden_state=hidden.expand(len(chunk), -1, -1))
+            # MrT5's decoder reads a custom encoder-output object
+            # (delete_gate_mask), so each chunk runs through the model's own
+            # encoder — cheap next to the candidate batch
+            enc_b = enc.unsqueeze(0).expand(len(chunk), -1)
             with torch.no_grad():
-                out = self.model(encoder_outputs=enc_out,
-                                 attention_mask=torch.ones(hidden.shape[:2], dtype=torch.long,
-                                                           device=self.device).expand(len(chunk), -1),
+                out = self.model(input_ids=enc_b,
+                                 attention_mask=torch.ones(enc_b.shape, dtype=torch.long,
+                                                           device=self.device),
                                  decoder_input_ids=dec)
             logp = torch.log_softmax(out.logits.float(), dim=-1)
             tok_lp = logp.gather(-1, tgt.clamp_min(0).unsqueeze(-1)).squeeze(-1)
