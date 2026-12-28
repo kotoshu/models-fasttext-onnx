@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import time
 import traceback
@@ -30,8 +31,10 @@ ROUNDS = 5
 
 
 def _err(exc: BaseException) -> str:
-    tail = traceback.format_exception_only(type(exc), exc)[-1].strip()
-    return f"{type(exc).__name__}: {tail}"[:400]
+    """Last 900 chars of the full traceback — chained causes included."""
+    text = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text).strip()
+    return text[-900:]
 
 
 def load_torch(model_id: str):
@@ -53,22 +56,25 @@ def export_optimum(model_id: str, outdir: Path) -> list[Path]:
     return files
 
 
-def export_torch_trace(torch, model, ids, path: Path, opset: int) -> list[Path]:
+def export_torch_trace(torch, model, ids, outdir: Path, opset: int,
+                       dynamic: bool = True) -> list[Path]:
+    path = outdir / "model.onnx"
+    kw = {"dynamic_axes": {"input_ids": {1: "seq"}, "logits": {1: "seq"}}} if dynamic else {}
     torch.onnx.export(
         model, (torch.tensor(ids),), str(path),
         input_names=["input_ids"], output_names=["logits"],
-        opset_version=opset,
-        dynamic_axes={"input_ids": {1: "seq"}, "logits": {1: "seq"}},
+        opset_version=opset, **kw,
     )
     return [path]
 
 
-def export_torch_dynamo(torch, model, ids, path: Path) -> list[Path]:
+def export_torch_dynamo(torch, model, ids, outdir: Path) -> list[Path]:
+    path = outdir / "model.onnx"
     dim = torch.export.Dim("seq")
     torch.onnx.export(
         model, (torch.tensor(ids),), str(path),
         input_names=["input_ids"], output_names=["logits"],
-        dynamo=True, dynamic_shapes={"input_ids": {1: dim}, "logits": {1: dim}},
+        dynamo=True, dynamic_shapes={"input_ids": {1: dim}},
     )
     return [path]
 
@@ -128,13 +134,16 @@ def probe_mamba(model_id: str, workdir: Path) -> dict:
 
     routes = {
         "optimum": lambda p: export_optimum(model_id, p),
-        "torch_trace": lambda p: export_torch_trace(torch, model, ids, p, 17),
         "torch_dynamo": lambda p: export_torch_dynamo(torch, model, ids, p),
+        "torch_trace_dynamic": lambda p: export_torch_trace(torch, model, ids, p, 17, dynamic=True),
+        "torch_trace_static": lambda p: export_torch_trace(torch, model, ids, p, 17, dynamic=False),
     }
     for name, fn in routes.items():
         entry = {}
         try:
-            files = fn(workdir / name)
+            target = workdir / name
+            target.mkdir(parents=True, exist_ok=True)
+            files = fn(target)
             path = sorted(files, key=lambda p: p.stat().st_size)[-1]
             entry["file"] = path.name
             entry["size_mb"] = round(path.stat().st_size / 1e6, 1)
