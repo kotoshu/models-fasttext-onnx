@@ -19,3 +19,65 @@ The real-word class (where we trail Hunspell on es/fr) needs a neural ranker tha
 ## Consumers
 
 The real-word class; es/fr top-1; the kotoshu-rs engine parity roadmap.
+
+## S2b: Levenshtein-Transformer edit decoder — design record (kotoshu/kotoshu#436, 2026-12-28)
+
+### Decision asked
+
+Whether the decoder shape for a supervised corrector is the shipped GECToR
+tagger (one-shot per-token labels, re-encoded every decode round) or a
+parallel edit decoder (Levenshtein-Transformer style: deletion head +
+slot-based insertion head, 1-3 refinement rounds).
+
+### Evidence
+
+- Levenshtein Transformer (Gu, Wang, Zhao, NeurIPS 2019) with knowledge
+  distillation: 1-3 refinement iterations, ~40-60% latency reduction over
+  autoregressive decoding.
+- FELIX (Mallinson et al., ACL 2020): tagger + pointer-based insertion.
+- EDITOR (Reid & Zhong, 2021): edit-weighted dynamic programming.
+- 2025 parallel-decoding survey (arXiv:2508.08712): 1.8-32x speedups for
+  edit/parallel paradigms vs autoregressive.
+- Our tagger decodes with ROUNDS=4 full encoder passes over the re-edited
+  sentence; a LevT-style head replaces the repeated full encodes with one
+  encode and cheap refine passes.
+
+### Shape (scoped)
+
+- Encoder: the shipped tagger's encoder family and tokenizer
+  (roberta-base / deberta-v3-base / mdeberta-v3-base per language). Word
+  states = mean of the word's subword states (fast tokenizer word_ids).
+- Heads, one pass per round over word states h_1..h_T:
+  - deletion: 1 logit per source word (sigmoid, threshold 0.5)
+  - insertion gate: 1 logit per slot s in 0..T (slot 0 = before word 1,
+    slot i = after word i-1), anchored on h_{i-1}; a learnable start
+    vector for slot 0
+  - insertion token: softmax over the insertion vocabulary (top-K words
+    seen as oracle insertions, K default 2000, 0 reserved for OOV)
+  - confusion slate: when a slot's word is a real-word candidate the
+    insertion distribution is masked to the slate — out-of-slate output
+    is impossible by construction
+- Refinement: hypothesis <- apply(predict(hypothesis)); re-encode;
+  R in {1, 2, 3}. Training is imitation: per round, the oracle comes from
+  a Levenshtein alignment of the current hypothesis to the clean target
+  (substitution = delete + insert; one insertion per slot per round;
+  the remaining edits are the next round's oracle). Classic dual-policy
+  (self-rollout) learning is left out of the prototype.
+- Data: the gector jsonl the tagger trains on (`labels_to_tgt` reconstructs
+  the target words from GECToR labels: KEEP/DELETE/REPLACE/APPEND/MERGE and
+  the CASE transforms; VERB transforms are kept verbatim by the prototype);
+  the teacher corpus of #425 and the shipped tagger's edit distribution can
+  be mixed in for distillation.
+
+### Prototype
+
+`scripts/train_levt_hf.py`: trains the model above on an en gector slice,
+reports held-out token-level P/R/F0.5 (gold_score edit metric) and
+per-round decode latency. Smoke numbers are recorded on #436.
+
+### Adoption gate
+
+Adopt only on a frozen-gate win against the tagger on the same slice and
+encoder: F0.5 >= tagger and latency per round <= the tagger's 4-round
+decode. The prototype is not adopted until that gate clears.
+
