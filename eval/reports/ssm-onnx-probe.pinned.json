@@ -1,0 +1,402 @@
+{
+ "generated_at": "2026-12-28T02:25:57Z",
+ "cpu_threads": 32,
+ "models": [
+  {
+   "model": "state-spaces/mamba-130m-hf",
+   "routes": {
+    "optimum": {
+     "ok": false,
+     "error": "py\", line 52, in export_optimum\n    main_export(model_id, str(outdir), task=\"text-generation\", trust_remote_code=True)\n  File \"/usr/local/lib/python3.12/site-packages/optimum/exporters/onnx/__main__.py\", line 375, in main_export\n    onnx_export_from_model(\n  File \"/usr/local/lib/python3.12/site-packages/optimum/exporters/onnx/convert.py\", line 1033, in onnx_export_from_model\n    raise ValueError(\nValueError: Trying to export a mamba model, that is a custom or unsupported architecture, but no custom onnx configuration was passed as `custom_onnx_configs`. Please refer to https://huggingface.co/docs/optimum/main/en/exporters/onnx/usage_guides/export_a_model#custom-export-of-transformers-models for an example on how to export custom models. Please open an issue at https://github.com/huggingface/optimum/issues if you would like the model type mamba to be supported natively in the ONNX export."
+    },
+    "torch_dynamo": {
+     "file": "model.onnx",
+     "size_mb": 86.6,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 18
+      },
+      "n_nodes": 52603,
+      "ops": {
+       "Constant": 17524,
+       "Cast": 13228,
+       "Reshape": 12697,
+       "Slice": 4224,
+       "Gather": 1537,
+       "Unsqueeze": 960,
+       "Mul": 626,
+       "Add": 481,
+       "MatMul": 481,
+       "Transpose": 193,
+       "SequenceAt": 120,
+       "CastLike": 72,
+       "SplitToSequence": 48,
+       "Concat": 48,
+       "Sigmoid": 48,
+       "Exp": 48,
+       "Pow": 25,
+       "ReduceMean": 25,
+       "Sqrt": 25,
+       "Reciprocal": 25,
+       "Expand": 24,
+       "Conv": 24,
+       "Softplus": 24,
+       "Div": 24,
+       "Greater": 24
+      }
+     },
+     "ort": {
+      "inputs": [
+       [
+        "input_ids",
+        [
+         1,
+         16
+        ],
+        "tensor(int64)"
+       ]
+      ],
+      "outputs": [
+       [
+        "logits",
+        [
+         1,
+         16,
+         50280
+        ],
+        "tensor(float)"
+       ]
+      ],
+      "latency_ms": {
+       "16": 58.6,
+       "64": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 64 Expected: 16\n Please fix either the inputs/outputs or the model."
+       },
+       "256": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 256 Expected: 16\n Please fix either the inputs/outputs or the model."
+       }
+      },
+      "max_abs_diff_vs_torch": 0.001251220703125
+     },
+     "ok": true
+    },
+    "torch_trace_dynamic": {
+     "file": "model.onnx",
+     "size_mb": 672.2,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 17
+      },
+      "n_nodes": 6681,
+      "ops": {
+       "Gather": 1609,
+       "Constant": 1340,
+       "Unsqueeze": 936,
+       "Mul": 650,
+       "Cast": 532,
+       "Add": 505,
+       "MatMul": 481,
+       "Transpose": 96,
+       "Shape": 72,
+       "Slice": 72,
+       "Div": 49,
+       "Concat": 48,
+       "Sigmoid": 48,
+       "Exp": 48,
+       "Pow": 25,
+       "ReduceMean": 25,
+       "Sqrt": 25,
+       "ConstantOfShape": 24,
+       "Conv": 24,
+       "Split": 24,
+       "Softplus": 24,
+       "Neg": 24
+      }
+     },
+     "ort": {
+      "inputs": [
+       [
+        "input_ids",
+        [
+         1,
+         "seq"
+        ],
+        "tensor(int64)"
+       ]
+      ],
+      "outputs": [
+       [
+        "logits",
+        [
+         "Castlogits_dim_0",
+         16,
+         50280
+        ],
+        "tensor(float)"
+       ]
+      ],
+      "latency_ms": {
+       "16": 58.3,
+       "64": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.Fail: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Add node. Name:'/backbone/layers.0/mixer/Add_17' Status Message: /onnxruntime_src/onnxruntime/core/providers/cpu/math/element_wise_ops.h:563 void onnxruntime::BroadcastIterator::Init(ptrdiff_t, ptrdiff_t) axis == 1 || axis == largest was false. Attempting to broadcast an axis by a dimension other than 1. 16 by 64"
+       },
+       "256": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.Fail: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Add node. Name:'/backbone/layers.0/mixer/Add_17' Status Message: /onnxruntime_src/onnxruntime/core/providers/cpu/math/element_wise_ops.h:563 void onnxruntime::BroadcastIterator::Init(ptrdiff_t, ptrdiff_t) axis == 1 || axis == largest was false. Attempting to broadcast an axis by a dimension other than 1. 16 by 256"
+       }
+      },
+      "max_abs_diff_vs_torch": 0.0009946823120117188
+     },
+     "ok": true
+    },
+    "torch_trace_static": {
+     "file": "model.onnx",
+     "size_mb": 674.5,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 17
+      },
+      "n_nodes": 6393,
+      "ops": {
+       "Gather": 1561,
+       "Constant": 1244,
+       "Unsqueeze": 888,
+       "Mul": 650,
+       "Cast": 532,
+       "Add": 505,
+       "MatMul": 481,
+       "Transpose": 96,
+       "Slice": 72,
+       "Div": 49,
+       "Sigmoid": 48,
+       "Exp": 48,
+       "Pow": 25,
+       "ReduceMean": 25,
+       "Sqrt": 25,
+       "Shape": 24,
+       "Conv": 24,
+       "Split": 24,
+       "Softplus": 24,
+       "Neg": 24,
+       "Concat": 24
+      }
+     },
+     "ort": {
+      "inputs": [
+       [
+        "input_ids",
+        [
+         1,
+         16
+        ],
+        "tensor(int64)"
+       ]
+      ],
+      "outputs": [
+       [
+        "logits",
+        [
+         1,
+         16,
+         50280
+        ],
+        "tensor(float)"
+       ]
+      ],
+      "latency_ms": {
+       "16": 51.1,
+       "64": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 64 Expected: 16\n Please fix either the inputs/outputs or the model."
+       },
+       "256": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 256 Expected: 16\n Please fix either the inputs/outputs or the model."
+       }
+      },
+      "max_abs_diff_vs_torch": 0.0009946823120117188
+     },
+     "ok": true
+    }
+   },
+   "params_m": 129.1,
+   "vocab_size": 50280
+  },
+  {
+   "model": "AntonV/mamba2-130m-hf",
+   "routes": {
+    "optimum": {
+     "ok": false,
+     "error": "\", line 52, in export_optimum\n    main_export(model_id, str(outdir), task=\"text-generation\", trust_remote_code=True)\n  File \"/usr/local/lib/python3.12/site-packages/optimum/exporters/onnx/__main__.py\", line 375, in main_export\n    onnx_export_from_model(\n  File \"/usr/local/lib/python3.12/site-packages/optimum/exporters/onnx/convert.py\", line 1033, in onnx_export_from_model\n    raise ValueError(\nValueError: Trying to export a mamba2 model, that is a custom or unsupported architecture, but no custom onnx configuration was passed as `custom_onnx_configs`. Please refer to https://huggingface.co/docs/optimum/main/en/exporters/onnx/usage_guides/export_a_model#custom-export-of-transformers-models for an example on how to export custom models. Please open an issue at https://github.com/huggingface/optimum/issues if you would like the model type mamba2 to be supported natively in the ONNX export."
+    },
+    "torch_dynamo": {
+     "file": "model.onnx",
+     "size_mb": 25.2,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 18
+      },
+      "n_nodes": 14875,
+      "ops": {
+       "Constant": 4996,
+       "Cast": 2884,
+       "Reshape": 2641,
+       "Slice": 792,
+       "Mul": 458,
+       "Unsqueeze": 456,
+       "Concat": 288,
+       "CastLike": 240,
+       "Transpose": 217,
+       "Expand": 216,
+       "Add": 145,
+       "SequenceAt": 144,
+       "Pad": 144,
+       "ReduceSum": 144,
+       "Exp": 120,
+       "Where": 120,
+       "Trilu": 96,
+       "Not": 96,
+       "CumSum": 72,
+       "Pow": 49,
+       "ReduceMean": 49,
+       "Sqrt": 49,
+       "Reciprocal": 49,
+       "MatMul": 49,
+       "SplitToSequence": 48
+      }
+     },
+     "ort": {
+      "inputs": [
+       [
+        "input_ids",
+        [
+         1,
+         16
+        ],
+        "tensor(int64)"
+       ]
+      ],
+      "outputs": [
+       [
+        "logits",
+        [
+         1,
+         16,
+         50288
+        ],
+        "tensor(float)"
+       ]
+      ],
+      "latency_ms": {
+       "16": 3437.7,
+       "64": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 64 Expected: 16\n Please fix either the inputs/outputs or the model."
+       },
+       "256": {
+        "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 110, in run_ort\n    out = sess.run(None, {\"input_ids\": ids})[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 406, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input_ids for the following indices\n index: 1 Got: 256 Expected: 16\n Please fix either the inputs/outputs or the model."
+       }
+      },
+      "max_abs_diff_vs_torch": 0.00026702880859375
+     },
+     "ok": true
+    },
+    "torch_trace_dynamic": {
+     "file": "model.onnx",
+     "size_mb": 672.9,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 17
+      },
+      "n_nodes": 15240,
+      "ops": {
+       "Constant": 6779,
+       "Unsqueeze": 1560,
+       "Shape": 744,
+       "Concat": 720,
+       "Cast": 700,
+       "Gather": 649,
+       "Reshape": 552,
+       "Mul": 482,
+       "Slice": 384,
+       "Transpose": 312,
+       "ConstantOfShape": 312,
+       "Add": 265,
+       "Sub": 240,
+       "Pad": 144,
+       "Where": 144,
+       "ReduceSum": 144,
+       "Exp": 120,
+       "Expand": 96,
+       "Trilu": 96,
+       "Not": 96,
+       "Div": 73,
+       "CumSum": 72,
+       "Pow": 49,
+       "ReduceMean": 49,
+       "Sqrt": 49
+      }
+     },
+     "ok": false,
+     "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 694, in __init__\n    self._create_inference_session(providers, provider_options, disabled_optimizers)\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 753, in _create_inference_session\n    sess = C.InferenceSession(session_options, self._model_path, True, self._read_config_from_model)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.Fail: [ONNXRuntimeError] : 1 : FAIL : Load model from /tmp/ssm-probe/AntonV__mamba2-130m-hf/torch_trace_dynamic/model.onnx failed:Node (/backbone/layers.0/mixer/Transpose_9) Op (Transpose) [TypeInferenceError] Invalid attribute perm {0, -2, -1, 1}, input shape = {0, 0, 0, 0}"
+    },
+    "torch_trace_static": {
+     "file": "model.onnx",
+     "size_mb": 672.9,
+     "graph": {
+      "opset_import": {
+       "ai.onnx": 17
+      },
+      "n_nodes": 15183,
+      "ops": {
+       "Constant": 6757,
+       "Unsqueeze": 1547,
+       "Shape": 741,
+       "Concat": 715,
+       "Cast": 698,
+       "Gather": 646,
+       "Reshape": 552,
+       "Mul": 482,
+       "Slice": 384,
+       "Transpose": 312,
+       "ConstantOfShape": 312,
+       "Add": 260,
+       "Sub": 237,
+       "Pad": 144,
+       "Where": 144,
+       "ReduceSum": 144,
+       "Exp": 120,
+       "Expand": 96,
+       "Trilu": 96,
+       "Not": 96,
+       "Div": 72,
+       "CumSum": 72,
+       "Pow": 49,
+       "ReduceMean": 49,
+       "Sqrt": 49
+      }
+     },
+     "ok": false,
+     "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 694, in __init__\n    self._create_inference_session(providers, provider_options, disabled_optimizers)\n  File \"/usr/local/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 753, in _create_inference_session\n    sess = C.InferenceSession(session_options, self._model_path, True, self._read_config_from_model)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.Fail: [ONNXRuntimeError] : 1 : FAIL : Load model from /tmp/ssm-probe/AntonV__mamba2-130m-hf/torch_trace_static/model.onnx failed:Node (/backbone/layers.0/mixer/Transpose_9) Op (Transpose) [TypeInferenceError] Invalid attribute perm {0, -2, -1, 1}, input shape = {0, 0, 0, 0}"
+    }
+   },
+   "params_m": 129.0,
+   "vocab_size": 50288
+  },
+  {
+   "model": "BlinkDL/rwkv7-g1",
+   "routes": {
+    "rwkv_onnx": {
+     "ok": false,
+     "error": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 188, in probe_rwkv\n    from rwkv.onnx import export_onnx  # type: ignore\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'rwkv.onnx'"
+    }
+   },
+   "weights_file": "rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+   "weights": "/root/.cache/huggingface/hub/models--BlinkDL--rwkv7-g1/snapshots/96d92e2a983931af2240fe145cb1f24805f2d63d/rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+   "rwkv_import": "ok"
+  }
+ ],
+ "onnxruntime": "1.32.0",
+ "torch": "2.6.0+cpu",
+ "transformers": "4.50.3",
+ "optimum": "?",
+ "optimum_onnx": "Traceback (most recent call last):\n  File \"/repo/scripts/ssm_onnx_probe.py\", line 223, in main\n    mod_obj = __import__(mod)\n              ^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'optimum_onnx'",
+ "onnx": "1.24.0",
+ "onnxscript": "0.7.2"
+}
