@@ -230,6 +230,9 @@ def main() -> int:
     parser.add_argument("--out", default=None, help="probe JSON path (default: eval/realword/<lang>.probe.<scorer>.json)")
     parser.add_argument("--progress", type=int, default=2000,
                         help="stderr progress line every N instances (0 = off)")
+    parser.add_argument("--dump-rows", default=None,
+                        help="npz path: dump per-instance candidate margins for offline "
+                             "blending (word-level scorers)")
     parser.add_argument("--pair-limit", type=int, default=0,
                         help="score only the first N pairs (smoke run; 0 = all)")
     args = parser.parse_args()
@@ -270,6 +273,7 @@ def main() -> int:
 
     # ---- recall side -------------------------------------------------
     n_instances = covered = n_unmatched = 0
+    dump_kind, dump_key, dump_true, dump_marg = [], [], [], []
     margins_all: list[float] = []    # max over candidates (flag decision)
     margins_true: list[float] = []   # margin of the true correction
     pairs = realword["pairs"][:args.pair_limit] if args.pair_limit else realword["pairs"]
@@ -297,6 +301,10 @@ def main() -> int:
                 margins_all.append(float(marg.max()))
                 if true_pos is not None:
                     margins_true.append(float(marg[true_pos]))
+                if args.dump_rows:
+                    dump_kind.append(0); dump_key.append(typo)
+                    dump_true.append(true_pos if true_pos is not None else -1)
+                    dump_marg.append(marg)
                 continue
             ctx = (adjacent_ids(ctx_info["sentence"], ctx_info["idx"], vocab)
                    if args.scorer == "ctxlm"
@@ -338,6 +346,9 @@ def main() -> int:
                 if marg is None:
                     continue
                 fp_margins.append(float(marg.max()))
+                if args.dump_rows:
+                    dump_kind.append(1); dump_key.append(tok)
+                    dump_true.append(-1); dump_marg.append(marg)
                 continue
             ctx = (adjacent_ids(sentence, idx, vocab)
                    if args.scorer == "ctxlm"
@@ -363,6 +374,17 @@ def main() -> int:
 
     grid = [at(t) for t in TAUS]
     operating = [at(np.quantile(mf, q)) for q in FP_ANCHORS] if mf.size else []
+
+    if args.dump_rows:
+        offs = np.cumsum([0] + [len(m) for m in dump_marg]).astype(np.int64)
+        np.savez(args.dump_rows,
+                 kind=np.array(dump_kind, dtype=np.int8),
+                 key=np.array(dump_key, dtype=object),
+                 true_pos=np.array(dump_true, dtype=np.int32),
+                 offsets=offs,
+                 margins=(np.concatenate(dump_marg).astype(np.float32)
+                          if dump_marg else np.zeros(0, np.float32)))
+        print(f"dumped {len(dump_kind)} rows -> {args.dump_rows}")
 
     doc = {
         "language": args.lang,
