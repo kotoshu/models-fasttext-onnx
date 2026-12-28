@@ -31,7 +31,7 @@ class Seq2seqByteScorer:
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self.torch = torch
-        self.tok = AutoTokenizer.from_pretrained(model_name)
+        self.tok = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, trust_remote_code=True)
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
