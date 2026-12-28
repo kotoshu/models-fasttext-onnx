@@ -81,3 +81,29 @@ Adopt only on a frozen-gate win against the tagger on the same slice and
 encoder: F0.5 >= tagger and latency per round <= the tagger's 4-round
 decode. The prototype is not adopted until that gate clears.
 
+
+### Results (2026-12-28)
+
+Same slice, same encoder — en gector slice 30,000 train / 800 held-out rows,
+distilroberta-base.
+
+| | LevT prototype | GECToR tagger |
+|---|---|---|
+| P | 0.8941 | 0.698 |
+| R | 0.4083 | 0.5084 |
+| F0.5 | 0.7222 | 0.6496 |
+| train epochs | 1 | 6 (4 s1 + 2 s2) |
+| train wall | 301 s | 718 s |
+| latency batched (800) | 2.13 ms/sent | 3.79 ms/sent |
+| latency batch-1 | 8.77 ms/sent | 4.77 ms/sent |
+
+- Prototype smoke: 30,000 train rows, 1 epoch, batch 32, lr 5e-5, 2 decode
+  rounds, insertion vocab 2,000.
+- Tagger: standard recipe (4ep s1 + 2ep s2, batch 16, enc 1e-5 / head 1e-4,
+  5,000 labels), argmax decode up to 4 rounds (`scripts/eval_tagger_compare.py`).
+- Gate: F0.5 cleared (0.722 >= 0.650); latency at batch-1 NOT cleared
+  (8.77 vs 4.77 ms/sent — the prototype runs a fixed 2 rounds with no early
+  stop and its word pooling is a Python loop); batched it is cleared
+  (2.13 vs 3.79 ms/sent).
+- Verdict: not adopted; next: early stop + cheaper pooling, then a
+  compute-matched retrain.
