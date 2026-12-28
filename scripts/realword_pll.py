@@ -36,7 +36,7 @@ class MlmPllScorer:
     """
 
     def __init__(self, model_name="distilroberta-base", device="auto",
-                 batch_size=256, max_pieces=8):
+                 batch_size=256, max_pieces=8, amp=False):
         import torch
         from transformers import AutoModelForMaskedLM, AutoTokenizer
 
@@ -55,6 +55,7 @@ class MlmPllScorer:
         self.eos_id = sep_id if sep_id is not None else getattr(self.tok, "eos_token_id", None)
         self.batch_size = batch_size
         self.max_pieces = max_pieces
+        self.amp = amp and self.device.type == "cuda"  # bf16 autocast on GPU
         self._pieces_cache = {}
 
     # -- tokenization helpers ------------------------------------------
@@ -107,7 +108,11 @@ class MlmPllScorer:
             ids = ids.to(self.device)
             attn = (ids != self.pad_id).long()
             with torch.no_grad():
-                logits = self.model(input_ids=ids, attention_mask=attn).logits
+                if self.amp:
+                    with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                        logits = self.model(input_ids=ids, attention_mask=attn).logits
+                else:
+                    logits = self.model(input_ids=ids, attention_mask=attn).logits
             sel = logits[torch.arange(len(chunk), device=self.device),
                           torch.tensor(pos, device=self.device)].float()
             logp = torch.log_softmax(sel, dim=-1).cpu()

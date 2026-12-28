@@ -214,12 +214,17 @@ def context_ids(sentence: str, idx: int, vocab: dict[str, int], exclude: str) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", required=True)
-    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll"], default="cosine")
+    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll", "byt5"], default="cosine")
     parser.add_argument("--clean-sample", type=int, default=4000)
-    parser.add_argument("--pll-model", default="distilroberta-base",
-                        help="masked-LM checkpoint for --scorer pll")
+    parser.add_argument("--pll-model", default=None,
+                        help="checkpoint for --scorer pll (masked LM, default distilroberta-base) "
+                             "or --scorer byt5 (byte-level seq2seq, default stanfordnlp/mrt5-small)")
+    parser.add_argument("--byt5-length-norm", action="store_true",
+                        help="byt5: average byte log-probs instead of summing (per-byte score)")
     parser.add_argument("--pll-device", default="auto")
     parser.add_argument("--pll-batch", type=int, default=256)
+    parser.add_argument("--pll-amp", action="store_true",
+                        help="pll: bf16 autocast on CUDA (log-softmax stays fp32)")
     parser.add_argument("--out", default=None, help="probe JSON path (default: eval/realword/<lang>.probe.<scorer>.json)")
     parser.add_argument("--progress", type=int, default=2000,
                         help="stderr progress line every N instances (0 = off)")
@@ -246,8 +251,12 @@ def main() -> int:
         scorer = _NeuralScorer(REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.ctx-neural.onnx", vocab)
     elif args.scorer == "pll":
         from realword_pll import MlmPllScorer
-        scorer = MlmPllScorer(args.pll_model, device=args.pll_device,
-                              batch_size=args.pll_batch)
+        scorer = MlmPllScorer(args.pll_model or "distilroberta-base", device=args.pll_device,
+                              batch_size=args.pll_batch, amp=args.pll_amp)
+    elif args.scorer == "byt5":
+        from realword_byt5 import Seq2seqByteScorer
+        scorer = Seq2seqByteScorer(args.pll_model or "stanfordnlp/mrt5-small", device=args.pll_device,
+                                   batch_size=args.pll_batch, length_norm=args.byt5_length_norm)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")
@@ -355,7 +364,10 @@ def main() -> int:
     doc = {
         "language": args.lang,
         "scorer": args.scorer,
-        **({"model": args.pll_model} if args.scorer == "pll" else {}),
+        **({"model": args.pll_model or ("distilroberta-base" if args.scorer == "pll"
+                                        else "stanfordnlp/mrt5-small"),
+            "batch": args.pll_batch, "amp": bool(args.pll_amp)}
+           if args.scorer in ("pll", "byt5") else {}),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "coverage": {
             "n_instances": n_instances,
