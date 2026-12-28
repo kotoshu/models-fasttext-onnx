@@ -26,7 +26,8 @@ class Seq2seqByteScorer:
     """Byte-level candidate-minus-observed log-likelihood margins."""
 
     def __init__(self, model_name="stanfordnlp/mrt5-small", device="auto",
-                 batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None):
+                 batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None,
+                 amp=False):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
@@ -46,6 +47,13 @@ class Seq2seqByteScorer:
         self.batch_size = batch_size
         self.max_bytes = max_bytes
         self.length_norm = length_norm
+        self.amp = amp and self.device.type == "cuda"
+        # MrT5 raises when the delete gate masks every token (a training
+        # collapse guard). At inference we never hard-delete, so the check
+        # has no meaning — relax the threshold to disable it.
+        for module in self.model.modules():
+            if getattr(module, "deletion_threshold", None) is not None:
+                module.deletion_threshold = -1e9
         self._labels_cache = {}
 
     # -- helpers -------------------------------------------------------
@@ -79,6 +87,22 @@ class Seq2seqByteScorer:
 
     # -- scoring -------------------------------------------------------
 
+    @staticmethod
+    def _expand_encoder_output(out, n):
+        """Clone the single-sentence encoder output onto a batch of n."""
+        fields = {"last_hidden_state": out.last_hidden_state.expand(n, -1, -1)}
+        dgm = getattr(out, "delete_gate_mask", None)
+        if dgm is not None:
+            fields["delete_gate_mask"] = dgm.expand(n, *([-1] * (dgm.dim() - 1)))
+        return type(out)(**fields)
+
+    def _model_call(self, **kwargs):
+        torch = self.torch
+        if self.amp:
+            with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                return self.model(**kwargs)
+        return self.model(**kwargs)
+
     def score(self, sentence, idx, words):
         """{word: score} for each word of `words` at the sentence slot."""
         span = self._locate(sentence, idx)
@@ -87,7 +111,13 @@ class Seq2seqByteScorer:
         start, end = span
         torch = self.torch
         enc_ids = self.tok(sentence[:start] + SENTINEL + sentence[end:])["input_ids"]
-        enc = torch.tensor(enc_ids, dtype=torch.long, device=self.device)
+        enc = torch.tensor([enc_ids], dtype=torch.long, device=self.device)
+        # one encoder pass per instance, shared by every candidate chunk;
+        # MrT5's decoder reads a custom encoder-output object carrying
+        # delete_gate_mask, so the object is cloned per chunk, not rebuilt
+        with torch.no_grad():
+            enc_out = self.model.get_encoder()(input_ids=enc, return_dict=True)
+        enc_len = enc_out.last_hidden_state.shape[1]
 
         scored = {}
         batchable = []
@@ -107,15 +137,12 @@ class Seq2seqByteScorer:
                 dec[i, :len(labels) - 1] = torch.tensor(labels[:-1])
                 tgt[i, :len(labels)] = torch.tensor(labels)
             dec, tgt = dec.to(self.device), tgt.to(self.device)
-            # MrT5's decoder reads a custom encoder-output object
-            # (delete_gate_mask), so each chunk runs through the model's own
-            # encoder — cheap next to the candidate batch
-            enc_b = enc.unsqueeze(0).expand(len(chunk), -1)
+            n = len(chunk)
             with torch.no_grad():
-                out = self.model(input_ids=enc_b,
-                                 attention_mask=torch.ones(enc_b.shape, dtype=torch.long,
-                                                           device=self.device),
-                                 decoder_input_ids=dec)
+                out = self._model_call(encoder_outputs=self._expand_encoder_output(enc_out, n),
+                                       attention_mask=torch.ones(1, enc_len, dtype=torch.long,
+                                                                 device=self.device).expand(n, -1),
+                                       decoder_input_ids=dec)
             logp = torch.log_softmax(out.logits.float(), dim=-1)
             tok_lp = logp.gather(-1, tgt.clamp_min(0).unsqueeze(-1)).squeeze(-1)
             tok_lp = tok_lp.masked_fill(tgt.eq(-100), 0.0)
