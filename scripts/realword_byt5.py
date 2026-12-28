@@ -29,6 +29,7 @@ class Seq2seqByteScorer:
                  batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        from transformers.modeling_outputs import BaseModelOutput
 
         self.torch = torch
         # MrT5 ships config + modeling code only; its card says to use the
@@ -109,8 +110,11 @@ class Seq2seqByteScorer:
                 dec[i, :len(labels) - 1] = torch.tensor(labels[:-1])
                 tgt[i, :len(labels)] = torch.tensor(labels)
             dec, tgt = dec.to(self.device), tgt.to(self.device)
+            # MrT5's forward reads encoder_outputs.last_hidden_state (attribute,
+            # not tuple index) — hand it a BaseModelOutput
+            enc_out = BaseModelOutput(last_hidden_state=hidden.expand(len(chunk), -1, -1))
             with torch.no_grad():
-                out = self.model(encoder_outputs=(hidden.expand(len(chunk), -1, -1),),
+                out = self.model(encoder_outputs=enc_out,
                                  attention_mask=torch.ones(hidden.shape[:2], dtype=torch.long,
                                                            device=self.device).expand(len(chunk), -1),
                                  decoder_input_ids=dec)
