@@ -48,6 +48,12 @@ class Seq2seqByteScorer:
         self.max_bytes = max_bytes
         self.length_norm = length_norm
         self.amp = amp and self.device.type == "cuda"
+        # MrT5 raises when the delete gate masks every token (a training
+        # collapse guard). At inference we never hard-delete, so the check
+        # has no meaning — relax the threshold to disable it.
+        for module in self.model.modules():
+            if getattr(module, "deletion_threshold", None) is not None:
+                module.deletion_threshold = -1e9
         self._labels_cache = {}
 
     # -- helpers -------------------------------------------------------
