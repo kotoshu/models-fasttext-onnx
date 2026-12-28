@@ -221,6 +221,8 @@ def main() -> int:
                              "or --scorer byt5 (byte-level seq2seq, default stanfordnlp/mrt5-small)")
     parser.add_argument("--byt5-length-norm", action="store_true",
                         help="byt5: average byte log-probs instead of summing (per-byte score)")
+    parser.add_argument("--pll-tokenizer", default=None,
+                        help="tokenizer for --scorer byt5 when the checkpoint ships none (MrT5: google/byt5-small)")
     parser.add_argument("--pll-device", default="auto")
     parser.add_argument("--pll-batch", type=int, default=256)
     parser.add_argument("--pll-amp", action="store_true",
@@ -256,7 +258,8 @@ def main() -> int:
     elif args.scorer == "byt5":
         from realword_byt5 import Seq2seqByteScorer
         scorer = Seq2seqByteScorer(args.pll_model or "stanfordnlp/mrt5-small", device=args.pll_device,
-                                   batch_size=args.pll_batch, length_norm=args.byt5_length_norm)
+                                   batch_size=args.pll_batch, length_norm=args.byt5_length_norm,
+                                   tokenizer_name=args.pll_tokenizer)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")

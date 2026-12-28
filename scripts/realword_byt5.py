@@ -26,12 +26,14 @@ class Seq2seqByteScorer:
     """Byte-level candidate-minus-observed log-likelihood margins."""
 
     def __init__(self, model_name="stanfordnlp/mrt5-small", device="auto",
-                 batch_size=256, max_bytes=32, length_norm=False):
+                 batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self.torch = torch
-        self.tok = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
+        # MrT5 ships config + modeling code only; its card says to use the
+        # google/byt5-small tokenizer (same byte vocab + sentinels)
+        self.tok = AutoTokenizer.from_pretrained(tokenizer_name or model_name, trust_remote_code=True)
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, trust_remote_code=True)
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
