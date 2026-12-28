@@ -155,9 +155,13 @@ def probe_rwkv(model_id: str, workdir: Path) -> dict:
     record whether any CPU/ONNX path exists at all."""
     rec = {"model": model_id, "routes": {}}
     try:
-        from huggingface_hub import hf_hub_download
+        from huggingface_hub import hf_hub_download, list_repo_files
 
-        weights = hf_hub_download(model_id, "RWKV-x070-G1-0.1B-20250307-ctx4096.st")
+        files = [f for f in list_repo_files(model_id) if f.endswith(".pth")]
+        small = sorted(f for f in files if "0.1b" in f)
+        name = small[0] if small else files[0]
+        rec["weights_file"] = name
+        weights = hf_hub_download(model_id, name)
         rec["weights"] = weights
     except Exception as exc:  # noqa: BLE001
         rec["weights_error"] = _err(exc)
@@ -201,6 +205,12 @@ def main() -> int:
         doc["torch"], doc["transformers"] = torch.__version__, transformers.__version__
     except Exception as exc:  # noqa: BLE001
         doc["torch"] = _err(exc)
+    for mod in ("optimum", "optimum_onnx", "onnx", "onnxscript"):
+        try:
+            mod_obj = __import__(mod)
+            doc[mod] = getattr(mod_obj, "__version__", "?")
+        except Exception as exc:  # noqa: BLE001
+            doc[mod] = _err(exc)
 
     for model_id in args.models:
         try:
