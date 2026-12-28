@@ -259,7 +259,7 @@ def main() -> int:
         from realword_byt5 import Seq2seqByteScorer
         scorer = Seq2seqByteScorer(args.pll_model or "stanfordnlp/mrt5-small", device=args.pll_device,
                                    batch_size=args.pll_batch, length_norm=args.byt5_length_norm,
-                                   tokenizer_name=args.pll_tokenizer)
+                                   tokenizer_name=args.pll_tokenizer, amp=args.pll_amp)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")

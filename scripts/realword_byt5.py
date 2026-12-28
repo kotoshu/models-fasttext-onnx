@@ -26,7 +26,8 @@ class Seq2seqByteScorer:
     """Byte-level candidate-minus-observed log-likelihood margins."""
 
     def __init__(self, model_name="stanfordnlp/mrt5-small", device="auto",
-                 batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None):
+                 batch_size=256, max_bytes=32, length_norm=False, tokenizer_name=None,
+                 amp=False):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
@@ -46,6 +47,7 @@ class Seq2seqByteScorer:
         self.batch_size = batch_size
         self.max_bytes = max_bytes
         self.length_norm = length_norm
+        self.amp = amp and self.device.type == "cuda"
         self._labels_cache = {}
 
     # -- helpers -------------------------------------------------------
@@ -88,6 +90,13 @@ class Seq2seqByteScorer:
             fields["delete_gate_mask"] = dgm.expand(n, *([-1] * (dgm.dim() - 1)))
         return type(out)(**fields)
 
+    def _model_call(self, **kwargs):
+        torch = self.torch
+        if self.amp:
+            with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+                return self.model(**kwargs)
+        return self.model(**kwargs)
+
     def score(self, sentence, idx, words):
         """{word: score} for each word of `words` at the sentence slot."""
         span = self._locate(sentence, idx)
@@ -124,10 +133,10 @@ class Seq2seqByteScorer:
             dec, tgt = dec.to(self.device), tgt.to(self.device)
             n = len(chunk)
             with torch.no_grad():
-                out = self.model(encoder_outputs=self._expand_encoder_output(enc_out, n),
-                                 attention_mask=torch.ones(1, enc_len, dtype=torch.long,
-                                                           device=self.device).expand(n, -1),
-                                 decoder_input_ids=dec)
+                out = self._model_call(encoder_outputs=self._expand_encoder_output(enc_out, n),
+                                       attention_mask=torch.ones(1, enc_len, dtype=torch.long,
+                                                                 device=self.device).expand(n, -1),
+                                       decoder_input_ids=dec)
             logp = torch.log_softmax(out.logits.float(), dim=-1)
             tok_lp = logp.gather(-1, tgt.clamp_min(0).unsqueeze(-1)).squeeze(-1)
             tok_lp = tok_lp.masked_fill(tgt.eq(-100), 0.0)
