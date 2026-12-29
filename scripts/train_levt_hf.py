@@ -242,6 +242,8 @@ def main():
     ap.add_argument("--seed", type=int, default=13)
     ap.add_argument("--device", default="auto")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--save-dir", default=None,
+                    help="directory to save the trained model + insertion vocab")
     args = ap.parse_args()
 
     random.seed(args.seed)
@@ -395,6 +397,14 @@ def main():
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
         with open(args.out, "w") as f:
             json.dump(doc, f, indent=1)
+    if args.save_dir:
+        import os
+        os.makedirs(args.save_dir, exist_ok=True)
+        torch.save(model.state_dict(), os.path.join(args.save_dir, "state_dict.pt"))
+        with open(os.path.join(args.save_dir, "meta.json"), "w") as f:
+            json.dump({"base_model": args.base_model, "ins_list": ins_list,
+                       "max_words": args.max_words}, f)
+        print("saved model to", args.save_dir, flush=True)
 
 
 if __name__ == "__main__":
