@@ -1,0 +1,701 @@
+{
+  "issue": "kotoshu/kotoshu#460",
+  "artifact": "kotoshu/gec-artifacts/deberta-en-real-mix",
+  "pll_model": "distilroberta-base",
+  "sentences": 1312,
+  "baselines": {
+    "source": {
+      "P": 1.0,
+      "R": 0.0,
+      "F05": 0.0
+    },
+    "greedy_r4": {
+      "P": 0.6352,
+      "R": 0.4456,
+      "F05": 0.5854
+    }
+  },
+  "candidate_set": {
+    "candidates_per_sentence": {
+      "mean": 7.56,
+      "median": 5,
+      "max": 58
+    },
+    "kind_counts_total": {
+      "baseline": 1312,
+      "round_stop": 1210,
+      "flip_label": 4359,
+      "promote": 1263,
+      "flip_keep": 1774
+    },
+    "sentences_with_edits": 919,
+    "rounds_executed_mean": 1.94,
+    "pll_rows_per_sentence": {
+      "all_candidates_mean": 54.0,
+      "revert_only_mean": 19.3,
+      "all_candidates_median": 19,
+      "revert_only_median": 8
+    },
+    "selection_kinds_best_grid": {
+      "baseline": 1037,
+      "flip_keep": 178,
+      "round_stop": 97
+    },
+    "selection_kinds_cv": {
+      "baseline": 1025,
+      "flip_keep": 186,
+      "round_stop": 101
+    }
+  },
+  "grid_top": [
+    {
+      "name": "total|revert_only|a5.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 5.0,
+      "P": 0.6832,
+      "R": 0.4277,
+      "F05": 0.6103,
+      "selected_nonbaseline": 275
+    },
+    {
+      "name": "total|revert_only|a10.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 10.0,
+      "P": 0.6845,
+      "R": 0.4238,
+      "F05": 0.6095,
+      "selected_nonbaseline": 293
+    },
+    {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0,
+      "P": 0.6781,
+      "R": 0.4315,
+      "F05": 0.6085,
+      "selected_nonbaseline": 246
+    },
+    {
+      "name": "total|revert_only|a2.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 2.0,
+      "P": 0.6751,
+      "R": 0.4348,
+      "F05": 0.6079,
+      "selected_nonbaseline": 222
+    },
+    {
+      "name": "total|revert_only|a1.5",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 1.5,
+      "P": 0.672,
+      "R": 0.4367,
+      "F05": 0.6067,
+      "selected_nonbaseline": 203
+    },
+    {
+      "name": "total|revert_only|lm_only",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": "lm_only",
+      "P": 0.685,
+      "R": 0.4126,
+      "F05": 0.6051,
+      "selected_nonbaseline": 332
+    },
+    {
+      "name": "total|revert_only|a1.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 1.0,
+      "P": 0.6665,
+      "R": 0.4383,
+      "F05": 0.6036,
+      "selected_nonbaseline": 176
+    },
+    {
+      "name": "total|revert_only|a0.75",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 0.75,
+      "P": 0.6607,
+      "R": 0.4391,
+      "F05": 0.6002,
+      "selected_nonbaseline": 153
+    },
+    {
+      "name": "total|no_promote|a1.0",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 1.0,
+      "P": 0.6576,
+      "R": 0.4409,
+      "F05": 0.5987,
+      "selected_nonbaseline": 216
+    },
+    {
+      "name": "total|no_promote|a0.75",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.75,
+      "P": 0.656,
+      "R": 0.4422,
+      "F05": 0.5982,
+      "selected_nonbaseline": 180
+    },
+    {
+      "name": "total|revert_only|a0.5",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 0.5,
+      "P": 0.6553,
+      "R": 0.4405,
+      "F05": 0.5971,
+      "selected_nonbaseline": 128
+    },
+    {
+      "name": "total|no_promote|a0.5",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.5,
+      "P": 0.6541,
+      "R": 0.4423,
+      "F05": 0.5969,
+      "selected_nonbaseline": 153
+    },
+    {
+      "name": "total|no_promote|a1.5",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 1.5,
+      "P": 0.656,
+      "R": 0.4385,
+      "F05": 0.5968,
+      "selected_nonbaseline": 270
+    },
+    {
+      "name": "total|no_promote|a0.3",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.3,
+      "P": 0.6504,
+      "R": 0.4434,
+      "F05": 0.5948,
+      "selected_nonbaseline": 116
+    },
+    {
+      "name": "total|revert_only|a0.3",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 0.3,
+      "P": 0.6509,
+      "R": 0.4422,
+      "F05": 0.5947,
+      "selected_nonbaseline": 96
+    },
+    {
+      "name": "total|no_promote|a2.0",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 2.0,
+      "P": 0.6522,
+      "R": 0.4359,
+      "F05": 0.5933,
+      "selected_nonbaseline": 306
+    },
+    {
+      "name": "total|no_promote|a0.2",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.2,
+      "P": 0.645,
+      "R": 0.4436,
+      "F05": 0.5913,
+      "selected_nonbaseline": 81
+    },
+    {
+      "name": "total|revert_only|a0.2",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 0.2,
+      "P": 0.6453,
+      "R": 0.4428,
+      "F05": 0.5912,
+      "selected_nonbaseline": 72
+    },
+    {
+      "name": "slot|revert_only|a1.5",
+      "signal": "slot",
+      "filter": "revert_only",
+      "alpha": 1.5,
+      "P": 0.6456,
+      "R": 0.437,
+      "F05": 0.5893,
+      "selected_nonbaseline": 115
+    },
+    {
+      "name": "total|all|a0.3",
+      "signal": "total",
+      "filter": "all",
+      "alpha": 0.3,
+      "P": 0.6344,
+      "R": 0.4576,
+      "F05": 0.5889,
+      "selected_nonbaseline": 238
+    },
+    {
+      "name": "total|no_promote|a3.0",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 3.0,
+      "P": 0.6484,
+      "R": 0.4305,
+      "F05": 0.5888,
+      "selected_nonbaseline": 350
+    },
+    {
+      "name": "slot|revert_only|a2.0",
+      "signal": "slot",
+      "filter": "revert_only",
+      "alpha": 2.0,
+      "P": 0.6453,
+      "R": 0.4347,
+      "F05": 0.5883,
+      "selected_nonbaseline": 130
+    },
+    {
+      "name": "total|revert_only|a0.1",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 0.1,
+      "P": 0.6399,
+      "R": 0.4439,
+      "F05": 0.588,
+      "selected_nonbaseline": 47
+    },
+    {
+      "name": "slot|revert_only|a1.0",
+      "signal": "slot",
+      "filter": "revert_only",
+      "alpha": 1.0,
+      "P": 0.6431,
+      "R": 0.4376,
+      "F05": 0.5879,
+      "selected_nonbaseline": 96
+    },
+    {
+      "name": "total|no_promote|a0.1",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.1,
+      "P": 0.6394,
+      "R": 0.4443,
+      "F05": 0.5878,
+      "selected_nonbaseline": 54
+    }
+  ],
+  "cv_selected": {
+    "folds": {
+      "b": {
+        "name": "total|revert_only|a10.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 10.0,
+        "train_f05": 0.618
+      },
+      "a": {
+        "name": "total|revert_only|a5.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 5.0,
+        "train_f05": 0.6038
+      }
+    },
+    "metrics": {
+      "P": 0.683,
+      "R": 0.4244,
+      "F05": 0.6088
+    }
+  },
+  "oracle": {
+    "P": 0.776,
+    "R": 0.5189,
+    "F05": 0.706
+  },
+  "best_grid_policy": {
+    "name": "total|revert_only|a5.0",
+    "signal": "total",
+    "filter": "revert_only",
+    "alpha": 5.0,
+    "metrics": {
+      "P": 0.6832,
+      "R": 0.4277,
+      "F05": 0.6103
+    },
+    "vs_greedy": {
+      "changed": 275,
+      "helped": 106,
+      "hurt": 76,
+      "same": 93
+    },
+    "examples": [
+      {
+        "id": 11,
+        "source": "On one hand , we do not want this potential danger causing firghtenning affects in our families ' later lives .",
+        "baseline": "On the one hand , we do not want this potential danger causing in our families ' later lives .",
+        "selected": "On the one hand , we do not want this potential danger causing firghtenning in our families ' later lives .",
+        "kind": "flip_keep",
+        "delta_channel": -0.054413,
+        "lm_total": -0.406817,
+        "changes": [
+          {
+            "round": 0,
+            "index": 12,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.5136,
+            "p_to": 0.4864
+          }
+        ],
+        "base_f05": 0.385,
+        "selected_f05": 0.385
+      },
+      {
+        "id": 15,
+        "source": "It is a concern that will be with us during our whole life , because we will never know when the ''potential bomb' ' will explode .",
+        "baseline": "It is a concern that will be with us during our whole life , because we will never know when the \" will explode .",
+        "selected": "It is a concern that will be with us during our whole life , because we will never know when the ''potential bomb' ' will explode .",
+        "kind": "round_stop",
+        "delta_channel": -13.935185,
+        "lm_total": 0.0,
+        "changes": [
+          {
+            "round": 0,
+            "index": 23,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.9949,
+            "p_to": 0.0051
+          },
+          {
+            "round": 0,
+            "index": 22,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.9954,
+            "p_to": 0.0046
+          },
+          {
+            "round": 1,
+            "index": 21,
+            "from": "$REPLACE_\"",
+            "to": "$KEEP",
+            "p_from": 0.9639,
+            "p_to": 0.0361
+          }
+        ],
+        "base_f05": 0.0,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 28,
+        "source": "Afterall , what affects one family may or may not affect another although the families has a common genetic make up , shared by either of the parents .",
+        "baseline": "Afterall , what affects one family may or may not affect another , although the families have a common genetic make - up , shared by either of the parents .",
+        "selected": "Afterall , what affects one family may or may not affect another , although the families have a common genetic make up , shared by either of the parents .",
+        "kind": "flip_keep",
+        "delta_channel": -6.264,
+        "lm_total": 7.551412,
+        "changes": [
+          {
+            "round": 0,
+            "index": 19,
+            "from": "$APPEND_-",
+            "to": "$KEEP",
+            "p_from": 0.9981,
+            "p_to": 0.0019
+          }
+        ],
+        "base_f05": 0.588,
+        "selected_f05": 0.769
+      },
+      {
+        "id": 29,
+        "source": "In cases where an individual has gotten to know of a genetic disorder , disclosing or otherwise , to his or her relative is solely a matter of preference within the indivdial moral system .",
+        "baseline": "In cases where an individual has gotten to know of a genetic disorder , disclosing or otherwise to his or her relative is solely a matter of preference within the indivdial moral system .",
+        "selected": "In cases where an individual has gotten to know of a genetic disorder , disclosing or otherwise , to his or her relative is solely a matter of preference within the indivdial moral system .",
+        "kind": "round_stop",
+        "delta_channel": -1.543687,
+        "lm_total": 0.0,
+        "changes": [
+          {
+            "round": 0,
+            "index": 17,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.824,
+            "p_to": 0.176
+          }
+        ],
+        "base_f05": 0.714,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 32,
+        "source": "This knowledge maybe relavant to them , and vice versa .",
+        "baseline": "This knowledge maybe to them , and vice versa .",
+        "selected": "This knowledge maybe relavant to them , and vice versa .",
+        "kind": "round_stop",
+        "delta_channel": -0.459097,
+        "lm_total": 0.0,
+        "changes": [
+          {
+            "round": 0,
+            "index": 3,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.6128,
+            "p_to": 0.3872
+          }
+        ],
+        "base_f05": 0.0,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 35,
+        "source": "Do one who suffered from this disease keep it a secret of infrom their relatives ?",
+        "baseline": "Do people who suffered from this disease keep it a secret from their relatives ?",
+        "selected": "Do people who suffered from this disease keep it a secret to their relatives ?",
+        "kind": "round_stop",
+        "delta_channel": -1.586336,
+        "lm_total": 26.369111,
+        "changes": [
+          {
+            "round": 2,
+            "index": 11,
+            "from": "$REPLACE_from",
+            "to": "$KEEP",
+            "p_from": 0.8301,
+            "p_to": 0.1699
+          }
+        ],
+        "base_f05": 0.0,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 45,
+        "source": "Ultimately , one must bring attention to who may benefit from such information and assisting those at risk to make considered decisions about disclosure .",
+        "baseline": "Ultimately , one must take attention to who may benefit from such information and help those at risk to make considered decisions about disclosure .",
+        "selected": "Ultimately , one must bring attention to who may benefit from such information and help those at risk to make considered decisions about disclosure .",
+        "kind": "flip_keep",
+        "delta_channel": -0.148271,
+        "lm_total": 7.213558,
+        "changes": [
+          {
+            "round": 0,
+            "index": 4,
+            "from": "$REPLACE_take",
+            "to": "$KEEP",
+            "p_from": 0.537,
+            "p_to": 0.463
+          }
+        ],
+        "base_f05": 0.0,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 46,
+        "source": "Whose duty it is to inform at risk relatives or not greatly depends on the personal moral and the nature of how 'directive ' the risk is to them .",
+        "baseline": "Whose duty it is to inform at - risk relatives or not greatly depends on their personal morals and the nature of how 'directive ' the risk is to them .",
+        "selected": "Whose duty it is to inform at risk relatives or not greatly depends on their personal morals and the nature of how 'directive ' the risk is to them .",
+        "kind": "flip_keep",
+        "delta_channel": -2.899061,
+        "lm_total": 6.31817,
+        "changes": [
+          {
+            "round": 0,
+            "index": 6,
+            "from": "$APPEND_-",
+            "to": "$KEEP",
+            "p_from": 0.9478,
+            "p_to": 0.0522
+          }
+        ],
+        "base_f05": 0.357,
+        "selected_f05": 0.5
+      },
+      {
+        "id": 48,
+        "source": "In this case , if one of the family members or close relatives is found to carry genetic risk , it is better for the patient to tell his/her close relatives about the issue and let others known about the risk so that his/her familay members are able to perform some daily excesses to prevent the potential disease or they may go to hospital and check for the correspongding flows .",
+        "baseline": "In this case , if one of the family members or close relatives is found to carry a genetic risk , it is better for the patient to tell his/her close relatives about the issue and let others know about the risk so that his/her members are able to perform some daily excesses to prevent the potential disease or they may go to hospital and check for the correspongding flows .",
+        "selected": "In this case , if one of the family members or close relatives is found to carry a genetic risk , it is better for the patient to tell his/her close relatives about the issue and let others know about the risk so that his/her familay members are able to perform some daily excesses to prevent the potential disease or they may go to hospital and check for the correspongding flows .",
+        "kind": "flip_keep",
+        "delta_channel": -4.545825,
+        "lm_total": 10.284585,
+        "changes": [
+          {
+            "round": 0,
+            "index": 44,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.9895,
+            "p_to": 0.0105
+          }
+        ],
+        "base_f05": 0.526,
+        "selected_f05": 0.667
+      },
+      {
+        "id": 49,
+        "source": "In my opinion , although the annouance of carrying a genetic risk involves the issue of self privacy , it is necessary for the carrier to be obligated to tell the issue to his or her relatives in order for them to prevent the potential disease .",
+        "baseline": "In my opinion , although the announcement of carrying a genetic risk involves the issue of self - privacy , it is necessary for the carrier to be obligated to tell the issue to his or her relatives in order for them to prevent the potential disease .",
+        "selected": "In my opinion , although the announcement of carrying a genetic risk involves the issue of self privacy , it is necessary for the carrier to be obligated to tell the issue to his or her relatives in order for them to prevent the potential disease .",
+        "kind": "flip_keep",
+        "delta_channel": -2.580561,
+        "lm_total": 2.977079,
+        "changes": [
+          {
+            "round": 0,
+            "index": 16,
+            "from": "$APPEND_-",
+            "to": "$KEEP",
+            "p_from": 0.9296,
+            "p_to": 0.0704
+          }
+        ],
+        "base_f05": 0.0,
+        "selected_f05": 0.0
+      },
+      {
+        "id": 53,
+        "source": "Especially for the young people without marrige , if he/she is known to have some genetic risk , it may have certain chance that his/her child would carry the same disease , but not in certain .",
+        "baseline": "Especially for young people without marriage , if he/she is known to have some genetic risk , it may have a certain chance that his/her child will the same disease , but not in certain .",
+        "selected": "Especially for young people without marriage , if he/she is known to have some genetic risk , it may have a certain chance that his/her child will carry the same disease , but not in certain .",
+        "kind": "flip_keep",
+        "delta_channel": -1.057435,
+        "lm_total": 24.221449,
+        "changes": [
+          {
+            "round": 0,
+            "index": 27,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.7422,
+            "p_to": 0.2578
+          }
+        ],
+        "base_f05": 0.345,
+        "selected_f05": 0.345
+      },
+      {
+        "id": 54,
+        "source": "Therefore , to keep the information as secret to his/her future spouce would help the relationship .",
+        "baseline": "Therefore , to the information secret to his/her future spouce would help the relationship .",
+        "selected": "Therefore , to keep the information secret to his/her future spouce would help the relationship .",
+        "kind": "flip_keep",
+        "delta_channel": -1.916074,
+        "lm_total": 0.043087,
+        "changes": [
+          {
+            "round": 0,
+            "index": 3,
+            "from": "$DELETE",
+            "to": "$KEEP",
+            "p_from": 0.8717,
+            "p_to": 0.1283
+          }
+        ],
+        "base_f05": 0.455,
+        "selected_f05": 0.714
+      }
+    ]
+  },
+  "latency": {
+    "all_nbest_decode_ms_per_sentence": {
+      "median": 238.7,
+      "mean": 279.7,
+      "p90": 518.0
+    },
+    "pll_ms_per_sentence": {
+      "median": 115.3,
+      "mean": 531.2,
+      "p90": 929.9
+    },
+    "pll_wall_s": 697.2,
+    "timing_samples": 24,
+    "shipped_rounds4_decode_ms": {
+      "median": 6878.0,
+      "mean": 8084.5,
+      "p90": 15523.4
+    },
+    "nbest_decode_ms": {
+      "median": 208.6,
+      "mean": 217.9,
+      "p90": 391.0
+    },
+    "pll_ms": {
+      "median": 115.3,
+      "mean": 531.2,
+      "p90": 929.9
+    },
+    "total_ms": {
+      "median": 323.9,
+      "mean": 749.1
+    },
+    "ratio_vs_shipped_decode": {
+      "median": 0.047,
+      "mean": 0.093
+    },
+    "greedy_fast_decode_ms": {
+      "median": 182.9,
+      "mean": 185.6,
+      "p90": 291.6
+    },
+    "ratio_vs_greedy_fast": {
+      "decode_only_median": 1.14,
+      "total_median": 1.77,
+      "total_mean": 4.04
+    },
+    "budget": 2.0,
+    "within_budget": true
+  },
+  "config": {
+    "alpha_grid": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.75,
+      1.0,
+      1.5,
+      2.0,
+      3.0,
+      5.0,
+      10.0
+    ],
+    "signals": [
+      "total",
+      "slot"
+    ],
+    "filters": {
+      "all": null,
+      "no_promote": [
+        "baseline",
+        "flip_keep",
+        "flip_label",
+        "round_stop"
+      ],
+      "revert_only": [
+        "baseline",
+        "flip_keep",
+        "round_stop"
+      ]
+    },
+    "neighbor_window": 2
+  }
+}
