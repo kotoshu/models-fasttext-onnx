@@ -12,6 +12,10 @@ FP-anchored operating points: the threshold tau is the quantile of the clean
 instances' max blended margin (1% -> 99th percentile); true-top is the share
 of covered recall instances whose true-correction blended margin exceeds tau.
 
+Result on the en distilroberta PLL dump (68,428 rows, 2026-12-29):
+  lam_log 0.25 / lam_dl1 8 -> true-top @ FP 1% = 32.5% (19.0% unblended),
+  FP 2% 41.7%, FP 5% 53.3%, FP 10% 61.1%.
+
 Usage:
   python scripts/realword_blend_analysis.py --dump rows.npz \
       --confusion eval/confusion/en.json --vocab models/en/fasttext.en.vocab.json
