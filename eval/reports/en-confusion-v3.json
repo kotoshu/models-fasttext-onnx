@@ -1,7 +1,7 @@
 {
  "language": "en",
- "generated_at": "2026-12-29T20:35:20Z",
- "eval_file": "/Users/mulgogi/src/kotoshu/models-fasttext-onnx/eval/realword/en.json",
+ "generated_at": "2026-12-29T20:40:26Z",
+ "eval_file": "eval/realword/en.json",
  "eval_file_sha256": "be8456df8cc375ca2192fc09d4e50a2e139b88855bba5b71a01962c9aff778d0",
  "v2": {
   "path": "eval/confusion/en.json",
