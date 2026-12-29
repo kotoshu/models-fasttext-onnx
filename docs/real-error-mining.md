@@ -171,8 +171,12 @@ h200, 24 h cap, `train_gector_hf.py --data
 /d2/deberta-en-real-mined_gector.jsonl --base-model
 microsoft/deberta-v3-base --rounds 1 --keep 0.3 --enc-lr 1e-5
 --head-lr 1e-4 --grad-clip 1.0 --bf16 --ckpt-vol
-/ckvol/gec/deberta-en-real-mined`). Packaging and the official CoNLL-14
-M² gate are left to the coordinator's package/eval stages.
+/ckvol/gec/deberta-en-real-mined`). The staged training data is archived
+in the bucket as
+`hf://buckets/rhtse/jobs-artifacts/deberta-en-real-mineddata-51393bdb`;
+checkpoints/export go to `/ckvol/gec/deberta-en-real-mined`. Packaging
+and the official CoNLL-14 M² gate are left to the coordinator's
+package/eval stages.
 
 ## Reproduce
 
