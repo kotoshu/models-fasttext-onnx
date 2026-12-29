@@ -291,3 +291,32 @@ scaled cloze model (10-100x parameters or multi-shard training) at
 materially higher spend, or the conservative dual-gate demo as the
 product ceiling. The gate stands unweakened; plans 146/07 remain
 blocked.
+
+## Frozen calibration — 2026-12-29 (owner decisions on #439 / #441)
+
+The real-word rung in numbers (en, full frozen set: 21,696 instances, 46,927
+clean tokens; distilroberta-base PLL):
+
+- zero-shot PLL: 19.0% true-top @ FP 1% (`eval/realword/en.probe.pll.json`)
+- PLL + channel-prior blend (lam_log 0.25, lam_dl1 8): **32.5% true-top @
+  FP 1%** (`eval/realword/en.probe.pllblend.json`); top-1 (true correction is
+  the argmax candidate) **63.4%**; calibration points FP 0.5/1/2/3/4/5/10% ->
+  24.7 / 32.5 / 41.7 / 46.5 / 50.4 / 53.3 / 61.1%.
+- gate-metric audit: `docs/realword-gate-metric-audit.md` (the FP anchor is
+  max-over-slate; 60% true-top would cost FP ~9% on the blend).
+
+Decisions taken:
+
+1. **The frozen gate (60% true-top @ FP <= 1%) stays the standing quality bar.**
+   It is not restated; the best rung is published at 32.5%.
+2. **Candidate-ranking quality bar: top-1 >= 60%** — cleared by the blend at
+   63.4%.
+3. **Shipping operating point: FP <= 1%** — blend threshold **tau = 13.36**
+   (clean-margin quantile at FP 1%). We do not ship at FP 4% (4% of eligible
+   tokens ~ 0.5 false flags per sentence).
+4. **Frozen weights/threshold: lam_log 0.25, lam_dl1 8, tau 13.36** —
+   thresholds come from this evidence, never tuned in an engine; re-calibrate
+   per language when the per-language rerankers land.
+
+Continued work: the supervised reranker v2 (#440) toward the 60% gate; the
+blend's FP-anchored operating point is the shipping option in the meantime.
