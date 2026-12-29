@@ -91,6 +91,9 @@ def main():
     ap.add_argument("--vocab", required=True)
     ap.add_argument("--base-model", default="distilroberta-base")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--margin-loss", type=float, default=0.0,
+                    help="hinge margin: logit(correction piece) - logit(observed typo piece) >= margin "
+                         "(single-piece instances only; 0 = plain MLM CE)")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--limit-sentences", type=int, default=200000)
     ap.add_argument("--per-sentence", type=int, default=1)
@@ -160,8 +163,10 @@ def main():
             right = right + [eos_id]
         if len(left) + len(pieces) + len(right) > args.max_len:
             return []
+        tp = word_pieces(observed_core, lead_space)
+        neg = tp[0] if (len(tp) == 1 and len(pieces) == 1) else -1
         return [(left + pieces[:i] + [mask_id] + pieces[i + 1:] + right,
-                 len(left) + i, pid) for i, pid in enumerate(pieces)]
+                 len(left) + i, pid, neg) for i, pid in enumerate(pieces)]
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     ce = torch.nn.functional.cross_entropy
@@ -179,17 +184,26 @@ def main():
             buf = []
             width = max(len(r[0]) for r in rows)
             inp = torch.full((len(rows), width), pad_id, dtype=torch.long)
-            pos, labs = [], []
-            for i, (seq, p, lab) in enumerate(rows):
+            pos, labs, negs = [], [], []
+            for i, (seq, p, lab, neg) in enumerate(rows):
                 inp[i, :len(seq)] = torch.tensor(seq, dtype=torch.long)
                 pos.append(p)
                 labs.append(lab)
+                negs.append(neg)
             inp = inp.to(device)
             attn = (inp != pad_id).long()
             logits = model(input_ids=inp, attention_mask=attn).logits
             sel = logits[torch.arange(len(rows), device=device),
                           torch.tensor(pos, device=device)]
-            loss = ce(sel, torch.tensor(labs, device=device))
+            lab_t = torch.tensor(labs, device=device)
+            loss = ce(sel, lab_t)
+            if args.margin_loss > 0:
+                neg_t = torch.tensor(negs, device=device)
+                mm = neg_t >= 0
+                if mm.any():
+                    idx = torch.arange(len(rows), device=device)[mm]
+                    d = sel[idx, lab_t[mm]] - sel[idx, neg_t[mm]]
+                    loss = loss + torch.relu(args.margin_loss - d).mean()
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
