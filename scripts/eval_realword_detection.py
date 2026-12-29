@@ -214,11 +214,14 @@ def context_ids(sentence: str, idx: int, vocab: dict[str, int], exclude: str) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", required=True)
-    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll", "byt5"], default="cosine")
+    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll", "byt5", "xenc"], default="cosine")
     parser.add_argument("--clean-sample", type=int, default=4000)
     parser.add_argument("--pll-model", default=None,
                         help="checkpoint for --scorer pll (masked LM, default distilroberta-base) "
                              "or --scorer byt5 (byte-level seq2seq, default stanfordnlp/mrt5-small)")
+    parser.add_argument("--xenc-model", default=None,
+                        help="checkpoint dir for --scorer xenc (cross-encoder saved by "
+                             "scripts/train_realword_cross_encoder.py)")
     parser.add_argument("--byt5-length-norm", action="store_true",
                         help="byt5: average byte log-probs instead of summing (per-byte score)")
     parser.add_argument("--pll-tokenizer", default=None,
@@ -269,6 +272,15 @@ def main() -> int:
         scorer = Seq2seqByteScorer(args.pll_model or "stanfordnlp/mrt5-small", device=args.pll_device,
                                    batch_size=args.pll_batch, length_norm=args.byt5_length_norm,
                                    tokenizer_name=args.pll_tokenizer, amp=args.pll_amp)
+    elif args.scorer == "xenc":
+        xenc_model = args.xenc_model or args.pll_model
+        if not xenc_model:
+            parser.error("--scorer xenc requires --xenc-model <dir>")
+        from realword_xenc import XencScorer
+        scorer = XencScorer(xenc_model,
+                            confusion_path=REPO_ROOT / f"eval/confusion/{args.lang}.json",
+                            vocab_path=REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.vocab.json",
+                            device=args.pll_device, batch_size=args.pll_batch, amp=args.pll_amp)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")
@@ -408,15 +420,19 @@ def main() -> int:
                           if dump_marg else np.zeros(0, np.float32)))
         print(f"dumped {len(dump_kind)} rows -> {args.dump_rows}")
 
+    probe_model = args.xenc_model or args.pll_model
+    if args.scorer == "pll":
+        probe_model = probe_model or "distilroberta-base"
+    elif args.scorer == "byt5":
+        probe_model = probe_model or "stanfordnlp/mrt5-small"
     doc = {
         "language": args.lang,
         "scorer": args.scorer,
         **({"blend": {"log": args.blend_log, "dl1": args.blend_dl1}}
            if (args.blend_log or args.blend_dl1) else {}),
-        **({"model": args.pll_model or ("distilroberta-base" if args.scorer == "pll"
-                                        else "stanfordnlp/mrt5-small"),
+        **({"model": probe_model,
             "batch": args.pll_batch, "amp": bool(args.pll_amp)}
-           if args.scorer in ("pll", "byt5") else {}),
+           if args.scorer in ("pll", "byt5", "xenc") else {}),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "coverage": {
             "n_instances": n_instances,
