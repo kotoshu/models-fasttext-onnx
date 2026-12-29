@@ -1,0 +1,60 @@
+{
+ "language": "en",
+ "scorer": "llm",
+ "model": "deepseek-flash",
+ "prompt_version": 1,
+ "generated_at": "2026-12-29T16:54:42Z",
+ "sampling": {
+  "n_instances": 21696,
+  "table_covered_instances": 13225,
+  "error_sampled": 2000,
+  "clean_sampled": 4000,
+  "clean_sentences_scanned": 337,
+  "seed": 42
+ },
+ "slate": {
+  "mean_error": 240.5,
+  "mean_clean": 334.6
+ },
+ "invalid_replies": {
+  "error": 0,
+  "clean": 2
+ },
+ "natural": {
+  "flag_rate_error": 0.866,
+  "true_top": 0.802,
+  "fp_rate_clean": 0.0573
+ },
+ "operating_points_fp_anchored": [
+  {
+   "tau": 0.99,
+   "flag_rate_scoreable": 0.023,
+   "recall_true_correction_top": 0.023,
+   "fp_rate": 0.0003
+  },
+  {
+   "tau": 0.98,
+   "flag_rate_scoreable": 0.5785,
+   "recall_true_correction_top": 0.568,
+   "fp_rate": 0.008
+  },
+  {
+   "tau": 0.93,
+   "flag_rate_scoreable": 0.7275,
+   "recall_true_correction_top": 0.705,
+   "fp_rate": 0.0198
+  },
+  {
+   "tau": 0.72,
+   "flag_rate_scoreable": 0.827,
+   "recall_true_correction_top": 0.784,
+   "fp_rate": 0.0445
+  },
+  {
+   "tau": 0.0,
+   "flag_rate_scoreable": 0.866,
+   "recall_true_correction_top": 0.802,
+   "fp_rate": 0.0573
+  }
+ ]
+}
