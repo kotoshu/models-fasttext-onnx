@@ -1,0 +1,749 @@
+{
+ "method": "manual review of the deterministic sample produced by scripts/confusion_coverage_report.py --precision-sample 20 (seed 42, 20 new pairs per source, uniform over all new pairs carrying the source). 'plausible' = a reader could reasonably confuse the two words (spelling / sound / morphological relation); strict labelling.",
+ "evaluator": "implementer review (no automatic classifier)",
+ "per_source": {
+  "dl3": {
+   "n": 20,
+   "plausible": 6,
+   "precision": 0.3
+  },
+  "morph": {
+   "n": 20,
+   "plausible": 9,
+   "precision": 0.45
+  },
+  "phonetic": {
+   "n": 20,
+   "plausible": 7,
+   "precision": 0.35
+  },
+  "ortho": {
+   "n": 20,
+   "plausible": 2,
+   "precision": 0.1
+  },
+  "abbrev": {
+   "n": 20,
+   "plausible": 2,
+   "precision": 0.1
+  }
+ },
+ "labels": {
+  "dl3": [
+   {
+    "pair": [
+     "alloy",
+     "harlot"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "ample",
+     "apex"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "anger",
+     "dryer"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "berries",
+     "bruise"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "biomass",
+     "lioness"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "blocks",
+     "blood"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "bonding",
+     "pointing"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "bushels",
+     "busted"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "cost",
+     "room"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "crack",
+     "grabs"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "darker",
+     "fucker"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "dipping",
+     "milking"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "hating",
+     "talking"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "near",
+     "sec"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "pleats",
+     "treaty"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "ridges",
+     "widens"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "shops",
+     "shy"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "toying",
+     "varying"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "tweens",
+     "wheels"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "unclear",
+     "unleash"
+    ],
+    "plausible": true
+   }
+  ],
+  "morph": [
+   {
+    "pair": [
+     "accessing",
+     "ess"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "agile",
+     "agility"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "cat",
+     "catalase"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "comparably",
+     "comparative"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "contemporaries",
+     "contemporary"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "counting",
+     "countless"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "ding",
+     "sledding"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "hear",
+     "heartened"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "her",
+     "lather"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "impressed",
+     "impressing"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "killers",
+     "painkillers"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "mediated",
+     "mediation"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "monitoring",
+     "tor"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "oppression",
+     "pres"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "owns",
+     "township"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "put",
+     "sputter"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "shattering",
+     "ter"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "shut",
+     "shuttle"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "statisticians",
+     "tic"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "water",
+     "watercolour"
+    ],
+    "plausible": true
+   }
+  ],
+  "phonetic": [
+   {
+    "pair": [
+     "breasted",
+     "breezed"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "chassis",
+     "chose"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "closes",
+     "coils"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "coax",
+     "keys"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "coils",
+     "kills"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "cred",
+     "garde"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "dc",
+     "toys"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "dudes",
+     "tees"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "foe",
+     "vivo"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "gal",
+     "quail"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "graduated",
+     "gratuity"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "legalization",
+     "localisation"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "light",
+     "lute"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "lose",
+     "lucy"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "medias",
+     "mots"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "nous",
+     "nyc"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "orthodoxy",
+     "orthotics"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "rivaled",
+     "ruffled"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "tats",
+     "teases"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "tour",
+     "tyre"
+    ],
+    "plausible": true
+   }
+  ],
+  "ortho": [
+   {
+    "pair": [
+     "amongst",
+     "foremost"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "arrival",
+     "plural"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "attempts",
+     "scripts"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "beating",
+     "below"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "certifications",
+     "interconnections"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "commit",
+     "corn"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "debate",
+     "detective"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "defendants",
+     "disorders"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "een",
+     "ramen"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "encourage",
+     "enrichment"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "furniture",
+     "torture"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "garage",
+     "graphite"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "governmental",
+     "vocational"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "jewelry",
+     "primary"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "pearl",
+     "pepperoni"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "quid",
+     "quirky"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "recommending",
+     "refrigerator"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "rental",
+     "residents"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "selling",
+     "showing"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "supplemented",
+     "unauthorized"
+    ],
+    "plausible": false
+   }
+  ],
+  "abbrev": [
+   {
+    "pair": [
+     "bearing",
+     "bei"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "bodysuit",
+     "but"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "depart",
+     "det"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "died",
+     "discharged"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "excites",
+     "exit"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "favoritism",
+     "fm"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "gd",
+     "grandsons"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "heal",
+     "homosexuals"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "hen",
+     "honeymoon"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "leg",
+     "lineage"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "medicate",
+     "mee"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "moat",
+     "monasticism"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "nashville",
+     "nil"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "prion",
+     "provision"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "sets",
+     "shipments"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "songs",
+     "stockings"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "tle",
+     "travellers"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "vain",
+     "valiant"
+    ],
+    "plausible": true
+   },
+   {
+    "pair": [
+     "vey",
+     "volley"
+    ],
+    "plausible": false
+   },
+   {
+    "pair": [
+     "was",
+     "weavers"
+    ],
+    "plausible": false
+   }
+  ]
+ },
+ "overall": {
+  "n": 100,
+  "plausible": 26,
+  "precision": 0.26
+ },
+ "finding": "Added structural pairs are sparse in precision on a uniform pair sample (overall ~26%), concentrated in phonetic/morph sources; dl3/ortho/abbrev mostly pair frequent or similar words by rank-bounded neighbourhood rules. The confusion table is a candidate pool ranked by a context scorer, so coverage (75.2%) is met at the cost of slate size (mean 620) and low pair precision; tightening the sources to precision-first variants caps coverage below 75% (see the coverage-vs-cap sweep in the PR)."
+}
