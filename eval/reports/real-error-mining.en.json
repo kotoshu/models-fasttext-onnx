@@ -276,6 +276,16 @@
    "wikipedia": 2849
   }
  },
+ "candidate_policy": {
+  "candidate_rows": 2795005,
+  "candidate_tier": "strict",
+  "default_exclusion_rule": "exclude the whole frozen real-word eval: en.json context sentences, en.json (typo, correction) pairs, and en.clean.jsonl FP-probe sentences",
+  "earlier_probe_note": "the 2,814 / 18,176 figures quoted in the coordinator heads-up came from the pre-refinement probe (tighter token gate); the final script's verified counts are 3,553 strict / 21,694 enjson-only GitHub pairs",
+  "informational_tier": "enjson_only (excludes en.json pairs + contexts only)",
+  "mined_rows_in_candidate": 6004,
+  "mined_share_of_mixture": 0.00215,
+  "null_expectation": "at 0.21% of the mix a flat official M2 (within run-to-run noise) is the pre-registered expectation and is to be reported plainly as null"
+ },
  "generated_at": "2026-12-29T19:13:01Z",
  "issue": "kotoshu/kotoshu#458",
  "jobs": {

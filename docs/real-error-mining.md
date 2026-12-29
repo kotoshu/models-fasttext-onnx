@@ -102,10 +102,15 @@ Retry-After-aware backoff.
   `en.clean.jsonl` was extracted as the corrected side of *every*
   word-pair-passing edit in the GitHub Typo Corpus
   (`extract_realword_pairs.py`), so it structurally covers ~90% of the
-  GitHub prose typo pairs. The **strict** build excludes the whole
-  frozen real-word eval (en.json + en.clean.jsonl); the **enjson-only**
-  build excludes only `en.json` (pairs + contexts). The strict build is
-  the candidate (`deberta-en-real-mined`); both artifacts are archived.
+  GitHub prose typo pairs. **Rule (default):** exclude the whole frozen
+  real-word eval — a mined pair is dropped if either sentence matches an
+  `en.json` context sentence, its `(typo, correction)` core pair is in
+  `en.json`, or either sentence is in `en.clean.jsonl`. The **strict**
+  build follows that rule and is the candidate (`deberta-en-real-mined`);
+  the **enjson-only** build (excludes `en.json` pairs + contexts only)
+  is recorded as an informational tier, not used for the candidate.
+  Keeping the real-word FP probe uncontaminated outweighs the GitHub
+  pair yield; the Wikipedia-mined pairs carry the strict corpus.
 
 - **Contradictory reverts**: edit histories also contain the opposite
   edit (a→b on one revision, b→a later). After filtering, pairs whose
@@ -214,10 +219,13 @@ python3 scripts/mine_real_errors.py assemble \
 
 ## Limitations / next steps
 
-- The mined corpus is 0.21% of the 2.795M-row mixture; this lane tests
-  whether real-edit breadth moves the official M² gate at that dose. The
-  24,145-row enjson-only set is the higher-dose alternative if the
-  real-word FP-probe overlap is judged acceptable for grammar training.
+- The mined corpus is 6,004 of 2,795,005 rows = **0.21% of the mixture**;
+  this lane tests whether real-edit breadth moves the official M² gate
+  at that dose. A null (gate number flat within run-to-run noise) is the
+  pre-registered expectation at 0.2%; if the M² result is flat, report
+  it plainly as a null instead of attributing noise. The 24,145-row
+  enjson-only set is the higher-dose informational alternative if the
+  FP-probe overlap is later judged acceptable for grammar training.
 - Wikipedia yield is per-window: the 48 h window gave 2,849 pairs; more
   windows (or the page-history sampler) scale linearly. Each window is
   archived as a manifest of candidate revision ids.
