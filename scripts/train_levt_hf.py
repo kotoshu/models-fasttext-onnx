@@ -115,23 +115,19 @@ def apply_oracle(src, delm, ins):
 
 def word_pool(hidden, word_ids, n_words):
     """Mean subword state per word -> (B, W, H) and word mask (B, W)."""
-    B, _, H = hidden.shape
+    B, S, H = hidden.shape
     W = max(n_words)
-    out = torch.zeros(B, W, H, device=hidden.device)
-    mask = torch.zeros(B, W, device=hidden.device)
-    for b in range(B):
-        n = n_words[b]
-        if n == 0:
-            continue
-        acc = torch.zeros(n, H, device=hidden.device)
-        cnt = torch.zeros(n, device=hidden.device)
-        for s_idx, w in enumerate(word_ids[b]):
-            if w is not None and w < n:
-                acc[w] += hidden[b, s_idx]
-                cnt[w] += 1
-        out[b, :n] = acc / cnt.clamp_min(1).unsqueeze(-1)
-        mask[b, :n] = 1.0
-    return out, mask
+    rows = [[(-1 if w is None else min(w, W - 1)) for w in wids] for wids in word_ids]
+    idx = torch.tensor(rows, dtype=torch.long, device=hidden.device)
+    valid = idx >= 0
+    idx_c = idx.clamp(min=0)
+    vf = valid.to(hidden.dtype)
+    acc = torch.zeros(B, W, H, device=hidden.device, dtype=hidden.dtype)
+    acc.scatter_add_(1, idx_c.unsqueeze(-1).expand(-1, -1, H), hidden * vf.unsqueeze(-1))
+    cnt = torch.zeros(B, W, device=hidden.device, dtype=hidden.dtype)
+    cnt.scatter_add_(1, idx_c, vf)
+    mask = (cnt > 0).to(hidden.dtype)
+    return acc / cnt.clamp_min(1).unsqueeze(-1), mask
 
 
 class LevTEditModel(nn.Module):
@@ -335,18 +331,24 @@ def main():
     def decode(seqs, rounds):
         hys = [list(s) for s in seqs]
         round_ms = [0.0] * rounds
+        active_per_round = []
+        active = list(range(len(hys)))
         for rnd in range(rounds):
+            active_per_round.append(len(active))
+            if not active:
+                break
             t0 = time.perf_counter()
-            input_ids, attention_mask, word_ids = featurize(tokenizer, hys, device, max_tok)
+            batch = [hys[i] for i in active]
+            input_ids, attention_mask, word_ids = featurize(tokenizer, batch, device, max_tok)
             n_words = count_words(word_ids)
             del_logits, gate_logits, tok_logits, _ = model(
                 input_ids, attention_mask, word_ids, n_words)
-            new_hys = []
-            for b in range(len(hys)):
-                n = n_words[b]
-                d = (torch.sigmoid(del_logits[b, :n]) > 0.5).tolist()
-                g = (torch.sigmoid(gate_logits[b, :n + 1]) > 0.5).tolist()
-                ids = tok_logits[b, :n + 1].argmax(-1).tolist()
+            next_active = []
+            for j, b in enumerate(active):
+                n = n_words[j]
+                d = (torch.sigmoid(del_logits[j, :n]) > 0.5).tolist()
+                g = (torch.sigmoid(gate_logits[j, :n + 1]) > 0.5).tolist()
+                ids = tok_logits[j, :n + 1].argmax(-1).tolist()
                 out = []
                 for i in range(n):
                     if g[i] and ids[i] in id2tok:
@@ -355,13 +357,15 @@ def main():
                         out.append(hys[b][i])
                 if g[n] and ids[n] in id2tok:
                     out.append(id2tok[ids[n]])
-                new_hys.append(out)
+                if out != hys[b]:
+                    hys[b] = out
+                    next_active.append(b)
             round_ms[rnd] += (time.perf_counter() - t0) * 1000
-            hys = new_hys
-        return hys, round_ms
+            active = next_active
+        return hys, round_ms, active_per_round
 
     t0 = time.time()
-    preds, round_ms = decode([s for s, _ in eval_rows], decode_rounds)
+    preds, round_ms, active_per_round = decode([s for s, _ in eval_rows], decode_rounds)
     total_ms = (time.time() - t0) * 1000
     # single-sentence latency (batch 1)
     bs1_n = min(50, len(eval_rows))
@@ -382,6 +386,7 @@ def main():
         "latency_ms_per_sentence": round(total_ms / max(1, len(eval_rows)), 2),
         "latency_ms_per_sentence_batch1": round(bs1_ms, 2),
         "latency_ms_per_round": [round(x / max(1, len(eval_rows)), 2) for x in round_ms],
+        "active_per_round": active_per_round,
         "device": str(device),
     }
     print(json.dumps(doc, indent=1))
