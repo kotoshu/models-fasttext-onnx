@@ -233,6 +233,12 @@ def main() -> int:
     parser.add_argument("--dump-rows", default=None,
                         help="npz path: dump per-instance candidate margins for offline "
                              "blending (word-level scorers)")
+    parser.add_argument("--blend-log", type=float, default=0.0,
+                        help="word-level scorers: add LAM * log((obs_idx+1)/(cand_idx+1)) "
+                             "(fastText vocab rank) to the margin")
+    parser.add_argument("--blend-dl1", type=float, default=0.0,
+                        help="word-level scorers: add LAM for candidates with the "
+                             "confusion-table dl1 source code")
     parser.add_argument("--pair-limit", type=int, default=0,
                         help="score only the first N pairs (smoke run; 0 = all)")
     args = parser.parse_args()
@@ -271,6 +277,20 @@ def main() -> int:
     realword = json.loads((REPO_ROOT / f"eval/realword/{args.lang}.json").read_text())
     clean_lines = (REPO_ROOT / f"eval/realword/{args.lang}.clean.jsonl").read_text().splitlines()
 
+    def _blend(marg, codes, obs, candidates):
+        """Channel-prior blend (issue #439): frequency rank + dl1 class."""
+        if marg is None:
+            return marg
+        out = marg
+        if args.blend_log:
+            obs_idx = vocab[obs]
+            cidx = np.array([vocab[c] for c in candidates], dtype=np.float64)
+            out = out + args.blend_log * np.log((obs_idx + 1.0) / (cidx + 1.0))
+        if args.blend_dl1:
+            out = out + args.blend_dl1 * np.array(
+                [1.0 if "dl1" in codes[c] else 0.0 for c in candidates])
+        return out
+
     # ---- recall side -------------------------------------------------
     n_instances = covered = n_unmatched = 0
     dump_kind, dump_key, dump_true, dump_marg = [], [], [], []
@@ -298,6 +318,7 @@ def main() -> int:
                 if marg is None:
                     n_unmatched += 1
                     continue
+                marg = _blend(marg, confusion.get(typo, {}), typo, candidates)
                 margins_all.append(float(marg.max()))
                 if true_pos is not None:
                     margins_true.append(float(marg[true_pos]))
@@ -345,6 +366,7 @@ def main() -> int:
                 marg = scorer.margins_ctx_words(tok, candidates, sentence, idx)
                 if marg is None:
                     continue
+                marg = _blend(marg, confusion[tok], tok, candidates)
                 fp_margins.append(float(marg.max()))
                 if args.dump_rows:
                     dump_kind.append(1); dump_key.append(tok)
@@ -389,6 +411,8 @@ def main() -> int:
     doc = {
         "language": args.lang,
         "scorer": args.scorer,
+        **({"blend": {"log": args.blend_log, "dl1": args.blend_dl1}}
+           if (args.blend_log or args.blend_dl1) else {}),
         **({"model": args.pll_model or ("distilroberta-base" if args.scorer == "pll"
                                         else "stanfordnlp/mrt5-small"),
             "batch": args.pll_batch, "amp": bool(args.pll_amp)}
