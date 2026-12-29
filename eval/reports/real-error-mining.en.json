@@ -1,0 +1,408 @@
+{
+ "artifacts": {
+  "dataset_repo": "kotoshu/kotoshu-code",
+  "files": {
+   "manifest_wikipedia.json": {
+    "bytes": 1953499,
+    "path": "realmining/manifest_wikipedia.json",
+    "sha256": "650cc5c50a033449a799527ffa20c5413c4ab79513f2b19abff0f1b9da676e04"
+   },
+   "mined_enjson_only_gector.jsonl": {
+    "bytes": 7821634,
+    "path": "realmining/mined_enjson_only_gector.jsonl",
+    "sha256": "4650f852a021eb4915ecd212beadb774f9a7507117e693b218fa235526db6a4c"
+   },
+   "mined_enjson_only_pairs.jsonl": {
+    "bytes": 11416068,
+    "path": "realmining/mined_enjson_only_pairs.jsonl",
+    "sha256": "afa04ac16cb662a1e97fa5a99d4d74f6481149f0472c126f5586740f51f7db3d"
+   },
+   "mined_gector.jsonl": {
+    "bytes": 2293328,
+    "path": "realmining/mined_gector.jsonl",
+    "sha256": "3aa52a50100c00fa8504817c83cab54d7bbbaa63979a4c3c071176c7f329bb44"
+   },
+   "mined_pairs.jsonl": {
+    "bytes": 3262258,
+    "path": "realmining/mined_pairs.jsonl",
+    "sha256": "fb4393703ae0936392fe6db58f284a637f5084c051b4ac70b9685dc6d7070896"
+   },
+   "pairs_github.jsonl": {
+    "bytes": 14403437,
+    "path": "realmining/pairs_github.jsonl",
+    "sha256": "1eba6f77c74e4e7cad890c83666737fd1b35cdc8d1a3f9d372f09ce510ae9d03"
+   },
+   "pairs_wikipedia.jsonl": {
+    "bytes": 1868944,
+    "path": "realmining/pairs_wikipedia.jsonl",
+    "sha256": "2b680a9dc64cb7a3665a0d09339dbcb01919632e14a7b2a6136098509f5e180d"
+   },
+   "stats.json": {
+    "bytes": 6497,
+    "path": "realmining/stats.json",
+    "sha256": "39fc014f8f5f5ef39bf13b880747b3d60a29d2a4d3be4b18337042213440fba0"
+   },
+   "stats_enjson_only.json": {
+    "bytes": 6494,
+    "path": "realmining/stats_enjson_only.json",
+    "sha256": "4729c43298ae7d7db0cb333f8f82c65362972fc5717694e9cfda682ad3fcc751"
+   },
+   "stats_github.json": {
+    "bytes": 1120,
+    "path": "realmining/stats_github.json",
+    "sha256": "51d9d75e615f561c130731de1b413b541102104197dfd50193a6ecf4284d27cf"
+   },
+   "stats_wikipedia.json": {
+    "bytes": 2008,
+    "path": "realmining/stats_wikipedia.json",
+    "sha256": "0d120628d11d7b0bf890102beef2d3def070128b4ef0177ee6c34568c35daaf6"
+   }
+  },
+  "prefix": "realmining"
+ },
+ "build_enjson_only": {
+  "contamination": {
+   "conll14_exact": 0,
+   "conll14_near_jaccard_0.8": 0,
+   "contradictory_reverts_removed": 80,
+   "duplicates_removed": 0,
+   "excluded_multiple_filters": 0,
+   "kept_if_enjson_only": 24225,
+   "kept_pairs": 24145,
+   "realword_clean_sentence": 0,
+   "realword_enjson_context": 5468,
+   "realword_enjson_pair": 13121
+  },
+  "edit_classes": {
+   "case_change": 1885,
+   "deletion": 264,
+   "insertion": 178,
+   "merge": 379,
+   "multi_token_replace": 254,
+   "other": 1,
+   "other_substitution": 159,
+   "punctuation_change": 2001,
+   "word_choice_realword": 351,
+   "word_typo_nonword": 18673
+  },
+  "edit_classes_by_source": {
+   "github_typo_corpus": {
+    "case_change": 1752,
+    "other": 1,
+    "punctuation_change": 1754,
+    "word_typo_nonword": 18187
+   },
+   "wikipedia": {
+    "case_change": 133,
+    "deletion": 264,
+    "insertion": 178,
+    "merge": 379,
+    "multi_token_replace": 254,
+    "other_substitution": 159,
+    "punctuation_change": 247,
+    "word_choice_realword": 351,
+    "word_typo_nonword": 486
+   }
+  },
+  "gector": {
+   "delete_share": 0.0312,
+   "detailed_labels": {
+    "$APPEND": 179,
+    "$DELETE": 768,
+    "$MERGE": 379,
+    "$REPLACE": 21951,
+    "$TRANSFORM_CASE_CAPITALIZE": 1094,
+    "$TRANSFORM_CASE_LOWER": 276,
+    "$TRANSFORM_VERB_ING": 2
+   },
+   "edits": 24649,
+   "gate_output": "label-density gate: 24145 rows, 1.02 edits/sent, labels {'REPLACE': 21951, 'TRANSFORM': 1372, 'DELETE': 768, 'MERGE': 379}, DELETE share 0.031",
+   "label_density_gate": "PASS",
+   "labels": {
+    "APPEND": 179,
+    "DELETE": 768,
+    "MERGE": 379,
+    "REPLACE": 21951,
+    "TRANSFORM": 1372
+   },
+   "mean_edits_per_sentence": 1.0209,
+   "output": "/out/mined_enjson_only_gector.jsonl",
+   "output_sha256": "4650f852a021eb4915ecd212beadb774f9a7507117e693b218fa235526db6a4c",
+   "rows": 24145
+  },
+  "inputs": {
+   "conll14": {
+    "path": "/in/conll14_sources.txt",
+    "sha256": "4c12b583dbd297f160a8fd0671ade1adadfccf3129aac630fc8e821c8a676f77"
+   },
+   "pairs_files": [
+    {
+     "pairs": 34557,
+     "path": "/out/pairs_github.jsonl",
+     "sha256": "1eba6f77c74e4e7cad890c83666737fd1b35cdc8d1a3f9d372f09ce510ae9d03"
+    },
+    {
+     "pairs": 2849,
+     "path": "/out/pairs_wikipedia.jsonl",
+     "sha256": "2b680a9dc64cb7a3665a0d09339dbcb01919632e14a7b2a6136098509f5e180d"
+    }
+   ],
+   "realword_eval": {
+    "clean_sentences": 0,
+    "clean_sha256": null,
+    "context_sentences": 18451,
+    "pairs": 12648,
+    "sha256": "be8456df8cc375ca2192fc09d4e50a2e139b88855bba5b71a01962c9aff778d0"
+   },
+   "vocab": {
+    "path": "/in/fasttext.en.vocab.json",
+    "sha256": "0f5b80cfa369c52678eafd01273799b43706e80108ea669cf5af036fabc696b4"
+   }
+  },
+  "kept_by_source": {
+   "github_typo_corpus": 21694,
+   "wikipedia": 2451
+  },
+  "pairs_in": 37406,
+  "pairs_in_by_source": {
+   "github_typo_corpus": 34557,
+   "wikipedia": 2849
+  }
+ },
+ "build_strict": {
+  "contamination": {
+   "conll14_exact": 0,
+   "conll14_near_jaccard_0.8": 0,
+   "contradictory_reverts_removed": 36,
+   "duplicates_removed": 0,
+   "excluded_multiple_filters": 0,
+   "kept_if_enjson_only": 24225,
+   "kept_pairs": 6004,
+   "realword_clean_sentence": 30977,
+   "realword_enjson_context": 5468,
+   "realword_enjson_pair": 13121
+  },
+  "edit_classes": {
+   "case_change": 1877,
+   "deletion": 264,
+   "insertion": 178,
+   "merge": 379,
+   "multi_token_replace": 254,
+   "other_substitution": 159,
+   "punctuation_change": 1988,
+   "word_choice_realword": 351,
+   "word_typo_nonword": 554
+  },
+  "edit_classes_by_source": {
+   "github_typo_corpus": {
+    "case_change": 1744,
+    "punctuation_change": 1741,
+    "word_typo_nonword": 68
+   },
+   "wikipedia": {
+    "case_change": 133,
+    "deletion": 264,
+    "insertion": 178,
+    "merge": 379,
+    "multi_token_replace": 254,
+    "other_substitution": 159,
+    "punctuation_change": 247,
+    "word_choice_realword": 351,
+    "word_typo_nonword": 486
+   }
+  },
+  "gector": {
+   "delete_share": 0.1179,
+   "detailed_labels": {
+    "$APPEND": 178,
+    "$DELETE": 767,
+    "$MERGE": 379,
+    "$REPLACE": 3818,
+    "$TRANSFORM_CASE_CAPITALIZE": 1089,
+    "$TRANSFORM_CASE_LOWER": 275,
+    "$TRANSFORM_VERB_ING": 1
+   },
+   "edits": 6507,
+   "gate_output": "label-density gate: 6004 rows, 1.08 edits/sent, labels {'REPLACE': 3818, 'TRANSFORM': 1365, 'DELETE': 767, 'MERGE': 379}, DELETE share 0.118",
+   "label_density_gate": "PASS",
+   "labels": {
+    "APPEND": 178,
+    "DELETE": 767,
+    "MERGE": 379,
+    "REPLACE": 3818,
+    "TRANSFORM": 1365
+   },
+   "mean_edits_per_sentence": 1.0838,
+   "output": "/out/mined_gector.jsonl",
+   "output_sha256": "3aa52a50100c00fa8504817c83cab54d7bbbaa63979a4c3c071176c7f329bb44",
+   "rows": 6004
+  },
+  "inputs": {
+   "conll14": {
+    "path": "/in/conll14_sources.txt",
+    "sha256": "4c12b583dbd297f160a8fd0671ade1adadfccf3129aac630fc8e821c8a676f77"
+   },
+   "pairs_files": [
+    {
+     "pairs": 34557,
+     "path": "/out/pairs_github.jsonl",
+     "sha256": "1eba6f77c74e4e7cad890c83666737fd1b35cdc8d1a3f9d372f09ce510ae9d03"
+    },
+    {
+     "pairs": 2849,
+     "path": "/out/pairs_wikipedia.jsonl",
+     "sha256": "2b680a9dc64cb7a3665a0d09339dbcb01919632e14a7b2a6136098509f5e180d"
+    }
+   ],
+   "realword_eval": {
+    "clean_sentences": 104976,
+    "clean_sha256": "cfd6e146ff2f57b31355bd7c3caa8209d69844123ce2fb007db0146976c6610d",
+    "context_sentences": 18451,
+    "pairs": 12648,
+    "sha256": "be8456df8cc375ca2192fc09d4e50a2e139b88855bba5b71a01962c9aff778d0"
+   },
+   "vocab": {
+    "path": "/in/fasttext.en.vocab.json",
+    "sha256": "0f5b80cfa369c52678eafd01273799b43706e80108ea669cf5af036fabc696b4"
+   }
+  },
+  "kept_by_source": {
+   "github_typo_corpus": 3553,
+   "wikipedia": 2451
+  },
+  "pairs_in": 37406,
+  "pairs_in_by_source": {
+   "github_typo_corpus": 34557,
+   "wikipedia": 2849
+  }
+ },
+ "generated_at": "2026-12-29T19:13:01Z",
+ "issue": "kotoshu/kotoshu#458",
+ "jobs": {
+  "mining": {
+   "flavor": "cpu-performance",
+   "id": "6b33fdf5d7c8c7969f50e671",
+   "name": "realmining-en",
+   "runtime_sec": 709
+  },
+  "training": {
+   "flavor": "h200",
+   "id": "6b3405e1d7c8c7969f50f3ad",
+   "name": "train-deberta-en-real-mined",
+   "status_at_report": "running"
+  }
+ },
+ "mixture": {
+  "elapsed_sec": 10.2,
+  "gate_output": "label-density gate: 2795005 rows, 1.14 edits/sent, labels {'REPLACE': 1493121, 'DELETE': 698030, 'APPEND': 673758, 'TRANSFORM': 216755}, DELETE share 0.219",
+  "gate_status": "PASS",
+  "inputs": {
+   "base": {
+    "path": "/Users/mulgogi/.cache/kotoshu-gec/corpora/deberta-en-real-wi_gector.jsonl",
+    "rows": 2789001,
+    "sha256": "8cd924f801020c97879f509f794756a7458fc8b55bb8e81a88eca26a28e56a25"
+   },
+   "mined": {
+    "path": "/Users/mulgogi/.cache/kotoshu-gec/realmining/realmining/mined_gector.jsonl",
+    "rows": 6004,
+    "sha256": "3aa52a50100c00fa8504817c83cab54d7bbbaa63979a4c3c071176c7f329bb44"
+   }
+  },
+  "output": "/Users/mulgogi/.cache/kotoshu-gec/corpora/deberta-en-real-mined_gector.jsonl",
+  "rows": 2795005,
+  "sha256": "fa768477451acb6ec931a3bbcb51aec51456661739089f230cee11e613a0d345",
+  "sidecar": "/Users/mulgogi/.cache/kotoshu-gec/corpora/deberta-en-real-mined_gector.jsonl.sha256"
+ },
+ "sources": {
+  "github_typo_corpus": {
+   "corpus": "GitHub Typo Corpus v1.0.0",
+   "corpus_sha256": "98219d275a49ad28fca832891876c255581b890d893b6d9c974ceb454ba2909d",
+   "elapsed_sec": 4.6,
+   "license": "MIT (kotoshu/embedding-corpus github-typo-corpus repository license); individual texts follow their source repositories' terms",
+   "pairs_kept_unique": 34557,
+   "reject_reasons": {
+    "code_chars": 119439,
+    "low_prose_ratio": 833,
+    "non_eng": 13625,
+    "nonword_token": 3776,
+    "not_single_token": 17983,
+    "not_typo_flag": 84374,
+    "numeric_token": 515,
+    "token_count_diff": 33206,
+    "too_long": 45,
+    "too_short": 33654
+   },
+   "rules": {
+    "dedup": "(before, after)",
+    "diff": "exactly one differing token; alphabetic cores both sides or same core (case/punctuation)",
+    "filters": "no digits in changed tokens; no code characters; prose ratio >= 0.85",
+    "is_typo_flag": true,
+    "lang": "eng on both sides",
+    "token_count": "4..90, equal on both sides"
+   },
+   "stats": {
+    "commits": 203270,
+    "duplicates": 11048,
+    "edits_eng": 339430,
+    "edits_total": 353055
+   }
+  },
+  "wikipedia": {
+   "elapsed_sec": 580.6,
+   "license": "CC BY-SA 4.0 (Wikimedia Foundation terms of use; attribution and share-alike apply to derived text)",
+   "pairs_kept_unique": 2849,
+   "reject_reasons": {
+    "bad_changed_token": 177,
+    "block_replace": 1287,
+    "code_chars": 89,
+    "content_missing": 18,
+    "large_raw_change": 1439,
+    "line_delete": 1108,
+    "line_insert": 946,
+    "low_prose_ratio": 10,
+    "lower_start": 13,
+    "markup_change": 5019,
+    "markup_only": 360,
+    "mos_style_only": 67,
+    "multi_edit": 3009,
+    "no_alpha_edit": 291,
+    "non_prose_line": 11624,
+    "quote_style_change": 97,
+    "residual_markup": 97,
+    "sentence_boundary": 140,
+    "sentence_len": 13,
+    "sentence_mismatch": 31
+   },
+   "settings": {
+    "api": "https://en.wikipedia.org/w/api.php",
+    "bot_users_excluded": "(?i)\\bbot\\b|bot$",
+    "candidate_source": "recentchanges census of the window",
+    "comment_mos_excluded_without_strong_term": true,
+    "comment_regex": "\\b(?:typo|typos|typographical|spelling|spellings|misspell\\w*|grammar|grammatical|copyedit\\w*|copy-edit\\w*|copy edit\\w*|copyediting|copy-editing|punctuation|wording|ce|spelling error|word choice)\\b",
+    "diff": "line-level diff of the wikitext of revid vs old_revid; each changed in-place line pair validated as one localized single-token sentence edit",
+    "max_candidates": 10000,
+    "min_interval_sec": 0.5,
+    "recentchanges_filter": "rcnamespace=0, rctype=edit, rcshow=!bot",
+    "seed": 458,
+    "user_agent": "kotoshu-real-error-mining/1.0 (https://github.com/kotoshu/kotoshu; research corpus build)",
+    "window_end": "2026-12-28T00:00:00Z",
+    "window_start": "2026-12-26T00:00:00Z"
+   },
+   "stats": {
+    "candidates_comment_match": 7975,
+    "candidates_compared": 7975,
+    "content_requests": 296,
+    "duplicates": 30,
+    "pairs_from_multi_line": 1639,
+    "pairs_kept": 2849,
+    "recentchanges_requests": 328,
+    "revisions_compared": 7957,
+    "revisions_fetched": 14722,
+    "revisions_multi_line": 3310,
+    "revisions_seen": 163580,
+    "revisions_with_pairs": 2238
+   }
+  }
+ },
+ "title": "R1: real-error corpus mining from public edit histories (Wikipedia, GitHub typo pairs)"
+}
