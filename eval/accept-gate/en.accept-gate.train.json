@@ -1,0 +1,93 @@
+{
+  "train_meta": [
+    {
+      "trace": "/data/wi_train_full.trace.jsonl",
+      "m2": "/data/wi_train_full.m2",
+      "sentences": 34308,
+      "edited_sentences": 20259,
+      "accept_all": {
+        "tp": 29359,
+        "proposed": 46373,
+        "gold": 63683,
+        "precision": 0.6331,
+        "recall": 0.461,
+        "f05": 0.5891
+      },
+      "label_net_positive": 14775,
+      "label_clean_positive": 8593
+    },
+    {
+      "trace": "/data/synth_full.trace.jsonl",
+      "m2": "/data/synth_full.m2",
+      "sentences": 20000,
+      "edited_sentences": 16254,
+      "accept_all": {
+        "tp": 13913,
+        "proposed": 25024,
+        "gold": 24952,
+        "precision": 0.556,
+        "recall": 0.5576,
+        "f05": 0.5563
+      },
+      "label_net_positive": 11119,
+      "label_clean_positive": 7492
+    }
+  ],
+  "label": "net",
+  "dev": [
+    {
+      "trace": "/data/wi_dev.trace.jsonl",
+      "sentences": 4384,
+      "edited_sentences": 2540,
+      "accept_all": {
+        "tp": 3204,
+        "proposed": 5549,
+        "gold": 7632,
+        "precision": 0.5774,
+        "recall": 0.4198,
+        "f05": 0.5371
+      },
+      "pos_rate": 0.6579
+    }
+  ],
+  "models": {
+    "linear": {
+      "train": {
+        "auc_insample": 0.8013
+      },
+      "dev": [
+        {
+          "trace": "/data/wi_dev.trace.jsonl",
+          "auc": 0.6944,
+          "acc_at_0.5": 0.6732,
+          "n": 2540,
+          "pos": 1671
+        }
+      ],
+      "export_check": {
+        "max_abs_diff": 0.0
+      },
+      "gate_path": "/out/en-accept-gate/full/gate.linear.json",
+      "gate_size_bytes": 1395964
+    },
+    "gbdt": {
+      "train": {
+        "auc_insample": 0.855
+      },
+      "dev": [
+        {
+          "trace": "/data/wi_dev.trace.jsonl",
+          "auc": 0.7163,
+          "acc_at_0.5": 0.715,
+          "n": 2540,
+          "pos": 1671
+        }
+      ],
+      "export_check": {
+        "max_abs_diff": 0.0
+      },
+      "gate_path": "/out/en-accept-gate/full/gate.gbdt.json",
+      "gate_size_bytes": 1471555
+    }
+  }
+}

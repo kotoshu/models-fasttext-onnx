@@ -1,0 +1,1034 @@
+{
+  "issue": 459,
+  "title": "R2: sentence-level edit-acceptance gate (en)",
+  "language": "en",
+  "date": "2026-12-30",
+  "artifact": {
+    "repo": "kotoshu/grammar-en",
+    "version": "v0.5.0-deberta-real-mix",
+    "gec_tagger_file": "gec-tagger.int8.onnx",
+    "gec_tagger_sha256": "6654604f940bbde025226c248abb7a1c90c70ec4b3bb084ba96289d1604641ac",
+    "serving_default_min_confidence": 0.3,
+    "decode": "ROUNDS=4 via scripts/en_accept_gate_decode.rb \u2014 GectorDecoder-identical semantics (right-to-left apply, morphology, confidence floor); the unchanged decode reproduces the published CoNLL-14 baseline byte-for-byte"
+  },
+  "protocol": {
+    "eval_set": "CoNLL-14 official test (1,312 sentences), official NUS M2 scorer, --max_unchanged_words 2, beta 0.5",
+    "gate_instrument_baseline": {
+      "decode": "MIN_CONFIDENCE=0.0, ROUNDS=4",
+      "precision": 0.6235,
+      "recall": 0.4644,
+      "f05": 0.5835
+    },
+    "shipped_calibration_baseline": {
+      "decode": "MIN_CONFIDENCE=0.3 (serving.json), ROUNDS=4",
+      "precision": 0.6321,
+      "recall": 0.4609,
+      "f05": 0.5884
+    },
+    "train_data": {
+      "wi_locness_train_sample": {
+        "source": "W&I+LOCNESS ABC.train.gold.bea19.m2 (BEA-19 gold m2)",
+        "sentences": 34308,
+        "sampled_from": 34308,
+        "the_shipped_model_is_holdout": "the shipped v0.5.0 model trained on cLang-8 + MEGA slice (2,754,934 rows), not on W&I+LOCNESS (1.4% exact-sentence overlap with that corpus \u2014 short generic learner phrases; 0 sentence overlap with CoNLL-14 test sources)"
+      },
+      "synthetic_corruption": {
+        "source": "base_en_xl.txt sample, corrupted with scripts/en_accept_gate_prep.py synthetic (articles, agreement, prepositions, confusables, punctuation, keyboard-aware typos)",
+        "sentences": 20000,
+        "seed": 20261230,
+        "rate": 0.9
+      },
+      "decoded_with": "shipped artifact, ROUNDS=4, MIN_CONFIDENCE=0.0"
+    },
+    "threshold_selection": "W&I+LOCNESS dev (ABCN.dev.gold.bea19.m2, 4,384 sentences); CoNLL-14 is only used for the reported sweep, never for fitting",
+    "label": {
+      "definition": "net: accept a sentence's edit set iff doing so improves corpus M2 F0.5 given the accept-all operating point of the same dataset (exact marginal decision; equivalent to sentence precision > 0.8*F0.5); the balanced alternative 'clean' (accept iff no false-positive edit) was also recorded",
+      "train_rows": 36513,
+      "positive_rate": 0.7091
+    }
+  },
+  "accept_head": {
+    "family": "sentence-level feature accept head over the decode trace",
+    "feature_count": 59,
+    "features": [
+      "n_edits",
+      "log_n_edits",
+      "n_rounds",
+      "max_round",
+      "frac_round1",
+      "min_conf",
+      "mean_conf",
+      "max_conf",
+      "sum_log_conf",
+      "mean_log_conf",
+      "min_keep_conf",
+      "mean_keep_conf",
+      "max_keep_conf",
+      "sum_log_keep",
+      "min_margin",
+      "mean_margin",
+      "max_margin",
+      "sum_log_margin_ratio",
+      "n_replace",
+      "n_append",
+      "n_delete",
+      "n_transform_case",
+      "n_transform_verb",
+      "n_merge",
+      "n_punct_edit",
+      "n_closed_edit",
+      "n_open_replace",
+      "n_word_append",
+      "n_punct_append",
+      "n_conf_lt_03",
+      "n_conf_lt_05",
+      "n_conf_lt_07",
+      "n_tokens",
+      "edit_density",
+      "unk_rate_source",
+      "mean_freq_before",
+      "min_freq_before",
+      "mean_freq_after",
+      "min_freq_after",
+      "mean_delta_freq",
+      "min_delta_freq",
+      "n_freq_before_zero",
+      "n_freq_after_zero",
+      "n_freq_increased",
+      "n_case_only_change",
+      "n_repeat_before_token",
+      "mean_len_before",
+      "mean_len_after",
+      "mean_len_delta",
+      "mean_conf_replace",
+      "mean_conf_append",
+      "mean_conf_delete",
+      "has_delete",
+      "has_append",
+      "has_merge",
+      "has_transform",
+      "mean_conf_gap",
+      "min_conf_gap",
+      "n_before_cap_midsent"
+    ],
+    "models": {
+      "linear": {
+        "description": "L2 logistic regression on standardized features (class_weight=balanced, C=1.0)",
+        "dev_auc": 0.6944,
+        "dev_acc_at_0.5": 0.6732,
+        "dev_rows": 2540,
+        "export_check_max_abs_diff": 0.0,
+        "size_bytes": 1395964,
+        "sha256": "7520003004dbb5993c9ea6cd61a93754d5652c0f641cdebd6da867255d22f645",
+        "artifact": "eval/accept-gate/en.accept-gate.linear.json"
+      },
+      "gbdt": {
+        "description": "GradientBoostingClassifier (150 trees, depth 3, lr 0.05, subsample 0.8)",
+        "dev_auc": 0.7163,
+        "dev_acc_at_0.5": 0.715,
+        "dev_rows": 2540,
+        "export_check_max_abs_diff": 0.0,
+        "size_bytes": 1471555,
+        "sha256": "2ebb1f0c8391a36f1ddaf0834574f195f6fa7aad5b8b8f1c55807f92b94af657",
+        "artifact": "eval/accept-gate/en.accept-gate.gbdt.json"
+      }
+    }
+  },
+  "verdict": {
+    "result": "gain",
+    "headline": {
+      "config": "linear accept head, accept threshold 0.25 (W&I+LOCNESS dev optimum), applied on top of the shipped serving decode (ROUNDS=4, MIN_CONFIDENCE=0.3)",
+      "accept_threshold": 0.25,
+      "precision": 0.6641,
+      "recall": 0.4405,
+      "f05": 0.6029,
+      "vs_gate_baseline_0.5835": 0.0194,
+      "vs_shipped_calibration_0.5884": 0.0145
+    },
+    "note": "A sentence-level accept head over tagger confidence / label / frequency features cuts false-positive edits: F0.5 0.5884 -> 0.6029 on CoNLL-14 at the dev-selected threshold (precision 0.6321 -> 0.6641). The 0.5835 gate instrument reaches 0.5987. The threshold plateau is flat (0.20-0.40 all >= 0.599; peak 0.6047 at T=0.30 on the mc0.3 decode, 0.5996 at T=0.30 on the mc0.0 decode)."
+  },
+  "dev_selection": {
+    "wi_dev_baseline_accept_all": {
+      "precision": 0.5774,
+      "recall": 0.4198,
+      "f05": 0.5371,
+      "tp": 3204,
+      "proposed": 5549,
+      "gold": 7632
+    },
+    "linear": {
+      "best_threshold": 0.25,
+      "best": {
+        "threshold": 0.25,
+        "precision": 0.6001,
+        "recall": 0.3944,
+        "f05": 0.5434,
+        "accepted_sentences": 2219
+      },
+      "edited_sentences": 2552
+    },
+    "gbdt": {
+      "best_threshold": 0.5,
+      "best": {
+        "threshold": 0.5,
+        "precision": 0.6076,
+        "recall": 0.3954,
+        "f05": 0.5487,
+        "accepted_sentences": 2127
+      },
+      "edited_sentences": 2552
+    }
+  },
+  "training_data_ablation": {
+    "note": "same features/label; head trained on the 22,000-sentence sample first, then the full 54,308-sentence sets",
+    "sample_head": {
+      "train_rows": 15242,
+      "dev_auc": {
+        "linear": 0.6841,
+        "gbdt": 0.7058
+      },
+      "conll14_mc0.3_linear_at_dev_threshold_0.25": {
+        "threshold": 0.25,
+        "precision": 0.6638,
+        "recall": 0.44,
+        "f05": 0.6025,
+        "tp": 1218,
+        "proposed": 1835,
+        "gold": 2768,
+        "accepted_sentences": 832
+      },
+      "conll14_mc0.3_linear_at_0.30": {
+        "threshold": 0.3,
+        "precision": 0.6701,
+        "recall": 0.4296,
+        "f05": 0.6026,
+        "tp": 1178,
+        "proposed": 1758,
+        "gold": 2742,
+        "accepted_sentences": 797
+      }
+    },
+    "full_head": {
+      "train_rows": 36513,
+      "dev_auc": {
+        "linear": 0.6944,
+        "gbdt": 0.7163
+      },
+      "conll14_mc0.3_linear_at_dev_threshold_0.25": {
+        "threshold": 0.25,
+        "precision": 0.6641,
+        "recall": 0.4405,
+        "f05": 0.6029,
+        "tp": 1222,
+        "proposed": 1840,
+        "gold": 2774,
+        "accepted_sentences": 832
+      },
+      "conll14_mc0.3_linear_at_0.30": {
+        "threshold": 0.3,
+        "precision": 0.6698,
+        "recall": 0.4353,
+        "f05": 0.6047,
+        "tp": 1195,
+        "proposed": 1784,
+        "gold": 2745,
+        "accepted_sentences": 800
+      }
+    }
+  },
+  "conll14_sweeps": {
+    "mc0.0_linear": [
+      {
+        "threshold": 0.0,
+        "accepted_sentences": 948,
+        "edited_sentences": 948,
+        "precision": 0.6235,
+        "recall": 0.4644,
+        "f05": 0.5835,
+        "tp": 1313,
+        "proposed": 2106,
+        "gold": 2827
+      },
+      {
+        "threshold": 0.1,
+        "accepted_sentences": 933,
+        "edited_sentences": 948,
+        "precision": 0.6279,
+        "recall": 0.4642,
+        "f05": 0.5865,
+        "tp": 1311,
+        "proposed": 2088,
+        "gold": 2824
+      },
+      {
+        "threshold": 0.2,
+        "accepted_sentences": 866,
+        "edited_sentences": 948,
+        "precision": 0.6461,
+        "recall": 0.4501,
+        "f05": 0.5943,
+        "tp": 1258,
+        "proposed": 1947,
+        "gold": 2795
+      },
+      {
+        "threshold": 0.25,
+        "accepted_sentences": 828,
+        "edited_sentences": 948,
+        "precision": 0.656,
+        "recall": 0.4436,
+        "f05": 0.5987,
+        "tp": 1230,
+        "proposed": 1875,
+        "gold": 2773
+      },
+      {
+        "threshold": 0.3,
+        "accepted_sentences": 795,
+        "edited_sentences": 948,
+        "precision": 0.6624,
+        "recall": 0.4346,
+        "f05": 0.5996,
+        "tp": 1193,
+        "proposed": 1801,
+        "gold": 2745
+      },
+      {
+        "threshold": 0.35,
+        "accepted_sentences": 749,
+        "edited_sentences": 948,
+        "precision": 0.6657,
+        "recall": 0.4202,
+        "f05": 0.5961,
+        "tp": 1135,
+        "proposed": 1705,
+        "gold": 2701
+      },
+      {
+        "threshold": 0.4,
+        "accepted_sentences": 694,
+        "edited_sentences": 948,
+        "precision": 0.6762,
+        "recall": 0.4051,
+        "f05": 0.5964,
+        "tp": 1067,
+        "proposed": 1578,
+        "gold": 2634
+      },
+      {
+        "threshold": 0.45,
+        "accepted_sentences": 640,
+        "edited_sentences": 948,
+        "precision": 0.6843,
+        "recall": 0.3833,
+        "f05": 0.5914,
+        "tp": 995,
+        "proposed": 1454,
+        "gold": 2596
+      },
+      {
+        "threshold": 0.5,
+        "accepted_sentences": 582,
+        "edited_sentences": 948,
+        "precision": 0.6985,
+        "recall": 0.3606,
+        "f05": 0.5882,
+        "tp": 922,
+        "proposed": 1320,
+        "gold": 2557
+      },
+      {
+        "threshold": 0.55,
+        "accepted_sentences": 529,
+        "edited_sentences": 948,
+        "precision": 0.7027,
+        "recall": 0.3383,
+        "f05": 0.5782,
+        "tp": 844,
+        "proposed": 1201,
+        "gold": 2495
+      },
+      {
+        "threshold": 0.6,
+        "accepted_sentences": 452,
+        "edited_sentences": 948,
+        "precision": 0.7094,
+        "recall": 0.298,
+        "f05": 0.5559,
+        "tp": 720,
+        "proposed": 1015,
+        "gold": 2416
+      },
+      {
+        "threshold": 0.7,
+        "accepted_sentences": 303,
+        "edited_sentences": 948,
+        "precision": 0.7321,
+        "recall": 0.2185,
+        "f05": 0.498,
+        "tp": 492,
+        "proposed": 672,
+        "gold": 2252
+      },
+      {
+        "threshold": 0.8,
+        "accepted_sentences": 146,
+        "edited_sentences": 948,
+        "precision": 0.8022,
+        "recall": 0.1063,
+        "f05": 0.3475,
+        "tp": 223,
+        "proposed": 278,
+        "gold": 2097
+      },
+      {
+        "threshold": 0.9,
+        "accepted_sentences": 16,
+        "edited_sentences": 948,
+        "precision": 0.8148,
+        "recall": 0.011,
+        "f05": 0.0521,
+        "tp": 22,
+        "proposed": 27,
+        "gold": 2005
+      },
+      {
+        "threshold": 1.0,
+        "accepted_sentences": 0,
+        "edited_sentences": 948,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f05": 0.0,
+        "tp": 0,
+        "proposed": 0,
+        "gold": 1994
+      }
+    ],
+    "mc0.0_gbdt": [
+      {
+        "threshold": 0.0,
+        "accepted_sentences": 948,
+        "edited_sentences": 948,
+        "precision": 0.6235,
+        "recall": 0.4644,
+        "f05": 0.5835,
+        "tp": 1313,
+        "proposed": 2106,
+        "gold": 2827
+      },
+      {
+        "threshold": 0.1,
+        "accepted_sentences": 946,
+        "edited_sentences": 948,
+        "precision": 0.624,
+        "recall": 0.4644,
+        "f05": 0.5839,
+        "tp": 1313,
+        "proposed": 2104,
+        "gold": 2827
+      },
+      {
+        "threshold": 0.2,
+        "accepted_sentences": 942,
+        "edited_sentences": 948,
+        "precision": 0.6248,
+        "recall": 0.4646,
+        "f05": 0.5845,
+        "tp": 1312,
+        "proposed": 2100,
+        "gold": 2824
+      },
+      {
+        "threshold": 0.25,
+        "accepted_sentences": 931,
+        "edited_sentences": 948,
+        "precision": 0.627,
+        "recall": 0.4637,
+        "f05": 0.5858,
+        "tp": 1308,
+        "proposed": 2086,
+        "gold": 2821
+      },
+      {
+        "threshold": 0.3,
+        "accepted_sentences": 922,
+        "edited_sentences": 948,
+        "precision": 0.6286,
+        "recall": 0.4629,
+        "f05": 0.5866,
+        "tp": 1305,
+        "proposed": 2076,
+        "gold": 2819
+      },
+      {
+        "threshold": 0.35,
+        "accepted_sentences": 904,
+        "edited_sentences": 948,
+        "precision": 0.6319,
+        "recall": 0.4614,
+        "f05": 0.5884,
+        "tp": 1296,
+        "proposed": 2051,
+        "gold": 2809
+      },
+      {
+        "threshold": 0.4,
+        "accepted_sentences": 879,
+        "edited_sentences": 948,
+        "precision": 0.6368,
+        "recall": 0.4581,
+        "f05": 0.5907,
+        "tp": 1280,
+        "proposed": 2010,
+        "gold": 2794
+      },
+      {
+        "threshold": 0.45,
+        "accepted_sentences": 848,
+        "edited_sentences": 948,
+        "precision": 0.6429,
+        "recall": 0.4535,
+        "f05": 0.5933,
+        "tp": 1262,
+        "proposed": 1963,
+        "gold": 2783
+      },
+      {
+        "threshold": 0.5,
+        "accepted_sentences": 801,
+        "edited_sentences": 948,
+        "precision": 0.6506,
+        "recall": 0.4441,
+        "f05": 0.5952,
+        "tp": 1227,
+        "proposed": 1886,
+        "gold": 2763
+      },
+      {
+        "threshold": 0.55,
+        "accepted_sentences": 751,
+        "edited_sentences": 948,
+        "precision": 0.6566,
+        "recall": 0.4309,
+        "f05": 0.5943,
+        "tp": 1170,
+        "proposed": 1782,
+        "gold": 2715
+      },
+      {
+        "threshold": 0.6,
+        "accepted_sentences": 698,
+        "edited_sentences": 948,
+        "precision": 0.6669,
+        "recall": 0.4124,
+        "f05": 0.5936,
+        "tp": 1101,
+        "proposed": 1651,
+        "gold": 2670
+      },
+      {
+        "threshold": 0.7,
+        "accepted_sentences": 571,
+        "edited_sentences": 948,
+        "precision": 0.6812,
+        "recall": 0.3664,
+        "f05": 0.5813,
+        "tp": 938,
+        "proposed": 1377,
+        "gold": 2560
+      },
+      {
+        "threshold": 0.8,
+        "accepted_sentences": 393,
+        "edited_sentences": 948,
+        "precision": 0.7137,
+        "recall": 0.2764,
+        "f05": 0.5421,
+        "tp": 658,
+        "proposed": 922,
+        "gold": 2381
+      },
+      {
+        "threshold": 0.9,
+        "accepted_sentences": 155,
+        "edited_sentences": 948,
+        "precision": 0.7949,
+        "recall": 0.1027,
+        "f05": 0.3386,
+        "tp": 217,
+        "proposed": 273,
+        "gold": 2112
+      },
+      {
+        "threshold": 1.0,
+        "accepted_sentences": 0,
+        "edited_sentences": 948,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f05": 0.0,
+        "tp": 0,
+        "proposed": 0,
+        "gold": 1994
+      }
+    ],
+    "mc0.3_linear": [
+      {
+        "threshold": 0.0,
+        "accepted_sentences": 942,
+        "edited_sentences": 942,
+        "precision": 0.6321,
+        "recall": 0.4609,
+        "f05": 0.5884,
+        "tp": 1304,
+        "proposed": 2063,
+        "gold": 2829
+      },
+      {
+        "threshold": 0.1,
+        "accepted_sentences": 929,
+        "edited_sentences": 942,
+        "precision": 0.6358,
+        "recall": 0.4598,
+        "f05": 0.5906,
+        "tp": 1299,
+        "proposed": 2043,
+        "gold": 2825
+      },
+      {
+        "threshold": 0.2,
+        "accepted_sentences": 868,
+        "edited_sentences": 942,
+        "precision": 0.6548,
+        "recall": 0.4469,
+        "f05": 0.5991,
+        "tp": 1250,
+        "proposed": 1909,
+        "gold": 2797
+      },
+      {
+        "threshold": 0.25,
+        "accepted_sentences": 832,
+        "edited_sentences": 942,
+        "precision": 0.6641,
+        "recall": 0.4405,
+        "f05": 0.6029,
+        "tp": 1222,
+        "proposed": 1840,
+        "gold": 2774
+      },
+      {
+        "threshold": 0.3,
+        "accepted_sentences": 800,
+        "edited_sentences": 942,
+        "precision": 0.6698,
+        "recall": 0.4353,
+        "f05": 0.6047,
+        "tp": 1195,
+        "proposed": 1784,
+        "gold": 2745
+      },
+      {
+        "threshold": 0.35,
+        "accepted_sentences": 756,
+        "edited_sentences": 942,
+        "precision": 0.6746,
+        "recall": 0.4203,
+        "f05": 0.6018,
+        "tp": 1136,
+        "proposed": 1684,
+        "gold": 2703
+      },
+      {
+        "threshold": 0.4,
+        "accepted_sentences": 707,
+        "edited_sentences": 942,
+        "precision": 0.6818,
+        "recall": 0.4085,
+        "f05": 0.6013,
+        "tp": 1080,
+        "proposed": 1584,
+        "gold": 2644
+      },
+      {
+        "threshold": 0.45,
+        "accepted_sentences": 653,
+        "edited_sentences": 942,
+        "precision": 0.6911,
+        "recall": 0.3852,
+        "f05": 0.5964,
+        "tp": 1007,
+        "proposed": 1457,
+        "gold": 2614
+      },
+      {
+        "threshold": 0.5,
+        "accepted_sentences": 595,
+        "edited_sentences": 942,
+        "precision": 0.705,
+        "recall": 0.3643,
+        "f05": 0.5939,
+        "tp": 937,
+        "proposed": 1329,
+        "gold": 2572
+      },
+      {
+        "threshold": 0.55,
+        "accepted_sentences": 543,
+        "edited_sentences": 942,
+        "precision": 0.7077,
+        "recall": 0.3411,
+        "f05": 0.5825,
+        "tp": 862,
+        "proposed": 1218,
+        "gold": 2527
+      },
+      {
+        "threshold": 0.6,
+        "accepted_sentences": 467,
+        "edited_sentences": 942,
+        "precision": 0.7169,
+        "recall": 0.3059,
+        "f05": 0.5651,
+        "tp": 747,
+        "proposed": 1042,
+        "gold": 2442
+      },
+      {
+        "threshold": 0.7,
+        "accepted_sentences": 320,
+        "edited_sentences": 942,
+        "precision": 0.7369,
+        "recall": 0.2284,
+        "f05": 0.5099,
+        "tp": 521,
+        "proposed": 707,
+        "gold": 2281
+      },
+      {
+        "threshold": 0.8,
+        "accepted_sentences": 150,
+        "edited_sentences": 942,
+        "precision": 0.8118,
+        "recall": 0.1106,
+        "f05": 0.3579,
+        "tp": 233,
+        "proposed": 287,
+        "gold": 2107
+      },
+      {
+        "threshold": 0.9,
+        "accepted_sentences": 16,
+        "edited_sentences": 942,
+        "precision": 0.8148,
+        "recall": 0.011,
+        "f05": 0.0521,
+        "tp": 22,
+        "proposed": 27,
+        "gold": 2005
+      },
+      {
+        "threshold": 1.0,
+        "accepted_sentences": 0,
+        "edited_sentences": 942,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f05": 0.0,
+        "tp": 0,
+        "proposed": 0,
+        "gold": 1994
+      }
+    ],
+    "mc0.3_gbdt": [
+      {
+        "threshold": 0.0,
+        "accepted_sentences": 942,
+        "edited_sentences": 942,
+        "precision": 0.6321,
+        "recall": 0.4609,
+        "f05": 0.5884,
+        "tp": 1304,
+        "proposed": 2063,
+        "gold": 2829
+      },
+      {
+        "threshold": 0.1,
+        "accepted_sentences": 940,
+        "edited_sentences": 942,
+        "precision": 0.6327,
+        "recall": 0.4609,
+        "f05": 0.5888,
+        "tp": 1304,
+        "proposed": 2061,
+        "gold": 2829
+      },
+      {
+        "threshold": 0.2,
+        "accepted_sentences": 936,
+        "edited_sentences": 942,
+        "precision": 0.6336,
+        "recall": 0.4609,
+        "f05": 0.5894,
+        "tp": 1302,
+        "proposed": 2055,
+        "gold": 2825
+      },
+      {
+        "threshold": 0.25,
+        "accepted_sentences": 926,
+        "edited_sentences": 942,
+        "precision": 0.6357,
+        "recall": 0.46,
+        "f05": 0.5905,
+        "tp": 1298,
+        "proposed": 2042,
+        "gold": 2822
+      },
+      {
+        "threshold": 0.3,
+        "accepted_sentences": 916,
+        "edited_sentences": 942,
+        "precision": 0.6376,
+        "recall": 0.4592,
+        "f05": 0.5916,
+        "tp": 1295,
+        "proposed": 2031,
+        "gold": 2820
+      },
+      {
+        "threshold": 0.35,
+        "accepted_sentences": 901,
+        "edited_sentences": 942,
+        "precision": 0.6412,
+        "recall": 0.4589,
+        "f05": 0.594,
+        "tp": 1290,
+        "proposed": 2012,
+        "gold": 2811
+      },
+      {
+        "threshold": 0.4,
+        "accepted_sentences": 882,
+        "edited_sentences": 942,
+        "precision": 0.6445,
+        "recall": 0.4564,
+        "f05": 0.5954,
+        "tp": 1278,
+        "proposed": 1983,
+        "gold": 2800
+      },
+      {
+        "threshold": 0.45,
+        "accepted_sentences": 848,
+        "edited_sentences": 942,
+        "precision": 0.6508,
+        "recall": 0.4529,
+        "f05": 0.5985,
+        "tp": 1260,
+        "proposed": 1936,
+        "gold": 2782
+      },
+      {
+        "threshold": 0.5,
+        "accepted_sentences": 804,
+        "edited_sentences": 942,
+        "precision": 0.6582,
+        "recall": 0.4434,
+        "f05": 0.6001,
+        "tp": 1225,
+        "proposed": 1861,
+        "gold": 2763
+      },
+      {
+        "threshold": 0.55,
+        "accepted_sentences": 756,
+        "edited_sentences": 942,
+        "precision": 0.664,
+        "recall": 0.4319,
+        "f05": 0.5996,
+        "tp": 1176,
+        "proposed": 1771,
+        "gold": 2723
+      },
+      {
+        "threshold": 0.6,
+        "accepted_sentences": 704,
+        "edited_sentences": 942,
+        "precision": 0.6748,
+        "recall": 0.4121,
+        "f05": 0.5985,
+        "tp": 1106,
+        "proposed": 1639,
+        "gold": 2684
+      },
+      {
+        "threshold": 0.7,
+        "accepted_sentences": 577,
+        "edited_sentences": 942,
+        "precision": 0.6891,
+        "recall": 0.3665,
+        "f05": 0.586,
+        "tp": 942,
+        "proposed": 1367,
+        "gold": 2570
+      },
+      {
+        "threshold": 0.8,
+        "accepted_sentences": 410,
+        "edited_sentences": 942,
+        "precision": 0.7234,
+        "recall": 0.2863,
+        "f05": 0.5542,
+        "tp": 688,
+        "proposed": 951,
+        "gold": 2403
+      },
+      {
+        "threshold": 0.9,
+        "accepted_sentences": 163,
+        "edited_sentences": 942,
+        "precision": 0.8021,
+        "recall": 0.1089,
+        "f05": 0.3529,
+        "tp": 231,
+        "proposed": 288,
+        "gold": 2121
+      },
+      {
+        "threshold": 1.0,
+        "accepted_sentences": 0,
+        "edited_sentences": 942,
+        "precision": 1.0,
+        "recall": 0.0,
+        "f05": 0.0,
+        "tp": 0,
+        "proposed": 0,
+        "gold": 1994
+      }
+    ]
+  },
+  "operating_points": {
+    "linear_threshold_dev_selected": {
+      "threshold": 0.25,
+      "conll14_mc0.3": {
+        "threshold": 0.25,
+        "precision": 0.6641,
+        "recall": 0.4405,
+        "f05": 0.6029,
+        "tp": 1222,
+        "proposed": 1840,
+        "gold": 2774,
+        "accepted_sentences": 832
+      },
+      "conll14_mc0.0": {
+        "threshold": 0.25,
+        "precision": 0.656,
+        "recall": 0.4436,
+        "f05": 0.5987,
+        "tp": 1230,
+        "proposed": 1875,
+        "gold": 2773,
+        "accepted_sentences": 828
+      }
+    },
+    "gbdt_threshold_dev_selected": {
+      "threshold": 0.5,
+      "conll14_mc0.3": {
+        "threshold": 0.5,
+        "precision": 0.6582,
+        "recall": 0.4434,
+        "f05": 0.6001,
+        "tp": 1225,
+        "proposed": 1861,
+        "gold": 2763,
+        "accepted_sentences": 804
+      },
+      "conll14_mc0.0": {
+        "threshold": 0.5,
+        "precision": 0.6506,
+        "recall": 0.4441,
+        "f05": 0.5952,
+        "tp": 1227,
+        "proposed": 1886,
+        "gold": 2763,
+        "accepted_sentences": 801
+      }
+    }
+  },
+  "oracle_ceilings": {
+    "note": "sentence-level gate with perfect knowledge of each sentence's M2 outcome",
+    "mc0.0": {
+      "accept_if_no_false_positive": {
+        "precision": 1.0,
+        "recall": 0.2521,
+        "f05": 0.6276,
+        "tp": 594,
+        "proposed": 594,
+        "gold": 2356
+      },
+      "accept_if_improves_f05": {
+        "precision": 0.7476,
+        "recall": 0.4437,
+        "f05": 0.6575,
+        "tp": 1226,
+        "proposed": 1640,
+        "gold": 2763
+      }
+    },
+    "mc0.3": {
+      "accept_if_no_false_positive": {
+        "precision": 1.0,
+        "recall": 0.2579,
+        "f05": 0.6347,
+        "tp": 611,
+        "proposed": 611,
+        "gold": 2369
+      },
+      "accept_if_improves_f05": {
+        "precision": 0.7538,
+        "recall": 0.4422,
+        "f05": 0.6607,
+        "tp": 1225,
+        "proposed": 1625,
+        "gold": 2770
+      }
+    }
+  },
+  "degenerate_never_edit": {
+    "operating_point": "accept threshold 1.00 (all edited sentences reverted to source)",
+    "precision": 1.0,
+    "recall": 0.0,
+    "f05": 0.0,
+    "note": "reported to guard the trivial 'never edit' degenerate; all operating points above are far from it"
+  },
+  "latency": {
+    "decode": {
+      "note": "measured on cpu-upgrade (8 vCPU) in HF Jobs: 1,312 CoNLL-14 sentences, ROUNDS=4, 8 single-thread workers",
+      "wall_seconds_8_workers": 48,
+      "per_sentence_single_thread_ms_approx": 180,
+      "same_decode_before_softmax_hoist_seconds": 11400,
+      "softmax_hoist_note": "the gem's GectorDecoder softmax rescans row.max per vocab element (O(V^2)/token); hoisting the max is numerically identical and makes the trace decode ~200x faster \u2014 unchanged outputs verified byte-for-byte against the published decode files at MIN_CONFIDENCE 0.0 and 0.3"
+    },
+    "accept_head": {
+      "feature_extraction_ms_per_sentence": "0.15-0.24",
+      "gate_scoring_ms_per_sentence_linear": "0.022-0.054",
+      "gate_scoring_ms_per_sentence_gbdt": "0.167-0.222",
+      "total_gate_overhead_ms_per_sentence": "<0.3",
+      "share_of_decode_time": "<0.2%",
+      "model_file_size_bytes": 1395964,
+      "includes_embedded_frequency_table_words": 80000
+    }
+  },
+  "reproduce": {
+    "prep": [
+      "python3 scripts/en_accept_gate_prep.py wi ABC.train.gold.bea19.m2 wi_train_sources.txt wi_train_gold.txt",
+      "python3 scripts/en_accept_gate_prep.py wi ABCN.dev.gold.bea19.m2 wi_dev_sources.txt wi_dev_gold.txt",
+      "python3 scripts/en_accept_gate_prep.py synthetic base_en_xl.txt synth_sources.txt synth_gold.txt --n 20000"
+    ],
+    "decode_trace": "ROUNDS=4 MIN_CONFIDENCE=0.0 ruby -I<gem lib> -rkotoshu scripts/en_accept_gate_decode.rb <model_dir> IN.txt OUT.txt --trace TRACE.jsonl --freq freq_en.json",
+    "freq_table": "freq_en.json = log10(1+count) over lowercase tokens of base_en_xl.txt + the shipped training corpus (deberta-en-real-mix_gector.jsonl), top 80k words count>=2; embedded into the gate JSON",
+    "train_head": "python3 scripts/en_accept_gate_train.py --train wi_train_full.trace.jsonl wi_train_full.m2 --train synth_full.trace.jsonl synth_full.m2 --dev wi_dev.trace.jsonl ABCN.dev.gold.bea19.m2 --out gate.json --summary train_summary.json --freq freq_en.json",
+    "sweep": "python3 scripts/en_accept_gate_sweep.py --trace TRACE_with_gate_prob.jsonl --m2 GOLD.m2 --out sweep.json",
+    "serving": "ROUNDS=4 MIN_CONFIDENCE=0.3 ruby -I<gem lib> -rkotoshu scripts/en_accept_gate_decode.rb <model_dir> conll14_sources.txt out.txt --gate gate.linear.json --accept-threshold 0.25",
+    "final_verification": "official m2scorer.py --max_unchanged_words 2 out.txt official-2014.combined.m2 on the Ruby-served output (--gate gate.linear.json --accept-threshold 0.25, MIN_CONFIDENCE=0.3) reproduces 0.6029 (P 0.6641, R 0.4405); the same Ruby pass on the mc0.0 decode reproduces 0.5987 (P 0.6560, R 0.4436)"
+  }
+}
