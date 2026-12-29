@@ -185,6 +185,9 @@ eval/confusion/*
 !eval/confusion/pt.json
 !eval/confusion/ru.json
 !eval/confusion/jyutping.json
+# v3 (issue #457): 4.6M pairs, plain JSON > GitHub's 100 MiB blob
+# limit; committed gzipped and read transparently by the harness.
+!eval/confusion/en.v3.json.gz
 eval/cache/
 
 # Plan 16 ctx-LM training: the parquet corpus lives locally; frozen

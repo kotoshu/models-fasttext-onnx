@@ -241,6 +241,10 @@ def main() -> int:
                              "confusion-table dl1 source code")
     parser.add_argument("--pair-limit", type=int, default=0,
                         help="score only the first N pairs (smoke run; 0 = all)")
+    parser.add_argument("--confusion", default=None,
+                        help="confusion-table JSON path (default: eval/confusion/<lang>.json); "
+                             "used to probe alternative table versions (e.g. en.v3.json) "
+                             "without touching the default table")
     args = parser.parse_args()
 
     import time as _time
@@ -273,7 +277,14 @@ def main() -> int:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")
 
-    confusion = json.loads((REPO_ROOT / f"eval/confusion/{args.lang}.json").read_text())["table"]
+    confusion_path = (Path(args.confusion) if args.confusion
+                      else REPO_ROOT / f"eval/confusion/{args.lang}.json")
+    if confusion_path.suffix == ".gz":
+        import gzip
+        with gzip.open(confusion_path, "rt") as fh:
+            confusion = json.load(fh)["table"]
+    else:
+        confusion = json.loads(confusion_path.read_text())["table"]
     realword = json.loads((REPO_ROOT / f"eval/realword/{args.lang}.json").read_text())
     clean_lines = (REPO_ROOT / f"eval/realword/{args.lang}.clean.jsonl").read_text().splitlines()
 
@@ -293,6 +304,7 @@ def main() -> int:
 
     # ---- recall side -------------------------------------------------
     n_instances = covered = n_unmatched = 0
+    slate_sizes: list[int] = []      # candidate-slate size per instance
     dump_kind, dump_key, dump_true, dump_marg = [], [], [], []
     margins_all: list[float] = []    # max over candidates (flag decision)
     margins_true: list[float] = []   # margin of the true correction
@@ -308,6 +320,7 @@ def main() -> int:
                 # sentence-level scorer: no fastText context needed; an
                 # instance whose idx token is not the typo is unscoreable
                 n_instances += 1
+                slate_sizes.append(len(candidates))
                 _tick("recall", n_instances)
                 if true_pos is not None:
                     covered += 1
@@ -333,6 +346,7 @@ def main() -> int:
             if not ctx:
                 continue
             n_instances += 1
+            slate_sizes.append(len(candidates))
             if true_pos is not None:
                 covered += 1
             if not candidates:
@@ -422,6 +436,11 @@ def main() -> int:
             "n_instances": n_instances,
             "table_covered_instances": covered,
             "table_coverage": round(covered / n_instances, 4) if n_instances else None,
+            "slate_candidates": ({
+                "mean": round(float(np.mean(slate_sizes)), 2),
+                "median": float(np.median(slate_sizes)),
+                "max": int(max(slate_sizes)),
+            } if slate_sizes else None),
             "scoreable_instances": int(ma.size),
             "unscoreable_instances": n_unmatched,
             "clean_eligible_tokens": int(mf.size),

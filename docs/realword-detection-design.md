@@ -320,3 +320,63 @@ Decisions taken:
 
 Continued work: the supervised reranker v2 (#440) toward the 60% gate; the
 blend's FP-anchored operating point is the shipping option in the meantime.
+
+
+## Confusion table v3 — structural coverage expansion (issue #457)
+
+v2 covered 13,225 of 21,696 instances (60.96%): the 8,471 uncovered
+instances had no candidate, so no scorer could be measured on them. v3
+extends the builder (`scripts/build_confusion_tables.py --v3`) with
+deterministic structural (non-corpus) sources over the same table format:
+
+| source | rule | pairs kept |
+|---|---|---|
+| dl1 | DL <= 1, all pairs (v2) + `kbd` annotation on adjacent-key slips | 77,379 |
+| dl2 | DL <= 2, all pairs (v2 band-30000 subset preserved; +63,782 rare-rare DL=2) | 1,017,686 |
+| dl3 | DL == 3, one side in the top-30000 band, mutual top-400 by rank | 1,579,950 |
+| morph | Porter stem / containment / affix-root family (uncapped; groups are small) | 240,276 |
+| phonetic | Metaphone-style key equality, DL <= 4 and len diff <= 2 | 116,655 |
+| ortho | shared 2-char prefix/suffix or first+last char within a length window, mutual top-300 by rank | 1,781,514 |
+| abbrev | first-char aligned subsequence abbreviation (len <= 6), mutual top-200 by rank | 365,273 |
+
+Keyboard adjacency adds no pairs beyond dl1 (every adjacent-key
+substitution/transposition is DL <= 1); it is recorded as a provenance
+annotation (`kbd`) for future channel features.
+
+**Pruning.** The additive neighbourhoods are capped per word: keep the
+lowest-rank K neighbours of each word and keep a pair only when BOTH
+endpoints keep each other (mutual top-K; K in the table above). The cap
+is the slate bound. On the frozen eval instances, before pruning the
+slate is mean 2,284 / median 2,100 / max 7,186 candidates; after
+pruning mean 620 / median 528 / max 2,795 (v2: 202 / 62 / 1,247).
+
+**Coverage (frozen en set, 21,696 instances).** 16,313 / 21,696 =
+75.19% (v2: 60.96%). Newly covered 3,088 instances, exclusive
+attribution by source precedence: dl3 2,215, ortho 394, morph 346,
+abbrev 87, phonetic 40, dl2 6 (1,583 newly covered instances carry more
+than one new-source tag).
+
+**Precision check.** A deterministic uniform sample of 20 new pairs per
+source (seed 42) was labelled by the implementer for plausible
+confusability: dl3 30%, morph 45%, phonetic 35%, ortho 10%, abbrev 10%
+(overall 26/100). The structural sources buy coverage at low pair
+precision; tightening them to precision-first variants drops coverage
+back below the 75% gate (the coverage-vs-cap sweep is in the PR).
+The table is a candidate pool for a context scorer (PLL/LLM), which
+ranks the slate; it is not a precision-ranked suggestion list.
+
+**Artifact.** The v3 table is 4,658,510 pairs; the plain JSON exceeds
+GitHub's 100 MiB plain-blob limit (.gitattributes), so it is committed
+gzipped as `eval/confusion/en.v3.json.gz` (27.9 MB; 200+ MB plain) and the
+harness / blend analysis read `.gz` transparently
+(`--confusion eval/confusion/en.v3.json.gz`). v2 (`eval/confusion/en.json`)
+is untouched; every v2 pair and its `dl1`/`dl2` provenance code is
+preserved in v3.
+
+Report: `eval/reports/en-confusion-v3.json` (coverage, slate
+distribution, per-source attribution, pre/post-prune stats, provenance
+and pair-set hash), build stats `eval/reports/en-confusion-v3.build.json`,
+precision sample audit `eval/reports/en-confusion-v3.precision.json`.
+Reproduce: `scripts/build_confusion_tables.py --lang en --v3 --out
+eval/confusion/en.v3.json.gz --stats-out eval/reports/en-confusion-v3.build.json`,
+then `scripts/confusion_coverage_report.py --lang en ...`.

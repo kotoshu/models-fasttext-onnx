@@ -24,7 +24,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
+import sys
 
 import numpy as np
 
@@ -44,7 +46,11 @@ def main():
     true_pos = d["true_pos"]
     offs = d["offsets"]
     margins = d["margins"]
-    confusion = json.load(open(args.confusion))["table"]
+    if args.confusion.endswith(".gz"):
+        with gzip.open(args.confusion, "rt") as fh:
+            confusion = json.load(fh)["table"]
+    else:
+        confusion = json.load(open(args.confusion))["table"]
     vocab = json.load(open(args.vocab))["word_to_idx"]
 
     rows = []
