@@ -1,0 +1,211 @@
+# Static int8 quantization lane for the deberta GECToR rungs (kotoshu/kotoshu#461, S6)
+
+The deberta rungs ship `quantize: false`: `package_job.py` passes
+`--no-quantize` and `cast_fp16_onnx.py` writes an fp16-stored ONNX (fp16
+weight bytes + Cast-to-fp32 nodes) under the serving filename
+`gec-tagger.int8.onnx`. ONNX Runtime dynamic int8 (`quantize_dynamic`)
+collapsed deberta activations (2026-11-20 deberta law: 0 edits on the whole
+gate).
+
+This lane builds the static int8 successor and measures it honestly on the
+published English rung `deberta-en-real-mix` (kotoshu/grammar-en
+v0.5.0-deberta-real-mix; gate F0.5 **0.5835**, P 0.6235 / R 0.4644, official
+M² scorer on full CoNLL-14, 4 decode rounds, MIN_CONFIDENCE 0.0).
+
+## Lane
+
+| file | runs in | role |
+|---|---|---|
+| `scripts/quantize_static_lane.py` | python:3.12 CPU job | calibration, `quantize_static` (QDQ/QOperator) and weight-only variants, parity/sanity gates, single-forward timing, optimized-graph + per-op profiling, calibrated-range diagnostics |
+| `scripts/quant_static_probe.rb` | ruby:3.4 job | gem-runtime (same ORT gem + SpmBpe path) per-word top-5 probe and repeated-forward bench |
+| `scripts/eval_static_int8_job.py` | ruby:3.4 job | gem-path perf slice (`eval_perf.rb`), full CoNLL-14 decode (`grammar_gector_decode.rb` ROUNDS=4 MIN_CONFIDENCE=0.0) and official `m2scorer` for the fp16 artifact and the quantized artifact |
+| `scripts/launch_static_int8_lane.sh` | workstation | `stage` / `quantize` / `eval` launchers for the HF Jobs |
+
+Calibration and validation slices: clean Wikipedia sentences sampled
+deterministically from the factory base corpus (`base_en_xl.txt`): every
+500th eligible line (6-45 words, <=400 chars, never a CoNLL-14 line); first
+400 -> `calib_en.txt`, next 150 -> `valid_en.txt`, next 100 -> `perf_en.txt`.
+The CoNLL-14 test set is never used for calibration or variant selection.
+Inputs are tokenized with the exact SpmBpe serving encoder
+(`pieces.json` + `charsmap.json`, per-word metaspace, char-level Viterbi,
+CLS=1/SEP=2) in the model's real batch=1 input format.
+
+The quantized model dirs (onnx + labels/pieces/charsmap) live on the
+`rhtse/jobs-artifacts` bucket at `quant-en/<variant>/`.
+
+## What the sweep found
+
+1. **Per-tensor int8 activation quantization collapses DeBERTa-v3 through
+   massive activation outliers, not format bugs.** Calibrated activation
+   ranges reach **490** (QInt8 symmetric) / **3498** (QUInt8 asymmetric) on
+   `layer.2/output/dense/MatMul_output_0` and 120-250 across the 12 layers'
+   attention/dense outputs, while typical hidden values are O(1-5). The
+   quantized logits are attenuated (`logit_slope` 0.25-0.53 vs fp16) and the
+   edit signal collapses: QDQ minmax 94.6% word agreement with 0-3% edit
+   recall; excluding MatMul output quantization (`MatMulIntegerToFloat`)
+   raises agreement to 98.3% but the residual attenuation still reduces the
+   edit rate to 0.0005 (24/25 sentences collapse to all-$KEEP); excluding the
+   non-constant-B attention MatMuls or the embedding Gather changes nothing
+   material. Percentile (99.99, padded calibration) is identical to MinMax:
+   the outliers are pervasive hidden dimensions, not rare tokens.
+2. **QInt8 activations leave the QDQ graph unfused on ORT CPU.** The QDQ
+   graph kept 556 DequantizeLinear nodes and ran at 260-300 ms/forward
+   (fp16: 21 ms); ORT's default CPU activation type QUInt8 fuses the same
+   graph to `QLinearMatMul` (145 fused, 28-35 ms/forward, `MatMulIntegerToFloat`
+   for input-only quantization) — but accuracy is bounded by finding 1.
+3. **Shared DeBERTa weights hide behind Identity nodes.** 24
+   query_proj_1/key_proj_1 MatMuls consume their weights through an Identity
+   in the torch export; the QDQ quantizer then treats the weight as an
+   activation (per-tensor) instead of a per-channel weight. The lane strips
+   those Identity nodes before quantization (exact graph rewrite).
+4. **Weight-only W8A32 is the viable int8 form, but the same outlier dims
+   amplify weight rounding.** Per-channel int8 MatMul weights + per-row int8
+   embedding reach 1.976x size vs fp16 and logit corr 0.993, yet 97.5% of
+   the weight-rounding output error comes from the few massive activation
+   dimensions (x up to ~490 multiplies the weight rounding error). GPTQ-style
+   error compensation (calibrated activation Hessian, `gptq_quantize_weights`)
+   barely moves it (corr 0.994).
+5. **Outlier-row protection fixes it.** For each MatMul weight, the input
+   rows that feed massive activation dimensions (per-dim max |x| from the
+   calibration slice > 4 x median) stay fp16 and are applied as a small
+   correction MatMul over the gathered activation columns:
+
+   `out = x @ DQ(W_main_int8) + Gather(x, outlier_dims) @ W_outlier_fp16`
+
+   155 rows across 45 of 73 unique weights (+0.83 MB) cut mean abs logit
+   diff from 0.425 to **0.091**, logit slope to **0.9986**, word argmax
+   agreement to **99.81%**, and edit-set recall to **94.6%** (weight-only
+   outlier-protected int8, 1.967x size vs fp16).
+
+## Variant sweep (100 held-out clean sentences, 3015 tokens, 2147 words, 37 fp16 edits)
+
+| variant | size MB | x vs fp16 | fwd ms (py ORT) | word agr | edit recall | edit prec | collapse | logit mad | corr | slope |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fp16 shipped (reference) | 349.7 | 1.00 | 21.2 | 1.000 | 1.00 | 1.00 | 0 | 0.002 vs fp32 | 1.000 | 1.000 |
+| qdq_sym_minmax (QInt8) | 177.2 | 1.97 | 298.2 | 0.946 | 0.00 | 0.00 | 14 | 6.40 | - | - |
+| qdq_sym_pct_pad (QInt8, percentile) | 177.2 | 1.97 | 299.0 | 0.979 | 0.14 | 0.26 | 22 | 5.24 | 0.586 | 0.321 |
+| qdq_constb_sym_pct_pad (no attn score MM) | 177.1 | 1.98 | 292.3 | 0.978 | 0.14 | 0.25 | 21 | 5.41 | - | - |
+| qdq_sym_minmax_nogather (emb fp16) | 262.3 | 1.33 | 300.6 | 0.952 | 0.11 | 0.06 | 12 | 6.36 | - | - |
+| qdq_quint8_minmax (QUInt8 asym) | 177.2 | 1.97 | 35.7 | 0.000 | 1.00 | 0.02 | 0 | 11.27 | -0.177 | -0.041 |
+| qdq_quint8_pct_pad (QUInt8 asym) | 177.2 | 1.97 | 35.6 | 0.974 | 0.14 | 0.17 | 21 | 5.29 | 0.480 | 0.250 |
+| qdq_quint8_pct_pad_constb | 177.1 | 1.98 | 31.4 | 0.973 | 0.14 | 0.17 | 19 | 5.45 | 0.534 | 0.260 |
+| qdq_quint8_pct_pad_inonly (MatMulIntegerToFloat) | 177.1 | 1.98 | 96.8 | 0.983 | 0.03 | 1.00 | 24 | 3.04 | 0.826 | 0.533 |
+| qdq_quint8_pct_pad_constb_inonly | 177.0 | 1.98 | 94.6 | 0.983 | 0.00 | 0.00 | 25 | 3.01 | 0.819 | 0.532 |
+| qop_sym_minmax (QOperator, QUInt8) | 205.4 | 1.70 | 35.5 | 0.966 | 0.05 | 0.05 | 16 | 6.14 | - | - |
+| qop_quint8_minmax | 177.1 | 1.98 | 28.1 | 0.000 | 1.00 | 0.02 | 0 | 11.22 | -0.167 | -0.039 |
+| weight_only_int8 (W8A32, RTN) | 177.0 | 1.98 | 150.2 | 0.995 | 0.84 | 0.91 | 2 | 0.42 | 0.993 | 0.968 |
+| weight_only_int8_embfp16 | 261.6 | 1.34 | 148.2 | 0.996 | 0.86 | 0.89 | 2 | 0.43 | 0.993 | 0.971 |
+| weight_only_gptq_int8 (Hessian OBS) | 177.0 | 1.98 | 150.7 | 0.996 | 0.86 | 0.91 | 2 | 0.41 | 0.994 | 0.973 |
+| **weight_only_outlier_int8** | **177.8** | **1.97** | **148.5** | **0.998** | **0.95** | **0.95** | **1** | **0.091** | **1.000** | **0.999** |
+| weight_only_outlier_int8_t2 (2x threshold) | 183.4 | 1.91 | 154.7 | 0.999 | 0.95 | 0.97 | 1 | 0.084 | 1.000 | 0.998 |
+| weight_only_outlier_int8_embfp16 | 262.5 | 1.33 | 147.4 | 0.999 | 0.97 | 0.95 | 0 | 0.086 | 1.000 | 1.000 |
+| weight_only_outlier_int8_t2_embfp16 | 268.0 | 1.30 | 149.6 | 0.999 | 0.95 | 1.00 | 1 | 0.084 | 1.000 | 0.998 |
+
+All fp16 vs fp32 reference parity: word agreement 1.0, mean abs logit diff
+0.0022. "collapse" counts sentences where fp16 predicts edits and the
+variant predicts none. Fwd ms is single-sentence forward, python ORT
+CPUExecutionProvider on the HF cpu-performance runner (32 vCPU); the same
+single-category ordering holds in the gem ORT runtime (probe below).
+
+## Chosen variant: `weight_only_outlier_int8`
+
+- size **177,830,118 bytes** = **1.967x** smaller than the shipped fp16
+  artifact (349,733,531 bytes; 3.93x smaller than the 698.5 MB fp32 export).
+  The pure int8 weight+embedding floor is 1 byte/param on 174.4 M params
+  (174.4 MB = 1.996x vs 2-byte fp16); the remaining ~3.4 MB is per-channel
+  scales, fp16 outlier rows, fp32 biases/LayerNorm gains and graph constants.
+- algorithm: strip the 24 Identity weight wrappers; per-output-channel
+  symmetric int8 MatMul weights with per-consumer DequantizeLinear (so ORT
+  can fuse them to MatMulNBits); per-row symmetric int8 word-embedding table
+  (Gather int8 -> Cast -> Mul with gathered row scales); fp16 rows for the
+  massive-activation input dimensions (45 of 73 unique weights carry
+  protected rows, 155 rows total, threshold 4x median of calibration
+  per-dim max |x|).
+- calibration: 400 clean sentences / 11,228 tokens from `calib_en.txt`
+  (sha256 aacf4d19caaa1c3b). Weight-only needs no activation calibration;
+  the slice only drives the outlier-dimension detection.
+
+## Gem-path gate measurement (HF Jobs ruby:3.4, cpu-performance, x86-64)
+
+Same artifact comparison, both decoded through the shipped Ruby decoder
+(`scripts/grammar_gector_decode.rb`, gem `Kotoshu::Grammar::GectorDecoder` +
+`SpmBpe`, ROUNDS=4, MIN_CONFIDENCE=0.0, official `m2scorer.py
+--max_unchanged_words 2` on kotoshu-code `conll14_sources.txt` /
+`official-2014.combined.m2`):
+
+<!-- GEM_GATE_TABLE -->
+
+## Verdict
+
+<!-- VERDICT -->
+
+## Wiring into `package_job.py` (kotoshu gem repo, for the owner)
+
+Registry knob (e.g. `factory/registry/deberta-en-real-mix.yaml`):
+
+```yaml
+quantize: false            # keep the fp16 fallback path unchanged
+static_quantize:
+  variant: weight_only_outlier_int8
+  calib_from_corpus: base_en_xl.txt    # already mounted at /corpora in package()
+```
+
+`factory/package_job.py` (after `prune_export_hf.py` writes the fp32 export
+and before the parity gate):
+
+```diff
+     if reg.get("quantize") is False:
+         # deberta law (2026-11-20): quantize_dynamic collapses deberta
+         # activations — registries shipping deberta set quantize: false
+         # and the fp16-cast export is shipped as gec-tagger.int8.onnx
+         np += ["--no-quantize"]
++    static_q = reg.get("static_quantize")
++    if reg.get("quantize") is False and not static_q:
++        np += ["--no-quantize"]
+```
+
+```diff
+     if marker:
+         shutil.copy(marker, os.path.join(out, "prefix_space"))
++
++    if static_q:
++        # static-int8 lane (issue #461): calibrate from the mounted prune
++        # corpus and replace the fp16-cast onnx with the quantized model
++        qdir = os.path.join(out, "static-int8")
++        subprocess.run([sys.executable,
++                        os.path.join(scripts, "quantize_static_lane.py"),
++                        "--lang", lang, "--rung", lang,
++                        "--artifact-dir", out,
++                        "--calib-from-corpus",
++                        f"/corpora/{static_q.get('calib_from_corpus', prune_corpus)}",
++                        "--conll-exclude",
++                        "/code/data/conll14_sources.txt",
++                        "--out-dir", qdir,
++                        "--variants", static_q["variant"]], check=True)
++        variant_dir = os.path.join(qdir, static_q["variant"])
++        shutil.copy(os.path.join(variant_dir, "gec-tagger.int8.onnx"),
++                    os.path.join(out, "gec-tagger.int8.onnx"))
++        # keep the lane's parity report alongside parity.json
++        shutil.copy(os.path.join(qdir, "variants.json"),
++                    os.path.join(out, "static-int8.json"))
+```
+
+`quantize_static_lane.py --artifact-dir out` needs `gec-gector.onnx` (the
+fp32 export `prune_export_hf.py` already writes), `pieces.json`,
+`charsmap.json`, `labels.json` and the shipped fp16 `gec-tagger.int8.onnx`
+(the `--no-quantize` export in `out`). The lane writes the variant model dir
+plus `variants.json` (parity + size + diagnostics) and never touches the
+registry or the hub.
+
+## Reproduce
+
+```bash
+# 1. stage clean slices (400 calib / 150 valid / 100 perf) and ruby scripts
+scripts/launch_static_int8_lane.sh stage
+# 2. quantization + parity sweep on an HF CPU job
+VARIANTS=weight_only_outlier_int8 scripts/launch_static_int8_lane.sh quantize
+# 3. gem-path gate eval (perf slice + full CoNLL-14 + m2scorer) on ruby:3.4
+VARIANT=weight_only_outlier_int8 scripts/launch_static_int8_lane.sh eval
+```
+
+Results JSON: `eval/reports/static-int8-en.json`.
