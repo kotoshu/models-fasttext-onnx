@@ -421,15 +421,18 @@ grid, and replaying the v3 dump reproduces the v3 fixed-tokenizer probe.
 **Result: measured null.** The best v3-derived configuration at coverage
 >= 70% is v2+dl3 with a dl3 margin prior of -5 and the channel blend at
 0.65/5.5: 37.65% true-top @ FP 1%, coverage 71.19%, slate mean 410
-(direct probe `eval/realword/en.probe.pllblend.v3p-v2dl3-pdl3-5-l065-d55.json`).
-The best two-stage configuration at coverage >= 70% is the abs margin > 1
-gate with blend 0.75/8: 36.06% at 70.16% coverage, slate mean 260
-(direct probe `eval/realword/en.probe.pllblend.v3p-2stage-abs1-l075-d8.json`;
-replay grid best 36.29% with blend 0.65/10). The two-stage rule behaves
-as designed — the slate shrinks from 620 to 211-280 and precision rises
-monotonically as the gate tightens — but coverage falls with it: the
-gate only re-enters the v2 coverage regime (~61%) before it reaches v2
-precision (40.36% at 60.99% coverage). All coverage >= 70%
+(direct probe `eval/realword/en.probe.pllblend.v3p-v2dl3-pdl3-5-l065-d55.json`;
+replay matches exactly at FP 1%). The best two-stage result at coverage
+>= 70% is 36.29% (abs margin > 1, blend 0.65/10, 70.16% coverage; replay
+grid); the direct probe of the abs margin > 1, blend 0.75/8 configuration
+measured 36.30% at 69.68% coverage, slate mean 253
+(`eval/realword/en.probe.pllblend.v3p-2stage-abs1-l075-d8.json`; replay
+36.06% / 70.16%) — the gate threshold sits on the 70% coverage edge and
+flips with bf16 run-to-run margin noise (~0.05). The two-stage rule
+behaves as designed — the slate shrinks from 620 to 211-280 and
+precision rises monotonically as the gate tightens — but coverage falls
+with it: the gate only re-enters the v2 coverage regime (~61%) before it
+reaches v2 precision (40.36% at 60.99% coverage). All coverage >= 70%
 configurations stay 3-4 points below the v2 bar (40.79%).
 
 **Oracle ceiling.** `scripts/confusion_v3_oracle.py` bounds any
@@ -450,7 +453,13 @@ are a candidate-coverage gain, not a scorer-discrimination gain.
 
 Frozen evidence: `eval/realword/en.probe.pllblend.v3.json` remains the
 old-tokenizer v3 probe; `eval/realword/en.probe.pllblend.v3-fixed.json`
-is the same table with the fixed tokenizer. Harness options added:
+is the same table with the fixed tokenizer; direct harness probes of the
+best coverage >= 70% (v2+dl3, dl3 prior -5, blend 0.65/5.5), v2+dl3
+blend 0.65/6, and two-stage abs > 1 blend 0.75/8 are
+`en.probe.pllblend.v3p-v2dl3-pdl3-5-l065-d55.json`,
+`en.probe.pllblend.v3p-v2dl3-l065-d6.json` and
+`en.probe.pllblend.v3p-2stage-abs1-l075-d8.json` under
+`eval/realword/`. Harness options added:
 `--confusion-sources` (candidate provenance filter), `--source-prior`
 (per-code additive margin prior) and `--stage2` (two-stage retrieval).
 Reproduce: run the fixed-tokenizer dump (`eval_realword_detection.py
