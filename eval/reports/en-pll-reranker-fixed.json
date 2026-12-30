@@ -1,0 +1,355 @@
+{
+ "issue": "kotoshu/kotoshu#479",
+ "title": "S3 real-word: PLL reranker retrained on fixed-tokenization rows (en)",
+ "language": "en",
+ "date": "2026-12-30",
+ "generated_at": "2026-12-30T06:42:54Z",
+ "verdict": {
+  "adopted": false,
+  "summary": "Retrained reranker (CE, fixed rows): 18.82% true-top @ FP 1% vs old reranker 18.87%, zero-shot PLL fixed 26.69%, PLL+blend fixed bar 40.79%. Reranker+blend: 29.15%. No gain over the bar \u2014 not adopted.",
+  "bar": {
+   "scorer": "zero-shot PLL + blend 0.25/8 (fixed tokenization)",
+   "probe": "eval/realword/en.probe.pllblend.fixed.json",
+   "true_top_at_fp1": 0.4079
+  },
+  "old_reranker_true_top_at_fp1": 0.1887,
+  "fixed_reranker_true_top_at_fp1": 0.1882,
+  "fixed_reranker_plus_blend_true_top_at_fp1": 0.2915,
+  "best_fixed_reranker_variant": {
+   "key": "reranker_plus_blend_fixed",
+   "true_top_at_fp1": 0.2915,
+   "delta_vs_bar_pp": -11.64
+  }
+ },
+ "tokenization": {
+  "fix": "kotoshu/models-fasttext-onnx#46 (kotoshu/kotoshu#470)",
+  "description": "The #440 reranker built masked rows by tokenizing the sentence prefix before the slot (which kept the slot-leading space as its own \u0120 token) plus word pieces tokenized with a leading space (\u0120word), duplicating the \u0120 ahead of the masked slot. RowBuilder now uses the shared SlotTokenizer (scripts/realword_pll.py): the sentence's natural tokenization with one piece of the correction word replaced by [MASK], the same slot construction the eval harness scores with."
+ },
+ "recipe": {
+  "base_model": "distilroberta-base",
+  "script": "scripts/train_realword_pll_reranker.py",
+  "corpus": {
+   "file": "base_en_xl.txt",
+   "sha256": "7e88771186a1e7d5f6b3428a64b17c621fd43ceea3da8069df222833f060b7f9",
+   "limit_sentences": 200000
+  },
+  "confusion": {
+   "file": "eval/confusion/en.json",
+   "sha256": "20684d76cb1566f020188bcf905401927dd42a2ef13d80be5d639d49e667ff87"
+  },
+  "vocab": {
+   "file": "models/en/fasttext.en.vocab.json",
+   "sha256": "0f5b80cfa369c52678eafd01273799b43706e80108ea669cf5af036fabc696b4"
+  },
+  "eval_set": {
+   "file": "eval/realword/en.json",
+   "sha256": "be8456df8cc375ca2192fc09d4e50a2e139b88855bba5b71a01962c9aff778d0",
+   "clean_file": "eval/realword/en.clean.jsonl",
+   "clean_sha256": "cfd6e146ff2f57b31355bd7c3caa8209d69844123ce2fb007db0146976c6610d",
+   "note": "training reads only base_en_xl.txt + eval/confusion/en.json; the frozen eval set is never used for training"
+  },
+  "epochs": 2,
+  "limit_sentences": 200000,
+  "per_sentence": 1,
+  "batch": 64,
+  "lr": 5e-05,
+  "margin_loss": 0.0,
+  "seed": 7,
+  "max_pieces": 8,
+  "max_len": 128,
+  "instances": 199397,
+  "steps": 7028,
+  "loss_window_first": 1.747,
+  "loss_window_last": 0.9235,
+  "recipe_change_vs_440_ce_run": "none \u2014 same trainer arguments as the #440 CE run (pll-reranker-train); only the RowBuilder tokenization differs (already on main via #46)"
+ },
+ "jobs": {
+  "train": {
+   "id": "6b34826562d8b2d468ce6641",
+   "name": "pll-reranker-fixed-train",
+   "flavor": "l4x1",
+   "stage": "COMPLETED",
+   "running_secs": 2302,
+   "created_at": "2026-12-30T04:02:45.556000+00:00",
+   "finished_at": "2026-12-30T04:41:23.073000+00:00"
+  },
+  "eval_raw": {
+   "id": "6b348d3862d8b2d468ce79ed",
+   "name": "en-pll-reranker-fixed",
+   "flavor": "l4x1",
+   "stage": "COMPLETED",
+   "running_secs": 6756,
+   "created_at": "2026-12-30T04:48:56.743000+00:00",
+   "finished_at": "2026-12-30T06:41:44.664000+00:00"
+  },
+  "eval_blend": {
+   "id": "6b348d44d7c8c7969f5216e1",
+   "name": "en-pll-rerankerblend-fixed",
+   "flavor": "l4x1",
+   "stage": "COMPLETED",
+   "running_secs": 6485,
+   "created_at": "2026-12-30T04:49:08.495000+00:00",
+   "finished_at": "2026-12-30T06:37:20.444000+00:00"
+  },
+  "latency": {
+   "id": "6b348b9ed7c8c7969f521502",
+   "name": "en-pll-reranker-fixed-latency",
+   "flavor": "l4x1",
+   "stage": "COMPLETED",
+   "running_secs": 376,
+   "created_at": "2026-12-30T04:42:06.321000+00:00",
+   "finished_at": "2026-12-30T04:48:28.697000+00:00"
+  }
+ },
+ "probe": {
+  "probe_json": "eval/realword/en.probe.pll-reranker.fixed.json",
+  "blend_probe_json": "eval/realword/en.probe.pll-rerankerblend.fixed.json",
+  "harness_raw": "scripts/eval_realword_detection.py --lang en --scorer pll --pll-model /out/pll-reranker-fixed --pll-batch 512 --pll-amp",
+  "harness_blend": "scripts/eval_realword_detection.py --lang en --scorer pll --pll-model /out/pll-reranker-fixed --pll-batch 512 --pll-amp --blend-log 0.25 --blend-dl1 8",
+  "coverage": {
+   "n_instances": 21696,
+   "table_covered_instances": 13225,
+   "table_coverage": 0.6096,
+   "slate_candidates": {
+    "mean": 202.01,
+    "median": 62.0,
+    "max": 1247
+   },
+   "scoreable_instances": 21501,
+   "unscoreable_instances": 31,
+   "clean_eligible_tokens": 46927
+  },
+  "model_field": "/out/pll-reranker-fixed"
+ },
+ "comparison": {
+  "note": "true-top = true correction is the top candidate; FP anchors are clean-margin quantiles (0.5/1/2/5/10%) on the frozen en set (21,696 instances, 21,501 scoreable, 46,927 clean eligible tokens)",
+  "scores": [
+   {
+    "key": "zero_shot_pll_old_tokenization",
+    "scorer": "zero-shot PLL (distilroberta-base, old tokenization)",
+    "probe": "eval/realword/en.probe.pll.json",
+    "model": "distilroberta-base",
+    "true_top_at_fp": {
+     "0.5": 0.1382,
+     "1": 0.1901,
+     "2": 0.2548,
+     "5": 0.3794,
+     "10": 0.5106
+    },
+    "fp1_operating_point": {
+     "tau": 8.4519,
+     "flag_rate_scoreable": 0.1825,
+     "recall_true_correction_top": 0.1901,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "reranker_v1_old_tokenization",
+    "scorer": "reranker v1 CE (old tokenization, #440)",
+    "probe": "eval/realword/en.probe.pll-reranker.json",
+    "model": "/out/pll-reranker",
+    "true_top_at_fp": {
+     "0.5": 0.1438,
+     "1": 0.1887,
+     "2": 0.2439,
+     "5": 0.3459,
+     "10": 0.4636
+    },
+    "fp1_operating_point": {
+     "tau": 11.304,
+     "flag_rate_scoreable": 0.2044,
+     "recall_true_correction_top": 0.1887,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "reranker_v2_old_tokenization",
+    "scorer": "reranker v2 pairwise margin (old tokenization, #440)",
+    "probe": "eval/realword/en.probe.pll-reranker-v2.json",
+    "model": "/out/pll-reranker",
+    "true_top_at_fp": {
+     "0.5": 0.1457,
+     "1": 0.189,
+     "2": 0.2435,
+     "5": 0.3463,
+     "10": 0.4643
+    },
+    "fp1_operating_point": {
+     "tau": 11.1635,
+     "flag_rate_scoreable": 0.2033,
+     "recall_true_correction_top": 0.189,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "zero_shot_pll_plus_blend_old_tokenization",
+    "scorer": "zero-shot PLL + blend 0.25/8 (old tokenization)",
+    "probe": "eval/realword/en.probe.pllblend.json",
+    "model": "distilroberta-base",
+    "true_top_at_fp": {
+     "0.5": 0.2474,
+     "1": 0.3251,
+     "2": 0.4166,
+     "5": 0.5329,
+     "10": 0.6106
+    },
+    "fp1_operating_point": {
+     "tau": 13.3555,
+     "flag_rate_scoreable": 0.2485,
+     "recall_true_correction_top": 0.3251,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "zero_shot_pll_fixed",
+    "scorer": "zero-shot PLL (distilroberta-base, fixed tokenization)",
+    "probe": "eval/realword/en.probe.pll.fixed.json",
+    "model": "distilroberta-base",
+    "true_top_at_fp": {
+     "0.5": 0.2129,
+     "1": 0.2669,
+     "2": 0.3434,
+     "5": 0.4748,
+     "10": 0.5928
+    },
+    "fp1_operating_point": {
+     "tau": 9.1636,
+     "flag_rate_scoreable": 0.2563,
+     "recall_true_correction_top": 0.2669,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "zero_shot_pll_plus_blend_fixed",
+    "scorer": "zero-shot PLL + blend 0.25/8 (fixed tokenization)",
+    "probe": "eval/realword/en.probe.pllblend.fixed.json",
+    "model": "distilroberta-base",
+    "true_top_at_fp": {
+     "0.5": 0.3353,
+     "1": 0.4079,
+     "2": 0.4956,
+     "5": 0.6034,
+     "10": 0.6885
+    },
+    "fp1_operating_point": {
+     "tau": 13.8065,
+     "flag_rate_scoreable": 0.302,
+     "recall_true_correction_top": 0.4079,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "reranker_fixed",
+    "scorer": "reranker CE retrained on fixed rows",
+    "probe": "eval/realword/en.probe.pll-reranker.fixed.json",
+    "model": "/out/pll-reranker-fixed",
+    "true_top_at_fp": {
+     "0.5": 0.1424,
+     "1": 0.1882,
+     "2": 0.2483,
+     "5": 0.3584,
+     "10": 0.4764
+    },
+    "fp1_operating_point": {
+     "tau": 11.516,
+     "flag_rate_scoreable": 0.1998,
+     "recall_true_correction_top": 0.1882,
+     "fp_rate": 0.01
+    }
+   },
+   {
+    "key": "reranker_plus_blend_fixed",
+    "scorer": "reranker CE retrained on fixed rows + blend 0.25/8",
+    "probe": "eval/realword/en.probe.pll-rerankerblend.fixed.json",
+    "model": "/out/pll-reranker-fixed",
+    "true_top_at_fp": {
+     "0.5": 0.227,
+     "1": 0.2915,
+     "2": 0.3742,
+     "5": 0.5114,
+     "10": 0.6236
+    },
+    "fp1_operating_point": {
+     "tau": 15.9187,
+     "flag_rate_scoreable": 0.2332,
+     "recall_true_correction_top": 0.2915,
+     "fp_rate": 0.01
+    }
+   }
+  ]
+ },
+ "latency": {
+  "language": "en",
+  "generated_at": "2026-12-30T04:48:24Z",
+  "config": {
+   "instances": 100,
+   "slate_candidates_mean": 238.4,
+   "batch": 512,
+   "amp": true,
+   "max_pieces": 8,
+   "warmup": 5
+  },
+  "models": {
+   "distilroberta-base": {
+    "batched": {
+     "device": "cuda",
+     "gpu": "NVIDIA L4",
+     "calls": 100,
+     "scoreable_calls": 98,
+     "ms_per_instance": {
+      "median": 16.1,
+      "mean": 64.3,
+      "p90": 194.1
+     },
+     "total_s": 6.4
+    },
+    "batch_1": {
+     "device": "cuda",
+     "gpu": "NVIDIA L4",
+     "calls": 100,
+     "scoreable_calls": 98,
+     "ms_per_instance": {
+      "median": 400.1,
+      "mean": 1232.2,
+      "p90": 4377.4
+     },
+     "total_s": 123.2
+    }
+   },
+   "/out/pll-reranker-fixed": {
+    "batched": {
+     "device": "cuda",
+     "gpu": "NVIDIA L4",
+     "calls": 100,
+     "scoreable_calls": 98,
+     "ms_per_instance": {
+      "median": 18.7,
+      "mean": 65.2,
+      "p90": 201.8
+     },
+     "total_s": 6.5
+    },
+    "batch_1": {
+     "device": "cuda",
+     "gpu": "NVIDIA L4",
+     "calls": 100,
+     "scoreable_calls": 98,
+     "ms_per_instance": {
+      "median": 391.4,
+      "mean": 1227.1,
+      "p90": 4395.7
+     },
+     "total_s": 122.7
+    }
+   }
+  },
+  "protocol": "Dedicated HF Jobs l4x1 run (job en-pll-reranker-fixed-latency): 100 evenly spaced recall instances, timing the harness's own MlmPllScorer.margins_ctx_words call. batched = harness batch 512 + bf16 autocast (--pll-batch 512 --pll-amp); batch_1 = single-instance pass. Full-probe wall time: fixed reranker 6756 s vs old #440 reranker 6,689 s (same harness, l4x1, batch 512, bf16)."
+ },
+ "decision": {
+  "adopted": false,
+  "rule": "adopt only on a gain over the 40.8% zero-shot PLL+blend bar (issue #479)",
+  "bar_true_top_at_fp1": 0.4079,
+  "fixed_reranker_true_top_at_fp1": 0.1882,
+  "fixed_reranker_plus_blend_true_top_at_fp1": 0.2915
+ }
+}
