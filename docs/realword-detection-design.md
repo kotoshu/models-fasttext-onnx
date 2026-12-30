@@ -388,8 +388,9 @@ covered instances whose corrections are mostly structural neighbours the
 context scorer does not prefer. The first v3 probe
 (`eval/realword/en.probe.pllblend.v3.json`, 21.95% true-top @ FP 1%) was
 scored with the pre-#470 PLL tokenizer — its job script snapshot is
-byte-identical to the old 191-line `realword_pll.py`, while the v2 40.8%
-probe used the fixed tokenizer (#470). Re-scored with the fixed
+byte-identical to the old 191-line `realword_pll.py` (`en.probe.pllblend.json`,
+the v2 probe of the same era, is 32.51% @ FP 1%), while the v2 40.8% probe
+used the fixed tokenizer (#470) (`en.probe.pllblend.fixed.json`). Re-scored with the fixed
 tokenizer, the unchanged v3 table scores 32.38% true-top @ FP 1% at
 75.19% coverage (`eval/realword/en.probe.pllblend.v3-fixed.json`;
 candidate dump over the full v3 slate, HF Jobs h200 job
@@ -417,6 +418,15 @@ grid, and replaying the v3 dump reproduces the v3 fixed-tokenizer probe.
 | source subset + blend | v2+dl3, blend 0.65/6 | 71.19% / 36.60% | 36.60% |
 | source subset + prior + blend | v2+dl3, dl3 prior -5, blend 0.65/5.5 | 71.19% / 37.65% | 37.65% |
 | two-stage + blend | stage-2 abs gate + blend grid | abs > 1, 0.65/10: 70.16% / 36.29% | 67.21% / 37.53% |
+
+Like-for-like reference (same blend 0.25/8, fixed en gate):
+
+| table / tokenizer | coverage | slate mean | true-top @ FP 1% |
+|---|---|---|---|
+| v2, old tokenizer (`en.probe.pllblend.json`) | 60.96% | 202.0 | 32.51% |
+| v3, old tokenizer (`en.probe.pllblend.v3.json`) | 75.19% | 620.4 | 21.95% |
+| v2, fixed tokenizer (`en.probe.pllblend.fixed.json`, the bar) | 60.96% | 202.0 | 40.79% |
+| v3, fixed tokenizer (`en.probe.pllblend.v3-fixed.json`) | 75.19% | 620.4 | 32.38% |
 
 **Result: measured null.** The best v3-derived configuration at coverage
 >= 70% is v2+dl3 with a dl3 margin prior of -5 and the channel blend at
