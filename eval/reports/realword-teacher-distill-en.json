@@ -1,0 +1,1176 @@
+{
+ "issue": "kotoshu/kotoshu#478",
+ "lane": "S3 real-word teacher distillation",
+ "language": "en",
+ "title": "S3 real-word: distill the teacher-LLM ranking into a local reranker",
+ "generated_at": "2026-12-30T09:09:24Z",
+ "platform": {
+  "label_job": "HF Jobs python:3.12 cpu-upgrade (24 concurrent teacher calls)",
+  "train_job": "HF Jobs python:3.12 h200",
+  "probe_job": "HF Jobs python:3.12 l4x1"
+ },
+ "teacher": {
+  "model": "deepseek-flash",
+  "prompt_version": 1,
+  "job": "distill-label-en2",
+  "job_id": "6b34873b62d8b2d468ce73af",
+  "calls": {
+   "total": 27000,
+   "target": 27000,
+   "this_run": 22925,
+   "prior_run": 4075,
+   "failures_this_run": 0,
+   "invalid_replies": 1
+  },
+  "tokens": {
+   "prompt": 21339132,
+   "completion": 13688017,
+   "total": 35027149
+  },
+  "est_usd": 11.7239,
+  "usd_price_assumption_per_m": {
+   "input": 0.28,
+   "output": 0.42
+  },
+  "elapsed_s": 2888.0,
+  "labels_train": {
+   "error": {
+    "n": 14500,
+    "ok_rate": 0.023,
+    "invalid": 0,
+    "flagged": 14166,
+    "wrong_candidate": 586,
+    "true_top_synthetic": 0.9366,
+    "conf_p10_p25_p50_p75_p90": [
+     0.94,
+     0.99,
+     0.99,
+     0.99,
+     0.99
+    ],
+    "flagged_conf_p10_p50_p90": [
+     0.95,
+     0.99,
+     0.99
+    ],
+    "flagged_conf_ge_0.99_frac": 0.7956
+   },
+   "clean": {
+    "n": 12500,
+    "ok_rate": 0.9614,
+    "invalid": 1,
+    "flagged": 481,
+    "wrong_candidate": null,
+    "true_top_synthetic": null,
+    "conf_p10_p25_p50_p75_p90": [
+     0.9,
+     0.96,
+     0.99,
+     0.99,
+     0.99
+    ],
+    "flagged_conf_p10_p50_p90": [
+     0.65,
+     0.88,
+     0.99
+    ],
+    "flagged_conf_ge_0.99_frac": 0.1497
+   }
+  }
+ },
+ "training_data": {
+  "source": "clean corpus slice /d2/base_en_xl.txt (errors from line 500000, clean from line 530000); the frozen eval set is never read",
+  "dataset_hash": "0a6b078cadfa7db3",
+  "instances": {
+   "error_train": 14500,
+   "error_dev": 1500,
+   "clean_train": 12500,
+   "clean_dev": 1500
+  },
+  "slate": {
+   "mean": 274.4,
+   "max": 1247
+  },
+  "generator": {
+   "dl1_frac": 0.83,
+   "typo_rank_sigma": 0.6,
+   "corpus_rank_gamma": 0.25,
+   "seed": 20261230
+  },
+  "teacher_labels_cover": "train split only (27000/27000); the dev split is teacher-free"
+ },
+ "student": {
+  "architecture": "distilroberta-base cross-encoder (CLS linear head + 2-feature channel-prior linear term: log vocab-rank ratio + dl1 flag, the #439 blend features), trained as a listwise reranker on the teacher's (choice, confidence) reply; soft two-point targets (clip 0.99), clean tokens the teacher flagged kept as the teacher's pick",
+  "selection": "per-run best epoch by synthetic dev true-top@FP1% (raw margin); run 1 (6 epochs) best epoch 5 dev 0.7423; retrain run 2 (10 epochs) best epoch 5 dev 0.7470 (plateau epochs 6-9); on dev the external channel-prior blends do not improve over the learned head prior (0.125/4: 0.7430, 0.25/8: 0.6479 at FP1%), so both frozen probes score the raw margin",
+  "runs": [
+   {
+    "job": "distill-train-en1",
+    "job_id": "6b34944f62d8b2d468ce82b4",
+    "platform": "HF Jobs h200 (python:3.12)",
+    "base_model": "distilroberta-base",
+    "epochs_scheduled": 6,
+    "steps": 28061,
+    "elapsed_s": 2496.8,
+    "best_epoch": 5,
+    "prior_weights_at_best": {
+     "log_rank_ratio": 0.4308,
+     "dl1": 1.2324
+    },
+    "loss": {
+     "target": "soft",
+     "conf_weight": "none",
+     "clip_conf": 0.99,
+     "margin_weight": 0.0,
+     "margin_alpha": 1.0,
+     "margin_beta": 0.5
+    },
+    "train": {
+     "instances": 26999,
+     "dev_instances": 3000,
+     "skipped": {
+      "no_state": 0,
+      "invalid": 1
+     },
+     "rows_per_epoch": 7433555
+    },
+    "dev_best_epoch": {
+     "top1": 0.8976,
+     "n_error": 1494,
+     "n_clean": 1498,
+     "skipped": 8,
+     "raw_operating_points": [
+      {
+       "fp_anchor": 0.005,
+       "tau": 7.1037,
+       "true_top": 0.6185,
+       "flag_rate": 0.6399,
+       "fp_rate": 0.0053
+      },
+      {
+       "fp_anchor": 0.01,
+       "tau": 5.4512,
+       "true_top": 0.7423,
+       "flag_rate": 0.7651,
+       "fp_rate": 0.01
+      },
+      {
+       "fp_anchor": 0.02,
+       "tau": 4.1352,
+       "true_top": 0.822,
+       "flag_rate": 0.8427,
+       "fp_rate": 0.02
+      },
+      {
+       "fp_anchor": 0.05,
+       "tau": 2.5244,
+       "true_top": 0.8949,
+       "flag_rate": 0.913,
+       "fp_rate": 0.0501
+      },
+      {
+       "fp_anchor": 0.1,
+       "tau": 1.0901,
+       "true_top": 0.9572,
+       "flag_rate": 0.9652,
+       "fp_rate": 0.1001
+      }
+     ],
+     "blend_variants": [
+      {
+       "blend": {
+        "log": 0.125,
+        "dl1": 4.0
+       },
+       "top1": 0.8929,
+       "operating_points": [
+        {
+         "fp_anchor": 0.005,
+         "tau": 9.4086,
+         "true_top": 0.6566,
+         "flag_rate": 0.6747,
+         "fp_rate": 0.0053
+        },
+        {
+         "fp_anchor": 0.01,
+         "tau": 8.3282,
+         "true_top": 0.7269,
+         "flag_rate": 0.7517,
+         "fp_rate": 0.01
+        },
+        {
+         "fp_anchor": 0.02,
+         "tau": 7.1961,
+         "true_top": 0.7885,
+         "flag_rate": 0.8166,
+         "fp_rate": 0.02
+        },
+        {
+         "fp_anchor": 0.05,
+         "tau": 5.2886,
+         "true_top": 0.8889,
+         "flag_rate": 0.9103,
+         "fp_rate": 0.0501
+        },
+        {
+         "fp_anchor": 0.1,
+         "tau": 4.0261,
+         "true_top": 0.927,
+         "flag_rate": 0.9491,
+         "fp_rate": 0.1001
+        }
+       ]
+      },
+      {
+       "blend": {
+        "log": 0.25,
+        "dl1": 8.0
+       },
+       "top1": 0.822,
+       "operating_points": [
+        {
+         "fp_anchor": 0.005,
+         "tau": 13.1883,
+         "true_top": 0.5984,
+         "flag_rate": 0.6325,
+         "fp_rate": 0.0053
+        },
+        {
+         "fp_anchor": 0.01,
+         "tau": 12.2973,
+         "true_top": 0.6466,
+         "flag_rate": 0.6901,
+         "fp_rate": 0.01
+        },
+        {
+         "fp_anchor": 0.02,
+         "tau": 10.9977,
+         "true_top": 0.7082,
+         "flag_rate": 0.7664,
+         "fp_rate": 0.02
+        },
+        {
+         "fp_anchor": 0.05,
+         "tau": 9.1771,
+         "true_top": 0.8052,
+         "flag_rate": 0.8648,
+         "fp_rate": 0.0501
+        },
+        {
+         "fp_anchor": 0.1,
+         "tau": 7.8656,
+         "true_top": 0.8507,
+         "flag_rate": 0.909,
+         "fp_rate": 0.1001
+        }
+       ]
+      }
+     ]
+    },
+    "dev_history": [
+     {
+      "epoch": 0,
+      "step": 4673,
+      "prior": {
+       "log_rank_ratio": 0.2052,
+       "dl1": 0.4766
+      },
+      "fp1_true_top": 0.6787,
+      "fp0_5_true_top": 0.5689,
+      "top1": 0.8768
+     },
+     {
+      "epoch": 1,
+      "step": 9354,
+      "prior": {
+       "log_rank_ratio": 0.3974,
+       "dl1": 1.0154
+      },
+      "fp1_true_top": 0.6801,
+      "fp0_5_true_top": 0.6345,
+      "top1": 0.8728
+     },
+     {
+      "epoch": 2,
+      "step": 14026,
+      "prior": {
+       "log_rank_ratio": 0.4257,
+       "dl1": 1.1859
+      },
+      "fp1_true_top": 0.6653,
+      "fp0_5_true_top": 0.5837,
+      "top1": 0.8822
+     },
+     {
+      "epoch": 3,
+      "step": 18714,
+      "prior": {
+       "log_rank_ratio": 0.4373,
+       "dl1": 1.2328
+      },
+      "fp1_true_top": 0.7149,
+      "fp0_5_true_top": 0.6265,
+      "top1": 0.8983
+     },
+     {
+      "epoch": 4,
+      "step": 23399,
+      "prior": {
+       "log_rank_ratio": 0.4307,
+       "dl1": 1.2364
+      },
+      "fp1_true_top": 0.7303,
+      "fp0_5_true_top": 0.6553,
+      "top1": 0.8963
+     },
+     {
+      "epoch": 5,
+      "step": 28061,
+      "prior": {
+       "log_rank_ratio": 0.4308,
+       "dl1": 1.2324
+      },
+      "fp1_true_top": 0.7423,
+      "fp0_5_true_top": 0.6185,
+      "top1": 0.8976
+     }
+    ]
+   },
+   {
+    "job": "distill-train-en2",
+    "job_id": "6b34aaadd7c8c7969f525e4c",
+    "platform": "HF Jobs h200 (python:3.12)",
+    "base_model": "distilroberta-base",
+    "epochs_scheduled": 10,
+    "steps": 46838,
+    "elapsed_s": 4016.3,
+    "best_epoch": 5,
+    "prior_weights_at_best": {
+     "log_rank_ratio": 0.4697,
+     "dl1": 1.2952
+    },
+    "loss": {
+     "target": "soft",
+     "conf_weight": "none",
+     "clip_conf": 0.99,
+     "margin_weight": 0.0,
+     "margin_alpha": 1.0,
+     "margin_beta": 0.5
+    },
+    "train": {
+     "instances": 26999,
+     "dev_instances": 3000,
+     "skipped": {
+      "no_state": 0,
+      "invalid": 1
+     },
+     "rows_per_epoch": 7433555
+    },
+    "dev_best_epoch": {
+     "top1": 0.8815,
+     "n_error": 1494,
+     "n_clean": 1498,
+     "skipped": 8,
+     "raw_operating_points": [
+      {
+       "fp_anchor": 0.005,
+       "tau": 7.0338,
+       "true_top": 0.6359,
+       "flag_rate": 0.6566,
+       "fp_rate": 0.0053
+      },
+      {
+       "fp_anchor": 0.01,
+       "tau": 5.3782,
+       "true_top": 0.747,
+       "flag_rate": 0.7704,
+       "fp_rate": 0.01
+      },
+      {
+       "fp_anchor": 0.02,
+       "tau": 4.1015,
+       "true_top": 0.8119,
+       "flag_rate": 0.838,
+       "fp_rate": 0.02
+      },
+      {
+       "fp_anchor": 0.05,
+       "tau": 2.5565,
+       "true_top": 0.8922,
+       "flag_rate": 0.913,
+       "fp_rate": 0.0501
+      },
+      {
+       "fp_anchor": 0.1,
+       "tau": 1.0984,
+       "true_top": 0.9558,
+       "flag_rate": 0.9665,
+       "fp_rate": 0.1001
+      }
+     ],
+     "blend_variants": [
+      {
+       "blend": {
+        "log": 0.125,
+        "dl1": 4.0
+       },
+       "top1": 0.8842,
+       "operating_points": [
+        {
+         "fp_anchor": 0.005,
+         "tau": 9.3939,
+         "true_top": 0.6707,
+         "flag_rate": 0.6901,
+         "fp_rate": 0.0053
+        },
+        {
+         "fp_anchor": 0.01,
+         "tau": 8.169,
+         "true_top": 0.743,
+         "flag_rate": 0.7631,
+         "fp_rate": 0.01
+        },
+        {
+         "fp_anchor": 0.02,
+         "tau": 7.0941,
+         "true_top": 0.7959,
+         "flag_rate": 0.822,
+         "fp_rate": 0.02
+        },
+        {
+         "fp_anchor": 0.05,
+         "tau": 5.38,
+         "true_top": 0.8768,
+         "flag_rate": 0.9063,
+         "fp_rate": 0.0501
+        },
+        {
+         "fp_anchor": 0.1,
+         "tau": 4.1399,
+         "true_top": 0.9163,
+         "flag_rate": 0.9444,
+         "fp_rate": 0.1001
+        }
+       ]
+      },
+      {
+       "blend": {
+        "log": 0.25,
+        "dl1": 8.0
+       },
+       "top1": 0.8139,
+       "operating_points": [
+        {
+         "fp_anchor": 0.005,
+         "tau": 13.6798,
+         "true_top": 0.5917,
+         "flag_rate": 0.6245,
+         "fp_rate": 0.0053
+        },
+        {
+         "fp_anchor": 0.01,
+         "tau": 12.4298,
+         "true_top": 0.6479,
+         "flag_rate": 0.6881,
+         "fp_rate": 0.01
+        },
+        {
+         "fp_anchor": 0.02,
+         "tau": 10.7883,
+         "true_top": 0.7363,
+         "flag_rate": 0.7912,
+         "fp_rate": 0.02
+        },
+        {
+         "fp_anchor": 0.05,
+         "tau": 9.1719,
+         "true_top": 0.8126,
+         "flag_rate": 0.8701,
+         "fp_rate": 0.0501
+        },
+        {
+         "fp_anchor": 0.1,
+         "tau": 7.9808,
+         "true_top": 0.8494,
+         "flag_rate": 0.9103,
+         "fp_rate": 0.1001
+        }
+       ]
+      }
+     ]
+    },
+    "dev_history": [
+     {
+      "epoch": 0,
+      "step": 4673,
+      "prior": {
+       "log_rank_ratio": 0.188,
+       "dl1": 0.4277
+      },
+      "fp1_true_top": 0.6533,
+      "fp0_5_true_top": 0.5582,
+      "top1": 0.8675
+     },
+     {
+      "epoch": 1,
+      "step": 9354,
+      "prior": {
+       "log_rank_ratio": 0.4163,
+       "dl1": 1.0398
+      },
+      "fp1_true_top": 0.668,
+      "fp0_5_true_top": 0.5971,
+      "top1": 0.8722
+     },
+     {
+      "epoch": 2,
+      "step": 14026,
+      "prior": {
+       "log_rank_ratio": 0.4557,
+       "dl1": 1.2283
+      },
+      "fp1_true_top": 0.6921,
+      "fp0_5_true_top": 0.6386,
+      "top1": 0.8748
+     },
+     {
+      "epoch": 3,
+      "step": 18714,
+      "prior": {
+       "log_rank_ratio": 0.4747,
+       "dl1": 1.3021
+      },
+      "fp1_true_top": 0.7356,
+      "fp0_5_true_top": 0.6727,
+      "top1": 0.8829
+     },
+     {
+      "epoch": 4,
+      "step": 23399,
+      "prior": {
+       "log_rank_ratio": 0.4646,
+       "dl1": 1.3086
+      },
+      "fp1_true_top": 0.6975,
+      "fp0_5_true_top": 0.5884,
+      "top1": 0.8809
+     },
+     {
+      "epoch": 5,
+      "step": 28061,
+      "prior": {
+       "log_rank_ratio": 0.4697,
+       "dl1": 1.2952
+      },
+      "fp1_true_top": 0.747,
+      "fp0_5_true_top": 0.6359,
+      "top1": 0.8815
+     },
+     {
+      "epoch": 6,
+      "step": 32754,
+      "prior": {
+       "log_rank_ratio": 0.4758,
+       "dl1": 1.2776
+      },
+      "fp1_true_top": 0.7229,
+      "fp0_5_true_top": 0.5736,
+      "top1": 0.8822
+     },
+     {
+      "epoch": 7,
+      "step": 37440,
+      "prior": {
+       "log_rank_ratio": 0.4715,
+       "dl1": 1.2606
+      },
+      "fp1_true_top": 0.7155,
+      "fp0_5_true_top": 0.664,
+      "top1": 0.8842
+     },
+     {
+      "epoch": 8,
+      "step": 42140,
+      "prior": {
+       "log_rank_ratio": 0.4736,
+       "dl1": 1.2452
+      },
+      "fp1_true_top": 0.7369,
+      "fp0_5_true_top": 0.6466,
+      "top1": 0.8842
+     },
+     {
+      "epoch": 9,
+      "step": 46838,
+      "prior": {
+       "log_rank_ratio": 0.4713,
+       "dl1": 1.2357
+      },
+      "fp1_true_top": 0.7256,
+      "fp0_5_true_top": 0.6466,
+      "top1": 0.8862
+     }
+    ]
+   }
+  ]
+ },
+ "frozen_gate": {
+  "probes": [
+   {
+    "run": "distill-train-en1 (6 epochs, best epoch 5)",
+    "probe_file": "eval/realword/en.probe.xenc-distill.json",
+    "probe_job": "xenc-distill-probe-en1",
+    "probe_job_id": "6b349eb362d8b2d468ce9852",
+    "platform": "HF Jobs l4x1 (python:3.12), --pll-batch 512 --pll-amp, no external blend",
+    "elapsed_s": 2935,
+    "model": "/out/distill/model-best",
+    "generated_at": "2026-12-30T06:52:35Z",
+    "coverage": {
+     "n_instances": 21696,
+     "table_covered_instances": 13225,
+     "table_coverage": 0.6096,
+     "slate_candidates": {
+      "mean": 202.01,
+      "median": 62.0,
+      "max": 1247
+     },
+     "scoreable_instances": 21498,
+     "unscoreable_instances": 34,
+     "clean_eligible_tokens": 46927
+    },
+    "operating_points_fp_anchored": [
+     {
+      "tau": 7.7271,
+      "flag_rate_scoreable": 0.2296,
+      "recall_true_correction_top": 0.3102,
+      "fp_rate": 0.005
+     },
+     {
+      "tau": 6.5243,
+      "flag_rate_scoreable": 0.303,
+      "recall_true_correction_top": 0.3954,
+      "fp_rate": 0.01
+     },
+     {
+      "tau": 5.2969,
+      "flag_rate_scoreable": 0.3883,
+      "recall_true_correction_top": 0.4919,
+      "fp_rate": 0.02
+     },
+     {
+      "tau": 3.6043,
+      "flag_rate_scoreable": 0.5204,
+      "recall_true_correction_top": 0.6221,
+      "fp_rate": 0.05
+     },
+     {
+      "tau": 2.2109,
+      "flag_rate_scoreable": 0.6349,
+      "recall_true_correction_top": 0.7281,
+      "fp_rate": 0.0998
+     }
+    ],
+    "natural_point": {
+     "tau": 0.0,
+     "flag_rate_scoreable": 0.8131,
+     "recall_true_correction_top": 0.8858,
+     "fp_rate": 0.2902
+    },
+    "grid": [
+     {
+      "tau": 0.0,
+      "flag_rate_scoreable": 0.8131,
+      "recall_true_correction_top": 0.8858,
+      "fp_rate": 0.2902
+     },
+     {
+      "tau": 0.02,
+      "flag_rate_scoreable": 0.812,
+      "recall_true_correction_top": 0.8846,
+      "fp_rate": 0.2876
+     },
+     {
+      "tau": 0.04,
+      "flag_rate_scoreable": 0.8107,
+      "recall_true_correction_top": 0.8838,
+      "fp_rate": 0.2847
+     },
+     {
+      "tau": 0.06,
+      "flag_rate_scoreable": 0.8094,
+      "recall_true_correction_top": 0.8833,
+      "fp_rate": 0.2827
+     },
+     {
+      "tau": 0.08,
+      "flag_rate_scoreable": 0.8085,
+      "recall_true_correction_top": 0.8821,
+      "fp_rate": 0.2804
+     },
+     {
+      "tau": 0.1,
+      "flag_rate_scoreable": 0.807,
+      "recall_true_correction_top": 0.8808,
+      "fp_rate": 0.2783
+     },
+     {
+      "tau": 0.12,
+      "flag_rate_scoreable": 0.8055,
+      "recall_true_correction_top": 0.8797,
+      "fp_rate": 0.2756
+     },
+     {
+      "tau": 0.14,
+      "flag_rate_scoreable": 0.8036,
+      "recall_true_correction_top": 0.8786,
+      "fp_rate": 0.273
+     },
+     {
+      "tau": 0.16,
+      "flag_rate_scoreable": 0.8022,
+      "recall_true_correction_top": 0.8769,
+      "fp_rate": 0.2701
+     },
+     {
+      "tau": 0.18,
+      "flag_rate_scoreable": 0.8,
+      "recall_true_correction_top": 0.8752,
+      "fp_rate": 0.2674
+     },
+     {
+      "tau": 0.2,
+      "flag_rate_scoreable": 0.7987,
+      "recall_true_correction_top": 0.8743,
+      "fp_rate": 0.2655
+     },
+     {
+      "tau": 0.22,
+      "flag_rate_scoreable": 0.7971,
+      "recall_true_correction_top": 0.8736,
+      "fp_rate": 0.2629
+     },
+     {
+      "tau": 0.24,
+      "flag_rate_scoreable": 0.7955,
+      "recall_true_correction_top": 0.8723,
+      "fp_rate": 0.2606
+     },
+     {
+      "tau": 0.26,
+      "flag_rate_scoreable": 0.7942,
+      "recall_true_correction_top": 0.8714,
+      "fp_rate": 0.2579
+     },
+     {
+      "tau": 0.28,
+      "flag_rate_scoreable": 0.7929,
+      "recall_true_correction_top": 0.8699,
+      "fp_rate": 0.2553
+     },
+     {
+      "tau": 0.3,
+      "flag_rate_scoreable": 0.7909,
+      "recall_true_correction_top": 0.8683,
+      "fp_rate": 0.2528
+     }
+    ]
+   },
+   {
+    "run": "distill-train-en2 (10 epochs, best epoch 5)",
+    "probe_file": "eval/realword/en.probe.xenc-distill-e10.json",
+    "probe_job": "xenc-distill-probe-en2",
+    "probe_job_id": "6b34bb18d7c8c7969f527cce",
+    "platform": "HF Jobs l4x1 (python:3.12), --pll-batch 512 --pll-amp, no external blend",
+    "elapsed_s": 3159,
+    "model": "/out/distill/model-best-en2",
+    "generated_at": "2026-12-30T09:09:24Z",
+    "coverage": {
+     "n_instances": 21696,
+     "table_covered_instances": 13225,
+     "table_coverage": 0.6096,
+     "slate_candidates": {
+      "mean": 202.01,
+      "median": 62.0,
+      "max": 1247
+     },
+     "scoreable_instances": 21498,
+     "unscoreable_instances": 34,
+     "clean_eligible_tokens": 46927
+    },
+    "operating_points_fp_anchored": [
+     {
+      "tau": 7.8495,
+      "flag_rate_scoreable": 0.2294,
+      "recall_true_correction_top": 0.3054,
+      "fp_rate": 0.005
+     },
+     {
+      "tau": 6.6584,
+      "flag_rate_scoreable": 0.297,
+      "recall_true_correction_top": 0.3837,
+      "fp_rate": 0.01
+     },
+     {
+      "tau": 5.3833,
+      "flag_rate_scoreable": 0.3845,
+      "recall_true_correction_top": 0.4784,
+      "fp_rate": 0.02
+     },
+     {
+      "tau": 3.6406,
+      "flag_rate_scoreable": 0.5208,
+      "recall_true_correction_top": 0.612,
+      "fp_rate": 0.0499
+     },
+     {
+      "tau": 2.2891,
+      "flag_rate_scoreable": 0.6319,
+      "recall_true_correction_top": 0.7151,
+      "fp_rate": 0.0999
+     }
+    ],
+    "natural_point": {
+     "tau": 0.0,
+     "flag_rate_scoreable": 0.8208,
+     "recall_true_correction_top": 0.8855,
+     "fp_rate": 0.318
+    },
+    "grid": [
+     {
+      "tau": 0.0,
+      "flag_rate_scoreable": 0.8208,
+      "recall_true_correction_top": 0.8855,
+      "fp_rate": 0.318
+     },
+     {
+      "tau": 0.02,
+      "flag_rate_scoreable": 0.8196,
+      "recall_true_correction_top": 0.8843,
+      "fp_rate": 0.3153
+     },
+     {
+      "tau": 0.04,
+      "flag_rate_scoreable": 0.8183,
+      "recall_true_correction_top": 0.8833,
+      "fp_rate": 0.3124
+     },
+     {
+      "tau": 0.06,
+      "flag_rate_scoreable": 0.8174,
+      "recall_true_correction_top": 0.8824,
+      "fp_rate": 0.3097
+     },
+     {
+      "tau": 0.08,
+      "flag_rate_scoreable": 0.8157,
+      "recall_true_correction_top": 0.8815,
+      "fp_rate": 0.3072
+     },
+     {
+      "tau": 0.1,
+      "flag_rate_scoreable": 0.8146,
+      "recall_true_correction_top": 0.8801,
+      "fp_rate": 0.3045
+     },
+     {
+      "tau": 0.12,
+      "flag_rate_scoreable": 0.8137,
+      "recall_true_correction_top": 0.8788,
+      "fp_rate": 0.3017
+     },
+     {
+      "tau": 0.14,
+      "flag_rate_scoreable": 0.8124,
+      "recall_true_correction_top": 0.8781,
+      "fp_rate": 0.2995
+     },
+     {
+      "tau": 0.16,
+      "flag_rate_scoreable": 0.8107,
+      "recall_true_correction_top": 0.8769,
+      "fp_rate": 0.2971
+     },
+     {
+      "tau": 0.18,
+      "flag_rate_scoreable": 0.8087,
+      "recall_true_correction_top": 0.8748,
+      "fp_rate": 0.2941
+     },
+     {
+      "tau": 0.2,
+      "flag_rate_scoreable": 0.8073,
+      "recall_true_correction_top": 0.8732,
+      "fp_rate": 0.2918
+     },
+     {
+      "tau": 0.22,
+      "flag_rate_scoreable": 0.8059,
+      "recall_true_correction_top": 0.8722,
+      "fp_rate": 0.2886
+     },
+     {
+      "tau": 0.24,
+      "flag_rate_scoreable": 0.8045,
+      "recall_true_correction_top": 0.8713,
+      "fp_rate": 0.2863
+     },
+     {
+      "tau": 0.26,
+      "flag_rate_scoreable": 0.8029,
+      "recall_true_correction_top": 0.8702,
+      "fp_rate": 0.2835
+     },
+     {
+      "tau": 0.28,
+      "flag_rate_scoreable": 0.8016,
+      "recall_true_correction_top": 0.8687,
+      "fp_rate": 0.2812
+     },
+     {
+      "tau": 0.3,
+      "flag_rate_scoreable": 0.8001,
+      "recall_true_correction_top": 0.8676,
+      "fp_rate": 0.2784
+     }
+    ]
+   }
+  ],
+  "headline": {
+   "best_student_true_top_at_fp_1pct": 0.3954,
+   "best_student_probe": "distill-train-en1 (6 epochs)",
+   "bar_pll_channel_prior_blend_true_top_at_fp_1pct": 0.4079,
+   "delta_vs_bar": -0.0125,
+   "gate_true_top_at_fp_1pct": 0.6
+  }
+ },
+ "comparison": {
+  "note": "true-top = recall_true_correction_top at the clean-score FP anchor (harness definition); the teacher probe thresholds its self-confidence so its FP anchors differ",
+  "student_distill_run1_6ep": [
+   {
+    "fp_rate": 0.005,
+    "tau": 7.7271,
+    "true_top": 0.3102,
+    "flag_rate": 0.2296
+   },
+   {
+    "fp_rate": 0.01,
+    "tau": 6.5243,
+    "true_top": 0.3954,
+    "flag_rate": 0.303
+   },
+   {
+    "fp_rate": 0.02,
+    "tau": 5.2969,
+    "true_top": 0.4919,
+    "flag_rate": 0.3883
+   },
+   {
+    "fp_rate": 0.05,
+    "tau": 3.6043,
+    "true_top": 0.6221,
+    "flag_rate": 0.5204
+   },
+   {
+    "fp_rate": 0.0998,
+    "tau": 2.2109,
+    "true_top": 0.7281,
+    "flag_rate": 0.6349
+   }
+  ],
+  "student_distill_run2_10ep": [
+   {
+    "fp_rate": 0.005,
+    "tau": 7.8495,
+    "true_top": 0.3054,
+    "flag_rate": 0.2294
+   },
+   {
+    "fp_rate": 0.01,
+    "tau": 6.6584,
+    "true_top": 0.3837,
+    "flag_rate": 0.297
+   },
+   {
+    "fp_rate": 0.02,
+    "tau": 5.3833,
+    "true_top": 0.4784,
+    "flag_rate": 0.3845
+   },
+   {
+    "fp_rate": 0.0499,
+    "tau": 3.6406,
+    "true_top": 0.612,
+    "flag_rate": 0.5208
+   },
+   {
+    "fp_rate": 0.0999,
+    "tau": 2.2891,
+    "true_top": 0.7151,
+    "flag_rate": 0.6319
+   }
+  ],
+  "bar_pll_channel_prior_blend": {
+   "probe": "eval/realword/en.probe.pllblend.fixed.json",
+   "operating_points": [
+    {
+     "fp_rate": 0.005,
+     "tau": 15.0398,
+     "true_top": 0.3353,
+     "flag_rate": 0.2427
+    },
+    {
+     "fp_rate": 0.01,
+     "tau": 13.8065,
+     "true_top": 0.4079,
+     "flag_rate": 0.302
+    },
+    {
+     "fp_rate": 0.02,
+     "tau": 12.3095,
+     "true_top": 0.4956,
+     "flag_rate": 0.3829
+    },
+    {
+     "fp_rate": 0.05,
+     "tau": 10.1501,
+     "true_top": 0.6034,
+     "flag_rate": 0.4996
+    },
+    {
+     "fp_rate": 0.1,
+     "tau": 8.4704,
+     "true_top": 0.6885,
+     "flag_rate": 0.6057
+    }
+   ]
+  },
+  "cross_encoder_prior_best": {
+   "probe": "eval/realword/en.probe.xencblend.json",
+   "operating_points": [
+    {
+     "fp_rate": 0.005,
+     "tau": 15.287,
+     "true_top": 0.0803,
+     "flag_rate": 0.0695
+    },
+    {
+     "fp_rate": 0.01,
+     "tau": 13.8886,
+     "true_top": 0.1154,
+     "flag_rate": 0.1115
+    },
+    {
+     "fp_rate": 0.02,
+     "tau": 12.8132,
+     "true_top": 0.165,
+     "flag_rate": 0.174
+    },
+    {
+     "fp_rate": 0.05,
+     "tau": 11.6938,
+     "true_top": 0.2564,
+     "flag_rate": 0.2788
+    },
+    {
+     "fp_rate": 0.1,
+     "tau": 11.1071,
+     "true_top": 0.3223,
+     "flag_rate": 0.3692
+    }
+   ]
+  },
+  "cross_encoder_prior_raw": {
+   "probe": "eval/realword/en.probe.xenc.json",
+   "operating_points": [
+    {
+     "fp_rate": 0.005,
+     "tau": 8.0874,
+     "true_top": 0.0719,
+     "flag_rate": 0.0638
+    },
+    {
+     "fp_rate": 0.01,
+     "tau": 6.4062,
+     "true_top": 0.0988,
+     "flag_rate": 0.0923
+    },
+    {
+     "fp_rate": 0.0199,
+     "tau": 4.8125,
+     "true_top": 0.1339,
+     "flag_rate": 0.1384
+    },
+    {
+     "fp_rate": 0.0497,
+     "tau": 3.4688,
+     "true_top": 0.2159,
+     "flag_rate": 0.2509
+    },
+    {
+     "fp_rate": 0.0994,
+     "tau": 2.875,
+     "true_top": 0.3073,
+     "flag_rate": 0.363
+    }
+   ]
+  },
+  "teacher_probe_455": {
+   "probe": "eval/realword/en.probe.llm.json",
+   "natural": {
+    "flag_rate_error": 0.866,
+    "true_top": 0.802,
+    "fp_rate_clean": 0.0573
+   },
+   "operating_points_fp_anchored": [
+    {
+     "tau": 0.99,
+     "flag_rate_scoreable": 0.023,
+     "recall_true_correction_top": 0.023,
+     "fp_rate": 0.0003
+    },
+    {
+     "tau": 0.98,
+     "flag_rate_scoreable": 0.5785,
+     "recall_true_correction_top": 0.568,
+     "fp_rate": 0.008
+    },
+    {
+     "tau": 0.93,
+     "flag_rate_scoreable": 0.7275,
+     "recall_true_correction_top": 0.705,
+     "fp_rate": 0.0198
+    },
+    {
+     "tau": 0.72,
+     "flag_rate_scoreable": 0.827,
+     "recall_true_correction_top": 0.784,
+     "fp_rate": 0.0445
+    },
+    {
+     "tau": 0.0,
+     "flag_rate_scoreable": 0.866,
+     "recall_true_correction_top": 0.802,
+     "fp_rate": 0.0573
+    }
+   ]
+  },
+  "gate_true_top_at_fp_1": 0.6
+ },
+ "verdict": {
+  "adopted": false,
+  "summary": "Not adopted. Both student runs land below the 40.79% PLL+channel-prior bar at the frozen-gate FP 1% anchor (run 1: 39.54%, -1.25 pt; 10-epoch retrain: 38.37%, -2.42 pt) and far below the teacher probe (56.8% @ FP 0.80%, 70.5% @ FP 1.98%) and the 60% gate. Distillation lifts the cross-encoder class from the #456 best of 11.54% to 39.54% @ FP 1% (+28.0 pt), and the student edges the PLL blend at the looser FP 5% (62.21% vs 60.34%) and FP 10% (72.81% vs 68.85%) anchors, but there is no gain at the FP 1% bar: the shipped PLL+channel-prior blend stays unchanged. The 10-epoch retrain's dev gain (+0.5 pt, within noise) did not transfer (-1.2 pt frozen)."
+ },
+ "caveats": [
+  "The dev split is synthetic (same generator as training) and is the only model-selection ground; it is optimistic against the frozen real-error gate (run 1 dev 0.7423 -> frozen 0.3954; run 2 dev 0.7470 -> frozen 0.3837 at FP1%).",
+  "Teacher labeling cost is estimated from API-reported token usage at the list-price assumption ($0.28/M input, $0.42/M output); the manifest records exact token counts.",
+  "One invalid teacher reply (clean split) was skipped in training: 26,999 of 27,000 train instances used.",
+  "The #455 teacher probe thresholds its self-reported confidence, so its FP anchors are 0.03%/0.80%/1.98%/4.45%/5.73% rather than the student's clean-quantile anchors.",
+  "The synthetic error generator mixes dl1 and non-dl1 confusion pairs (dl1_frac 0.83, typo rank-proximity sigma 0.6, corpus word rank weighting 0.25) chosen in #456/#478 to match the eval pair mix; no frozen-eval instance was used for teacher labeling or training.",
+  "The student is a distilroberta-base cross-encoder (~82M params, 328 MB fp32 checkpoint) \u2014 heavier than the PLL blend and not shipped by this PR.",
+  "The 10-epoch retrain's +0.5 pt dev gain is within dev sampling noise (~1.1 pt at 1,494 dev error instances) and did not transfer to the frozen gate (-1.2 pt at FP1%); both runs are reported."
+ ],
+ "reproduce": {
+  "label": "scripts/realword_teacher_distill.py --corpus base_en_xl.txt --confusion en.confusion.json --vocab fasttext.en.vocab.json --n-error-train 14500 --n-error-dev 1500 --n-clean-train 12500 --n-clean-dev 1500 --conc 24 --max-calls 27000 --max-usd 15",
+  "train": "scripts/train_realword_distill_reranker.py --instances instances.jsonl --state teacher_state.jsonl --confusion en.confusion.json --vocab fasttext.en.vocab.json --epochs 6 (run 1) / 10 (run 2) --lr 5e-5 --prior-lr 5e-4 --batch-instances 8 --max-rows 2048 --max-pieces 8 --max-len 128 --seed 7 --amp",
+  "probe": "scripts/eval_realword_detection.py --lang en --scorer xenc --xenc-model model-best(-en2) --pll-batch 512 --pll-amp --out en.probe.xenc-distill(-e10).json"
+ }
+}
