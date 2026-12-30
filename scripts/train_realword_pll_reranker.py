@@ -26,9 +26,7 @@ import random
 import re
 import time
 
-import torch
-
-from realword_pll import MlmPllScorer
+from realword_pll import SlotTokenizer, match_surface
 
 _CORE = re.compile(r"[A-Za-z]+")
 _NONSPACE = re.compile(r"\S+")
@@ -84,7 +82,39 @@ def build_instances(corpus_path, confusion, vocab, limit_sentences, per_sentence
     return instances
 
 
+class RowBuilder:
+    """Masked MLM training rows for (typo_sentence, idx, correction_word).
+
+    The masked input is the sentence's natural tokenization with one piece
+    of the correction word at the slot replaced by [MASK] (same slot
+    construction the eval harness scores with, scripts/realword_pll.py).
+    Each row is (input_ids, mask_pos, target_piece_id, negative_piece_id);
+    the negative is the observed typo's token when both the correction and
+    the typo are single-piece at the slot, else -1.
+    """
+
+    def __init__(self, tok, max_pieces=8, max_len=128):
+        self.slot_tok = SlotTokenizer(tok, max_pieces=max_pieces)
+        self.max_len = max_len
+
+    def rows_for(self, instance):
+        sentence, idx, w = instance
+        slot = self.slot_tok.slot(sentence, idx)
+        if slot is None:
+            return []
+        observed_core = slot.observed_core
+        word = match_surface(w, observed_core)
+        masked = slot.masked_rows(word)
+        if not masked or any(len(seq) > self.max_len for seq, _, _ in masked):
+            return []
+        tp = slot.piece_ids(observed_core)
+        neg = tp[0] if (tp is not None and len(tp) == 1 and len(masked) == 1) else -1
+        return [(seq, pos, pid, neg) for seq, pos, pid in masked]
+
+
 def main():
+    import torch
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--confusion", required=True)
@@ -115,12 +145,7 @@ def main():
 
     tok = AutoTokenizer.from_pretrained(args.base_model, use_fast=True)
     model = AutoModelForMaskedLM.from_pretrained(args.base_model).to(device)
-    mask_id = tok.mask_token_id
     pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
-    cls_id = getattr(tok, "cls_token_id", None)
-    sep_id = getattr(tok, "sep_token_id", None)
-    bos_id = cls_id if cls_id is not None else getattr(tok, "bos_token_id", None)
-    eos_id = sep_id if sep_id is not None else getattr(tok, "eos_token_id", None)
 
     confusion = json.load(open(args.confusion))["table"]
     vocab = json.load(open(args.vocab))["word_to_idx"]
@@ -130,43 +155,7 @@ def main():
                                 args.per_sentence, rng, args.n_instances)
     print(f"instances: {len(instances)} ({time.time()-t0:.1f}s)", flush=True)
 
-    locate = MlmPllScorer._locate
-    surface = MlmPllScorer._surface
-    pieces_cache = {}
-
-    def ids(text):
-        return tok(text, add_special_tokens=False)["input_ids"]
-
-    def word_pieces(word, lead_space):
-        key = (word, lead_space)
-        if key not in pieces_cache:
-            pieces_cache[key] = ids((" " if lead_space else "") + word)
-        return pieces_cache[key]
-
-    def rows_for(instance):
-        sentence, idx, w = instance
-        span = locate(sentence, idx)
-        if span is None:
-            return []
-        start, end = span
-        observed_core = sentence[start:end]
-        word = surface(w, observed_core)
-        lead_space = start > 0 and sentence[start - 1].isspace()
-        pieces = word_pieces(word, lead_space)
-        if not pieces or len(pieces) > args.max_pieces:
-            return []
-        left = ids(sentence[:start])
-        right = ids(sentence[end:])
-        if bos_id is not None:
-            left = [bos_id] + left
-        if eos_id is not None:
-            right = right + [eos_id]
-        if len(left) + len(pieces) + len(right) > args.max_len:
-            return []
-        tp = word_pieces(observed_core, lead_space)
-        neg = tp[0] if (len(tp) == 1 and len(pieces) == 1) else -1
-        return [(left + pieces[:i] + [mask_id] + pieces[i + 1:] + right,
-                 len(left) + i, pid, neg) for i, pid in enumerate(pieces)]
+    row_builder = RowBuilder(tok, max_pieces=args.max_pieces, max_len=args.max_len)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     ce = torch.nn.functional.cross_entropy
@@ -216,7 +205,7 @@ def main():
                 running = 0.0
 
         for inst in instances:
-            rowset = rows_for(inst)
+            rowset = row_builder.rows_for(inst)
             if rowset:
                 buf.extend(rowset)
             if len(buf) >= args.batch:
