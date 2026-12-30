@@ -380,3 +380,102 @@ precision sample audit `eval/reports/en-confusion-v3.precision.json`.
 Reproduce: `scripts/build_confusion_tables.py --lang en --v3 --out
 eval/confusion/en.v3.json.gz --stats-out eval/reports/en-confusion-v3.build.json`,
 then `scripts/confusion_coverage_report.py --lang en ...`.
+
+## Confusion-table v3 precision filtering and two-stage retrieval — measured null (issue #480)
+
+The v3 table's coverage gain (60.96% -> 75.19%) brought 3,088 newly
+covered instances whose corrections are mostly structural neighbours the
+context scorer does not prefer. The first v3 probe
+(`eval/realword/en.probe.pllblend.v3.json`, 21.95% true-top @ FP 1%) was
+scored with the pre-#470 PLL tokenizer — its job script snapshot is
+byte-identical to the old 191-line `realword_pll.py` (`en.probe.pllblend.json`,
+the v2 probe of the same era, is 32.51% @ FP 1%), while the v2 40.8% probe
+used the fixed tokenizer (#470) (`en.probe.pllblend.fixed.json`). Re-scored with the fixed
+tokenizer, the unchanged v3 table scores 32.38% true-top @ FP 1% at
+75.19% coverage (`eval/realword/en.probe.pllblend.v3-fixed.json`;
+candidate dump over the full v3 slate, HF Jobs h200 job
+`6b3482ba62d8b2d468ce6792`). That is the fair v3 baseline; the remaining
+8.4-point gap to the v2 bar (40.79% at 60.96% coverage, frozen v2
+probe) is the slate dilution.
+
+**Variants measured.** 493 v3-derived configurations
+(`eval/reports/en-confusion-v3-precision.variants.json`), replayed
+offline from the candidate dump by `scripts/realword_variant_replay.py`
+(report `eval/reports/en-confusion-v3-precision.json`). The masked-LM
+PLL margin of a candidate at a slot is independent of the rest of the
+slate, so the replay reproduces the harness metrics exactly: replaying
+the old v2 dump reproduces the frozen v2 probe's operating points and
+grid, and replaying the v3 dump reproduces the v3 fixed-tokenizer probe.
+
+| family | rule | best coverage >= 70% | best overall |
+|---|---|---|---|
+| source subset | candidates carrying a dl1/dl2 code plus selected additive sources (`--confusion-sources`) | v2+dl3 71.19% / 34.79% | v2 60.98% / 40.51% |
+| structural gate | per-source string-similarity / length gates (lcp/lcs, char-bigram Dice, len ratio, DL) | gate-dl3-dice45 71.34% / 34.02%; gates-comboB 71.77% / 33.96% | gates-comboC 68.07% / 36.13% |
+| source prior | per-code additive margin priors (precision-audit log-odds, uniform, dl3/dl2/kbd) | see combination below | 33.19% (dl2 +2 at 75.19%) |
+| two-stage retrieval | base dl1/dl2 always admitted; other candidates admitted only on a margin gate (`--stage2`) | abs > 1: 70.12% / 34.65% (base blend) | abs > 16: 60.99% / 40.36% |
+| listwise | log-softmax / z-score / slate log-size penalty | at 75.19%: 12.04% / 14.39% / 31.04% | slate-log-1 31.04% |
+| blend retune | (log, dl1) channel-prior grid | v3-all 33.78% (0.75/10) | v2 43.62% (0.65/6) |
+| source subset + blend | v2+dl3, blend 0.65/6 | 71.19% / 36.60% | 36.60% |
+| source subset + prior + blend | v2+dl3, dl3 prior -5, blend 0.65/5.5 | 71.19% / 37.65% | 37.65% |
+| two-stage + blend | stage-2 abs gate + blend grid | abs > 1, 0.65/10: 70.16% / 36.29% | 67.21% / 37.53% |
+
+Like-for-like reference (same blend 0.25/8, fixed en gate):
+
+| table / tokenizer | coverage | slate mean | true-top @ FP 1% |
+|---|---|---|---|
+| v2, old tokenizer (`en.probe.pllblend.json`) | 60.96% | 202.0 | 32.51% |
+| v3, old tokenizer (`en.probe.pllblend.v3.json`) | 75.19% | 620.4 | 21.95% |
+| v2, fixed tokenizer (`en.probe.pllblend.fixed.json`, the bar) | 60.96% | 202.0 | 40.79% |
+| v3, fixed tokenizer (`en.probe.pllblend.v3-fixed.json`) | 75.19% | 620.4 | 32.38% |
+
+**Result: measured null.** The best v3-derived configuration at coverage
+>= 70% is v2+dl3 with a dl3 margin prior of -5 and the channel blend at
+0.65/5.5: 37.65% true-top @ FP 1%, coverage 71.19%, slate mean 410
+(direct probe `eval/realword/en.probe.pllblend.v3p-v2dl3-pdl3-5-l065-d55.json`;
+replay matches exactly at FP 1%). The best two-stage result at coverage
+>= 70% is 36.29% (abs margin > 1, blend 0.65/10, 70.16% coverage; replay
+grid); the direct probe of the abs margin > 1, blend 0.75/8 configuration
+measured 36.30% at 69.68% coverage, slate mean 253
+(`eval/realword/en.probe.pllblend.v3p-2stage-abs1-l075-d8.json`; replay
+36.06% / 70.16%) — the gate threshold sits on the 70% coverage edge and
+flips with bf16 run-to-run margin noise (~0.05). The two-stage rule
+behaves as designed — the slate shrinks from 620 to 211-280 and
+precision rises monotonically as the gate tightens — but coverage falls
+with it: the gate only re-enters the v2 coverage regime (~61%) before it
+reaches v2 precision (40.36% at 60.99% coverage). All coverage >= 70%
+configurations stay 3-4 points below the v2 bar (40.79%).
+
+**Oracle ceiling.** `scripts/confusion_v3_oracle.py` bounds any
+candidate-selection rule over the v3 table at the 70% coverage target
+(`eval/reports/en-confusion-v3-precision.oracle.json`). Of the 3,082
+scoreable newly covered instances only 93 have a true-correction margin
+above the v2 clean FP threshold under the standard 0.25/8 blend (217
+under the best-blend 0.65/6, 355 under 0.5/4). Selecting the top ~1,986
+newly covered instances by their true margin — label-oracle access,
+impossible in practice — reaches at most 36.22% true-top @ FP 1% with
+the matched clean threshold; the loose ceiling that keeps the clean
+threshold at the base-only value is 36.00% under the standard blend and
+at most 40.20% across the 16 blends tested, still below 40.79%. No
+v3-derived candidate-generation or margin-gated configuration can clear
+the v2 bar at coverage >= 70% with this scorer. The null is specific to
+the fixed PLL + channel-prior scorer; the 3,088 newly covered instances
+are a candidate-coverage gain, not a scorer-discrimination gain.
+
+Frozen evidence: `eval/realword/en.probe.pllblend.v3.json` remains the
+old-tokenizer v3 probe; `eval/realword/en.probe.pllblend.v3-fixed.json`
+is the same table with the fixed tokenizer; direct harness probes of the
+best coverage >= 70% (v2+dl3, dl3 prior -5, blend 0.65/5.5), v2+dl3
+blend 0.65/6, and two-stage abs > 1 blend 0.75/8 are
+`en.probe.pllblend.v3p-v2dl3-pdl3-5-l065-d55.json`,
+`en.probe.pllblend.v3p-v2dl3-l065-d6.json` and
+`en.probe.pllblend.v3p-2stage-abs1-l075-d8.json` under
+`eval/realword/`. Harness options added:
+`--confusion-sources` (candidate provenance filter), `--source-prior`
+(per-code additive margin prior) and `--stage2` (two-stage retrieval).
+Reproduce: run the fixed-tokenizer dump (`eval_realword_detection.py
+--confusion eval/confusion/en.v3.json.gz --dump-rows`), then `python
+scripts/realword_variant_replay.py --dump dump.npz --confusion
+eval/confusion/en.v3.json.gz --eval eval/realword/en.json --vocab
+models/en/fasttext.en.vocab.json --variants
+eval/reports/en-confusion-v3-precision.variants.json --report ...`, and
+`python scripts/confusion_v3_oracle.py ...`.

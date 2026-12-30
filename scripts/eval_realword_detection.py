@@ -34,6 +34,17 @@ Thresholds are FROZEN from this evidence, never tuned in an engine.
 
 Usage:
   python scripts/eval_realword_detection.py --lang en [--scorer skipgram]
+
+Candidate-generation filters (issue #480):
+  --confusion-sources dl1,dl2,dl3   keep only candidates carrying one of
+                                    these table provenance codes
+  --source-prior dl3=-2             per-source additive margin prior
+                                    (repeatable; summed over a candidate's
+                                    provenance codes)
+  --stage2 [--stage2-mode abs|rel_max --stage2-threshold T]
+            two-stage retrieval: base-source candidates (default dl1,dl2)
+            are always admitted; the remaining candidates enter the slate
+            only when their blended margin clears the stage-2 gate.
 """
 
 from __future__ import annotations
@@ -211,6 +222,58 @@ def context_ids(sentence: str, idx: int, vocab: dict[str, int], exclude: str) ->
     return ids
 
 
+def row_candidates(confusion, obs, vocab, allowed_sources=None):
+    """The in-vocab candidate slate for `obs` from the confusion table,
+    optionally restricted to candidates carrying at least one provenance
+    code in `allowed_sources` (issue #480 precision filter)."""
+    out = []
+    for w, codes in confusion.get(obs, {}).items():
+        if w not in vocab or w == obs:
+            continue
+        if allowed_sources is not None and not (allowed_sources & set(codes)):
+            continue
+        out.append(w)
+    return out
+
+
+def source_prior_term(codes, candidates, prior):
+    """Additive margin offset from per-source priors (issue #480): the sum
+    of prior weights over each candidate's provenance codes."""
+    if not prior:
+        return np.zeros(len(candidates), dtype=np.float64)
+    return np.array([sum(prior.get(code, 0.0) for code in codes.get(c, ()))
+                     for c in candidates], dtype=np.float64)
+
+
+def stage2_filter(candidates, marg, codes, base_sources, mode="rel_max",
+                  threshold=0.0, abs_fallback=None):
+    """Two-stage retrieval (issue #480): the base slate — candidates carrying
+    a `base_sources` provenance code — is always kept; every other candidate
+    enters the slate only on a strong blended scorer margin.
+
+    mode rel_max: margin > best base margin + threshold (abs_fallback applies
+    when the base slate is empty; None admits all extras).
+    mode abs: margin > threshold.
+
+    Returns (gated_candidates, gated_margins, keep_mask)."""
+    base = np.array([bool(base_sources & set(codes.get(c, ()))) for c in candidates],
+                    dtype=bool)
+    keep = base.copy()
+    extra = ~base
+    if extra.any():
+        if mode == "abs":
+            gate = marg > threshold
+        elif base.any():
+            gate = marg > float(marg[base].max()) + threshold
+        elif abs_fallback is not None:
+            gate = marg > abs_fallback
+        else:
+            gate = np.ones(len(candidates), dtype=bool)
+        keep = base | (extra & gate)
+    gated = [c for c, k in zip(candidates, keep) if k]
+    return gated, marg[keep], keep
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", required=True)
@@ -248,6 +311,28 @@ def main() -> int:
                         help="confusion-table JSON path (default: eval/confusion/<lang>.json); "
                              "used to probe alternative table versions (e.g. en.v3.json) "
                              "without touching the default table")
+    parser.add_argument("--confusion-sources", default=None,
+                        help="comma-separated provenance codes (issue #480 precision filter): "
+                             "keep only candidates carrying at least one of these codes "
+                             "(default: all candidates of the table)")
+    parser.add_argument("--source-prior", action="append", default=[],
+                        metavar="CODE=WEIGHT",
+                        help="per-source margin prior (issue #480, repeatable): add WEIGHT "
+                             "to a candidate's blended margin for each provenance code it "
+                             "carries, e.g. dl3=-2")
+    parser.add_argument("--stage2", action="store_true",
+                        help="two-stage retrieval (issue #480): candidates carrying a "
+                             "--stage2-base-sources code are always admitted; every other "
+                             "candidate only when its blended margin clears the stage-2 gate")
+    parser.add_argument("--stage2-base-sources", default="dl1,dl2",
+                        help="comma-separated provenance codes of the always-admitted base slate")
+    parser.add_argument("--stage2-mode", choices=["rel_max", "abs"], default="rel_max",
+                        help="rel_max: extra admitted when margin > best base margin + "
+                             "--stage2-threshold; abs: margin > --stage2-threshold")
+    parser.add_argument("--stage2-threshold", type=float, default=0.0)
+    parser.add_argument("--stage2-abs-fallback", type=float, default=None,
+                        help="rel_max with an empty base slate: admit extras above this "
+                             "absolute margin (default: admit all extras)")
     args = parser.parse_args()
 
     import time as _time
@@ -288,6 +373,8 @@ def main() -> int:
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")
+    if args.stage2 and not word_level:
+        parser.error("--stage2 needs a word-level scorer (pll / byt5 / xenc / neural)")
 
     confusion_path = (Path(args.confusion) if args.confusion
                       else REPO_ROOT / f"eval/confusion/{args.lang}.json")
@@ -300,8 +387,14 @@ def main() -> int:
     realword = json.loads((REPO_ROOT / f"eval/realword/{args.lang}.json").read_text())
     clean_lines = (REPO_ROOT / f"eval/realword/{args.lang}.clean.jsonl").read_text().splitlines()
 
+    source_prior = {}
+    for item in args.source_prior:
+        code, _, weight = item.partition("=")
+        source_prior[code] = source_prior.get(code, 0.0) + float(weight)
+
     def _blend(marg, codes, obs, candidates):
-        """Channel-prior blend (issue #439): frequency rank + dl1 class."""
+        """Channel-prior blend (issue #439): frequency rank + dl1 class,
+        plus optional per-source priors (issue #480)."""
         if marg is None:
             return marg
         out = marg
@@ -312,7 +405,27 @@ def main() -> int:
         if args.blend_dl1:
             out = out + args.blend_dl1 * np.array(
                 [1.0 if "dl1" in codes[c] else 0.0 for c in candidates])
+        if source_prior:
+            out = out + source_prior_term(codes, candidates, source_prior)
         return out
+
+    allowed_sources = (frozenset(args.confusion_sources.split(","))
+                       if args.confusion_sources else None)
+    stage2_base = (frozenset(args.stage2_base_sources.split(","))
+                   if args.stage2 else frozenset())
+
+    def _stage2_gate(obs, correction, candidates, marg):
+        """Two-stage retrieval (issue #480): the base slate (candidates with a
+        base-source code) is always kept; the remaining candidates enter the
+        slate only on a strong scorer margin. Coverage, the flag decision and
+        the true-correction margin are all evaluated on the gated slate."""
+        codes = confusion.get(obs, {})
+        gated, gated_marg, _ = stage2_filter(
+            candidates, marg, codes, stage2_base,
+            mode=args.stage2_mode, threshold=args.stage2_threshold,
+            abs_fallback=args.stage2_abs_fallback)
+        true_pos = gated.index(correction) if correction in gated else None
+        return gated, gated_marg, true_pos
 
     # ---- recall side -------------------------------------------------
     n_instances = covered = n_unmatched = 0
@@ -325,25 +438,44 @@ def main() -> int:
         typo, correction = pair["typo"], pair["correction"]
         if typo not in vocab or correction not in vocab:
             continue
-        candidates = [w for w in confusion.get(typo, {}) if w in vocab and w != typo]
+        candidates = row_candidates(confusion, typo, vocab, allowed_sources)
         true_pos = candidates.index(correction) if correction in candidates else None
         for ctx_info in pair["contexts"]:
             if word_level:
                 # sentence-level scorer: no fastText context needed; an
                 # instance whose idx token is not the typo is unscoreable
                 n_instances += 1
-                slate_sizes.append(len(candidates))
                 _tick("recall", n_instances)
-                if true_pos is not None:
-                    covered += 1
-                if not candidates:
-                    continue
-                marg = scorer.margins_ctx_words(
-                    typo, candidates, ctx_info["sentence"], ctx_info["idx"])
-                if marg is None:
-                    n_unmatched += 1
-                    continue
-                marg = _blend(marg, confusion.get(typo, {}), typo, candidates)
+                if not args.stage2:
+                    slate_sizes.append(len(candidates))
+                    if true_pos is not None:
+                        covered += 1
+                    if not candidates:
+                        continue
+                    marg = scorer.margins_ctx_words(
+                        typo, candidates, ctx_info["sentence"], ctx_info["idx"])
+                    if marg is None:
+                        n_unmatched += 1
+                        continue
+                    marg = _blend(marg, confusion.get(typo, {}), typo, candidates)
+                else:
+                    if not candidates:
+                        slate_sizes.append(0)
+                        continue
+                    marg = scorer.margins_ctx_words(
+                        typo, candidates, ctx_info["sentence"], ctx_info["idx"])
+                    if marg is None:
+                        n_unmatched += 1
+                        slate_sizes.append(len(candidates))
+                        continue
+                    marg = _blend(marg, confusion.get(typo, {}), typo, candidates)
+                    candidates, marg, true_pos = _stage2_gate(
+                        typo, correction, candidates, marg)
+                    slate_sizes.append(len(candidates))
+                    if true_pos is not None:
+                        covered += 1
+                    if not candidates:
+                        continue
                 margins_all.append(float(marg.max()))
                 if true_pos is not None:
                     margins_true.append(float(marg[true_pos]))
@@ -383,16 +515,27 @@ def main() -> int:
             tok = _clean_token(raw_tok)
             if not tok or tok not in vocab or tok not in confusion:
                 continue
-            candidates = [w for w in confusion[tok] if w in vocab and w != tok]
+            candidates = row_candidates(confusion, tok, vocab, allowed_sources)
             if word_level:
                 if not candidates:
                     continue
-                fp_seen += 1
-                _tick("clean", fp_seen)
-                marg = scorer.margins_ctx_words(tok, candidates, sentence, idx)
-                if marg is None:
-                    continue
-                marg = _blend(marg, confusion[tok], tok, candidates)
+                if not args.stage2:
+                    fp_seen += 1
+                    _tick("clean", fp_seen)
+                    marg = scorer.margins_ctx_words(tok, candidates, sentence, idx)
+                    if marg is None:
+                        continue
+                    marg = _blend(marg, confusion[tok], tok, candidates)
+                else:
+                    marg = scorer.margins_ctx_words(tok, candidates, sentence, idx)
+                    if marg is None:
+                        continue
+                    marg = _blend(marg, confusion[tok], tok, candidates)
+                    candidates, marg, _ = _stage2_gate(tok, None, candidates, marg)
+                    if not candidates:
+                        continue
+                    fp_seen += 1
+                    _tick("clean", fp_seen)
                 fp_margins.append(float(marg.max()))
                 if args.dump_rows:
                     dump_kind.append(1); dump_key.append(tok)
@@ -444,6 +587,16 @@ def main() -> int:
         "scorer": args.scorer,
         **({"blend": {"log": args.blend_log, "dl1": args.blend_dl1}}
            if (args.blend_log or args.blend_dl1) else {}),
+        **({"confusion_sources": sorted(allowed_sources)}
+           if allowed_sources is not None else {}),
+        **({"source_prior": source_prior} if source_prior else {}),
+        **({"stage2": {
+            "base_sources": args.stage2_base_sources.split(","),
+            "mode": args.stage2_mode,
+            "threshold": args.stage2_threshold,
+            **({"abs_fallback": args.stage2_abs_fallback}
+               if args.stage2_abs_fallback is not None else {}),
+        }} if args.stage2 else {}),
         **({"model": probe_model,
             "batch": args.pll_batch, "amp": bool(args.pll_amp)}
            if args.scorer in ("pll", "byt5", "xenc") else {}),
