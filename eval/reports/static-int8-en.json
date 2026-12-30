@@ -1,0 +1,4688 @@
+{
+  "issue": "kotoshu/kotoshu#461",
+  "lane": "static-int8 (S6)",
+  "lang": "en",
+  "rung": "deberta-en-real-mix",
+  "artifact": {
+    "dataset": "kotoshu/gec-artifacts",
+    "path": "deberta-en-real-mix",
+    "published_model": "kotoshu/grammar-en v0.5.0-deberta-real-mix"
+  },
+  "generated_at": "2026-12-30T02:19:41Z",
+  "platform": {
+    "quantize_job": "python:3.12 cpu-performance (32 vCPU) HF Jobs",
+    "eval_job": "ruby:3.4 cpu-performance (32 vCPU) x86-64 HF Jobs"
+  },
+  "provenance": {
+    "source_fp32": {
+      "file": "gec-gector.onnx",
+      "size_bytes": 698453537,
+      "sha256": "ea055f71137f0eef63b7637f9b84a0eb7e0d5fc5d01c7dcfcfcb04e594bcea13"
+    },
+    "fp16_shipped": {
+      "file": "gec-tagger.int8.onnx",
+      "size_bytes": 349733531,
+      "sha256": "6654604f940bbde025226c248abb7a1c90c70ec4b3bb084ba96289d1604641ac"
+    },
+    "calibration_slice": {
+      "file": "/calib/calib_en.txt",
+      "sha256": "aacf4d19caaa1c3b9ba26599ca86952acdfb2b131d38f7a24637916a45216402",
+      "sentences_used": 400,
+      "tokens": 11228,
+      "words": 8161,
+      "max_seq": 512
+    },
+    "validation_slice": {
+      "file": "/calib/valid_en.txt",
+      "sha256": "ffebb6f57db067786f181729e1a4804a1e7f9c0f932987201158a137321072f3",
+      "sentences_used": 100,
+      "tokens": 3015,
+      "words": 2147
+    },
+    "versions": {
+      "onnx": "1.24.0",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.6.0"
+    },
+    "identity_nodes_stripped": 24,
+    "matmul_graph": {
+      "const_b": 97,
+      "non_const_b": 48
+    },
+    "clean_validation_reference": {
+      "load_seconds": {
+        "fp32_export": 1.57,
+        "fp16_shipped": 2.13
+      },
+      "median_forward_ms": {
+        "fp32_export": 27.64,
+        "fp16_shipped": 27.91
+      },
+      "fp16_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 1.0,
+        "row_argmax_agreement": 1.0,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01723,
+        "edit_recall_any": 1.0,
+        "edit_recall_exact": 1.0,
+        "edit_precision_any": 1.0,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 0.00219,
+        "max_abs_logit_diff": 0.0173,
+        "logit_corr": 1.0,
+        "logit_slope": 1.0
+      },
+      "fp16_logit_scale": {
+        "mean_abs": 9.601,
+        "p99_abs": 18.816,
+        "max_abs": 30.028
+      }
+    }
+  },
+  "sweep": {
+    "qdq_sym_minmax": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "activation_symmetric": true,
+        "pad_calib": false,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 47.41,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 178006236,
+        "bytes_after": 177219974
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177219974,
+      "size_vs_fp16": 1.973,
+      "load_seconds": 0.59,
+      "median_forward_ms": 298.24,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.94597,
+        "row_argmax_agreement": 0.4,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0368,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 14,
+        "mean_abs_logit_diff": 6.40172,
+        "max_abs_logit_diff": 25.9975
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.94597,
+        "row_argmax_agreement": 0.4,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0368,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 14,
+        "mean_abs_logit_diff": 6.40132,
+        "max_abs_logit_diff": 25.9985
+      }
+    },
+    "qdq_constb_sym_minmax": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": true,
+        "activation_symmetric": true,
+        "pad_calib": false,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 44.28,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177879012,
+        "bytes_after": 177092750
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177092750,
+      "size_vs_fp16": 1.975,
+      "load_seconds": 0.49,
+      "median_forward_ms": 281.83,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.94085,
+        "row_argmax_agreement": 0.38,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.04238,
+        "edit_recall_any": 0.02703,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01099,
+        "keep_collapse_sentences": 9,
+        "mean_abs_logit_diff": 6.32129,
+        "max_abs_logit_diff": 30.0461
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.94085,
+        "row_argmax_agreement": 0.38,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.04238,
+        "edit_recall_any": 0.02703,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01099,
+        "keep_collapse_sentences": 9,
+        "mean_abs_logit_diff": 6.32087,
+        "max_abs_logit_diff": 30.0479
+      }
+    },
+    "qdq_sym_minmax_nogather": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul"
+        ],
+        "exclude_nonconst_matmul": false,
+        "activation_symmetric": true,
+        "pad_calib": false,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 45.99,
+      "post_cast": {
+        "casted": 2,
+        "bytes_before": 433249101,
+        "bytes_after": 262300330
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 262300330,
+      "size_vs_fp16": 1.333,
+      "load_seconds": 1.03,
+      "median_forward_ms": 300.59,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.95203,
+        "row_argmax_agreement": 0.41,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.03307,
+        "edit_recall_any": 0.10811,
+        "edit_recall_exact": 0.02703,
+        "edit_precision_any": 0.05634,
+        "keep_collapse_sentences": 12,
+        "mean_abs_logit_diff": 6.35755,
+        "max_abs_logit_diff": 26.2118
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.95203,
+        "row_argmax_agreement": 0.41,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.03307,
+        "edit_recall_any": 0.10811,
+        "edit_recall_exact": 0.02703,
+        "edit_precision_any": 0.05634,
+        "keep_collapse_sentences": 12,
+        "mean_abs_logit_diff": 6.35716,
+        "max_abs_logit_diff": 26.2128
+      }
+    },
+    "qdq_constb_sym_minmax_nogather": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul"
+        ],
+        "exclude_nonconst_matmul": true,
+        "activation_symmetric": true,
+        "pad_calib": false,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 42.89,
+      "post_cast": {
+        "casted": 2,
+        "bytes_before": 433121877,
+        "bytes_after": 262173106
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 262173106,
+      "size_vs_fp16": 1.334,
+      "load_seconds": 0.97,
+      "median_forward_ms": 284.55,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.95016,
+        "row_argmax_agreement": 0.39,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0326,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 15,
+        "mean_abs_logit_diff": 6.37698,
+        "max_abs_logit_diff": 25.0991
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.95016,
+        "row_argmax_agreement": 0.39,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0326,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 15,
+        "mean_abs_logit_diff": 6.37657,
+        "max_abs_logit_diff": 25.0983
+      }
+    },
+    "qdq_sym_pct_pad": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": true,
+        "pad_calib": true,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 243.01,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177992700,
+        "bytes_after": 177206438
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177206438,
+      "size_vs_fp16": 1.974,
+      "load_seconds": 0.49,
+      "median_forward_ms": 298.98,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97857,
+        "row_argmax_agreement": 0.68,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00885,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.26316,
+        "keep_collapse_sentences": 22,
+        "mean_abs_logit_diff": 5.24256,
+        "max_abs_logit_diff": 21.9632,
+        "logit_corr": 0.5858,
+        "logit_slope": 0.3212
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97857,
+        "row_argmax_agreement": 0.68,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00885,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.26316,
+        "keep_collapse_sentences": 22,
+        "mean_abs_logit_diff": 5.24215,
+        "max_abs_logit_diff": 21.9622,
+        "logit_corr": 0.5857,
+        "logit_slope": 0.3212
+      }
+    },
+    "qdq_constb_sym_pct_pad": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": true,
+        "activation_symmetric": true,
+        "pad_calib": true,
+        "activation_type": null
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 298.5,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177879012,
+        "bytes_after": 177092750
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177092750,
+      "size_vs_fp16": 1.975,
+      "load_seconds": 0.58,
+      "median_forward_ms": 292.34,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97811,
+        "row_argmax_agreement": 0.68,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00932,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.25,
+        "keep_collapse_sentences": 21,
+        "mean_abs_logit_diff": 5.41175,
+        "max_abs_logit_diff": 25.026
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97811,
+        "row_argmax_agreement": 0.68,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00932,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.25,
+        "keep_collapse_sentences": 21,
+        "mean_abs_logit_diff": 5.41133,
+        "max_abs_logit_diff": 25.025
+      }
+    },
+    "qop_sym_minmax": {
+      "run": "variants-run2.json",
+      "config": {
+        "quant_format": "QOperator",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "activation_symmetric": true,
+        "pad_calib": false,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QOperator",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 42.53,
+      "post_cast": {
+        "casted": 25,
+        "bytes_before": 234533635,
+        "bytes_after": 205438389
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 205438389,
+      "size_vs_fp16": 1.702,
+      "load_seconds": 0.66,
+      "median_forward_ms": 35.47,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.966,
+        "row_argmax_agreement": 0.55,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0177,
+        "edit_recall_any": 0.05405,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.05263,
+        "keep_collapse_sentences": 16,
+        "mean_abs_logit_diff": 6.13691,
+        "max_abs_logit_diff": 25.592
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.966,
+        "row_argmax_agreement": 0.55,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0177,
+        "edit_recall_any": 0.05405,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.05263,
+        "keep_collapse_sentences": 16,
+        "mean_abs_logit_diff": 6.13647,
+        "max_abs_logit_diff": 25.591
+      }
+    },
+    "qdq_quint8_minmax": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": false,
+        "pad_calib": false,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 41.9,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177992850,
+        "bytes_after": 177206588
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177206588,
+      "size_vs_fp16": 1.974,
+      "load_seconds": 0.46,
+      "median_forward_ms": 35.7,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.0,
+        "row_argmax_agreement": 0.0,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 1.0,
+        "edit_recall_any": 1.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01723,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 11.27272,
+        "max_abs_logit_diff": 31.7867,
+        "logit_corr": -0.1771,
+        "logit_slope": -0.0412
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.0,
+        "row_argmax_agreement": 0.0,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 1.0,
+        "edit_recall_any": 1.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01723,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 11.27226,
+        "max_abs_logit_diff": 31.7871,
+        "logit_corr": -0.1772,
+        "logit_slope": -0.0412
+      }
+    },
+    "qdq_quint8_pct_pad": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": false,
+        "pad_calib": true,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 234.66,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177992913,
+        "bytes_after": 177206651
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177206651,
+      "size_vs_fp16": 1.974,
+      "load_seconds": 0.47,
+      "median_forward_ms": 35.63,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97392,
+        "row_argmax_agreement": 0.67,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01351,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.17241,
+        "keep_collapse_sentences": 21,
+        "mean_abs_logit_diff": 5.28906,
+        "max_abs_logit_diff": 22.1138,
+        "logit_corr": 0.4797,
+        "logit_slope": 0.2497
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97392,
+        "row_argmax_agreement": 0.67,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01351,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.17241,
+        "keep_collapse_sentences": 21,
+        "mean_abs_logit_diff": 5.28864,
+        "max_abs_logit_diff": 22.1115,
+        "logit_corr": 0.4797,
+        "logit_slope": 0.2497
+      }
+    },
+    "qdq_quint8_pct_pad_constb": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": true,
+        "exclude_matmul_output": null,
+        "activation_symmetric": false,
+        "pad_calib": true,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 240.77,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177865588,
+        "bytes_after": 177079326
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177079326,
+      "size_vs_fp16": 1.975,
+      "load_seconds": 0.42,
+      "median_forward_ms": 31.44,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97345,
+        "row_argmax_agreement": 0.67,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01397,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.16667,
+        "keep_collapse_sentences": 19,
+        "mean_abs_logit_diff": 5.4456,
+        "max_abs_logit_diff": 22.5343,
+        "logit_corr": 0.5343,
+        "logit_slope": 0.2597
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.97345,
+        "row_argmax_agreement": 0.67,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01397,
+        "edit_recall_any": 0.13514,
+        "edit_recall_exact": 0.13514,
+        "edit_precision_any": 0.16667,
+        "keep_collapse_sentences": 19,
+        "mean_abs_logit_diff": 5.44518,
+        "max_abs_logit_diff": 22.5293,
+        "logit_corr": 0.5344,
+        "logit_slope": 0.2598
+      }
+    },
+    "qdq_quint8_pct_pad_inonly": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": true,
+        "activation_symmetric": false,
+        "pad_calib": true,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 238.67,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177849218,
+        "bytes_after": 177062956
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177062956,
+      "size_vs_fp16": 1.975,
+      "load_seconds": 0.44,
+      "median_forward_ms": 96.75,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.98323,
+        "row_argmax_agreement": 0.76,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00047,
+        "edit_recall_any": 0.02703,
+        "edit_recall_exact": 0.02703,
+        "edit_precision_any": 1.0,
+        "keep_collapse_sentences": 24,
+        "mean_abs_logit_diff": 3.04394,
+        "max_abs_logit_diff": 22.3075,
+        "logit_corr": 0.826,
+        "logit_slope": 0.5332
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.98323,
+        "row_argmax_agreement": 0.76,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.00047,
+        "edit_recall_any": 0.02703,
+        "edit_recall_exact": 0.02703,
+        "edit_precision_any": 1.0,
+        "keep_collapse_sentences": 24,
+        "mean_abs_logit_diff": 3.04361,
+        "max_abs_logit_diff": 22.3037,
+        "logit_corr": 0.826,
+        "logit_slope": 0.5332
+      }
+    },
+    "qdq_quint8_pct_pad_constb_inonly": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QDQ",
+        "calibrate": "percentile",
+        "percentile": 99.99,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": true,
+        "exclude_matmul_output": true,
+        "activation_symmetric": false,
+        "pad_calib": true,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QDQ",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 238.83,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177767440,
+        "bytes_after": 176981178
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 176981178,
+      "size_vs_fp16": 1.976,
+      "load_seconds": 0.42,
+      "median_forward_ms": 94.59,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.98277,
+        "row_argmax_agreement": 0.75,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 25,
+        "mean_abs_logit_diff": 3.00841,
+        "max_abs_logit_diff": 21.662,
+        "logit_corr": 0.8194,
+        "logit_slope": 0.5315
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.98277,
+        "row_argmax_agreement": 0.75,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0,
+        "edit_recall_any": 0.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.0,
+        "keep_collapse_sentences": 25,
+        "mean_abs_logit_diff": 3.00807,
+        "max_abs_logit_diff": 21.6582,
+        "logit_corr": 0.8193,
+        "logit_slope": 0.5315
+      }
+    },
+    "qop_quint8_minmax": {
+      "run": "variants-run3.json",
+      "config": {
+        "quant_format": "QOperator",
+        "calibrate": "minmax",
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": false,
+        "pad_calib": false,
+        "activation_type": "quint8"
+      },
+      "quant_format": "QOperator",
+      "activation_type": "QUInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "quantize_seconds": 39.88,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177901510,
+        "bytes_after": 177115248
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177115248,
+      "size_vs_fp16": 1.975,
+      "load_seconds": 0.47,
+      "median_forward_ms": 28.08,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.0,
+        "row_argmax_agreement": 0.0,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 1.0,
+        "edit_recall_any": 1.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01723,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 11.22475,
+        "max_abs_logit_diff": 31.6098,
+        "logit_corr": -0.1669,
+        "logit_slope": -0.0387
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.0,
+        "row_argmax_agreement": 0.0,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 1.0,
+        "edit_recall_any": 1.0,
+        "edit_recall_exact": 0.0,
+        "edit_precision_any": 0.01723,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 11.22429,
+        "max_abs_logit_diff": 31.6102,
+        "logit_corr": -0.1669,
+        "logit_slope": -0.0387
+      }
+    },
+    "weight_only_int8": {
+      "run": "variants-run4.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": null,
+        "mse_scale": null,
+        "gptq": null,
+        "outlier_rows": null,
+        "dim_threshold_mult": null,
+        "max_outlier_dims": null
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "weight_only": {
+        "matmul_weights_quantized": 73,
+        "embedding_tables_quantized": 1,
+        "bytes": 177790132
+      },
+      "quantize_seconds": 1.74,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177790132,
+        "bytes_after": 177003870
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177003870,
+      "size_vs_fp16": 1.976,
+      "load_seconds": 0.46,
+      "median_forward_ms": 150.16,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99534,
+        "row_argmax_agreement": 0.92,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01584,
+        "edit_recall_any": 0.83784,
+        "edit_recall_exact": 0.81081,
+        "edit_precision_any": 0.91176,
+        "keep_collapse_sentences": 2,
+        "mean_abs_logit_diff": 0.42483,
+        "max_abs_logit_diff": 4.9244,
+        "logit_corr": 0.9932,
+        "logit_slope": 0.9681
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99534,
+        "row_argmax_agreement": 0.92,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01584,
+        "edit_recall_any": 0.83784,
+        "edit_recall_exact": 0.81081,
+        "edit_precision_any": 0.91176,
+        "keep_collapse_sentences": 2,
+        "mean_abs_logit_diff": 0.42475,
+        "max_abs_logit_diff": 4.9308,
+        "logit_corr": 0.9932,
+        "logit_slope": 0.9681
+      }
+    },
+    "weight_only_gptq_int8": {
+      "run": "variants-run4.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": null,
+        "mse_scale": null,
+        "gptq": true,
+        "outlier_rows": null,
+        "dim_threshold_mult": null,
+        "max_outlier_dims": null
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "gptq": {
+        "weights": 73,
+        "seconds": 78.89
+      },
+      "weight_only": {
+        "matmul_weights_quantized": 73,
+        "embedding_tables_quantized": 1,
+        "bytes": 177790132
+      },
+      "quantize_seconds": 79.63,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 177790132,
+        "bytes_after": 177003870
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177003870,
+      "size_vs_fp16": 1.976,
+      "load_seconds": 0.45,
+      "median_forward_ms": 150.66,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99581,
+        "row_argmax_agreement": 0.93,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0163,
+        "edit_recall_any": 0.86486,
+        "edit_recall_exact": 0.83784,
+        "edit_precision_any": 0.91429,
+        "keep_collapse_sentences": 2,
+        "mean_abs_logit_diff": 0.40799,
+        "max_abs_logit_diff": 4.5744,
+        "logit_corr": 0.9942,
+        "logit_slope": 0.9729
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99581,
+        "row_argmax_agreement": 0.93,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0163,
+        "edit_recall_any": 0.86486,
+        "edit_recall_exact": 0.83784,
+        "edit_precision_any": 0.91429,
+        "keep_collapse_sentences": 2,
+        "mean_abs_logit_diff": 0.40791,
+        "max_abs_logit_diff": 4.5807,
+        "logit_corr": 0.9942,
+        "logit_slope": 0.973
+      }
+    },
+    "weight_only_outlier_int8": {
+      "run": "variants-run4.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": null,
+        "mse_scale": null,
+        "gptq": null,
+        "outlier_rows": true,
+        "dim_threshold_mult": 4.0,
+        "max_outlier_dims": 128
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "outlier": {
+        "weights": 73,
+        "embeddings": 1,
+        "weights_with_outliers": 45,
+        "protected_rows_total": 155,
+        "protected_rows": {
+          "onnx::MatMul_5728": 10,
+          "onnx::MatMul_5729": 2,
+          "onnx::MatMul_5781": 5,
+          "onnx::MatMul_5782": 2,
+          "onnx::MatMul_5783": 1,
+          "onnx::MatMul_5787": 1,
+          "onnx::MatMul_5791": 1,
+          "onnx::MatMul_5834": 3,
+          "onnx::MatMul_5835": 3,
+          "onnx::MatMul_5836": 1,
+          "onnx::MatMul_5840": 1,
+          "onnx::MatMul_5844": 1,
+          "onnx::MatMul_5887": 5,
+          "onnx::MatMul_5888": 1,
+          "onnx::MatMul_5897": 1,
+          "onnx::MatMul_5940": 6,
+          "onnx::MatMul_5941": 1,
+          "onnx::MatMul_5942": 1,
+          "onnx::MatMul_5946": 1,
+          "onnx::MatMul_5950": 1,
+          "onnx::MatMul_5993": 9,
+          "onnx::MatMul_5994": 1,
+          "onnx::MatMul_6003": 1,
+          "onnx::MatMul_6046": 5,
+          "onnx::MatMul_6047": 1,
+          "onnx::MatMul_6099": 7,
+          "onnx::MatMul_6100": 1,
+          "onnx::MatMul_6152": 8,
+          "onnx::MatMul_6153": 1,
+          "onnx::MatMul_6154": 2,
+          "onnx::MatMul_6158": 2,
+          "onnx::MatMul_6162": 1,
+          "onnx::MatMul_6205": 10,
+          "onnx::MatMul_6206": 2,
+          "onnx::MatMul_6207": 2,
+          "onnx::MatMul_6211": 2,
+          "onnx::MatMul_6215": 2,
+          "onnx::MatMul_6258": 12,
+          "onnx::MatMul_6259": 1,
+          "onnx::MatMul_6260": 2,
+          "onnx::MatMul_6264": 2,
+          "onnx::MatMul_6268": 2,
+          "onnx::MatMul_6311": 16,
+          "onnx::MatMul_6312": 5,
+          "onnx::MatMul_6313": 10
+        },
+        "bytes": 178616380
+      },
+      "stats_seconds": 14.55,
+      "quantize_seconds": 14.55,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 178616380,
+        "bytes_after": 177830118
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 177830118,
+      "size_vs_fp16": 1.967,
+      "load_seconds": 0.46,
+      "median_forward_ms": 148.48,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99814,
+        "row_argmax_agreement": 0.96,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01723,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 0.94595,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.09117,
+        "max_abs_logit_diff": 0.8529,
+        "logit_corr": 0.9996,
+        "logit_slope": 0.9986
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99814,
+        "row_argmax_agreement": 0.96,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01723,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 0.94595,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.0909,
+        "max_abs_logit_diff": 0.8646,
+        "logit_corr": 0.9996,
+        "logit_slope": 0.9986
+      }
+    },
+    "weight_only_outlier_int8_t2": {
+      "run": "variants-run4.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": null,
+        "mse_scale": null,
+        "gptq": null,
+        "outlier_rows": true,
+        "dim_threshold_mult": 2.0,
+        "max_outlier_dims": 128
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "outlier": {
+        "weights": 73,
+        "embeddings": 1,
+        "weights_with_outliers": 71,
+        "protected_rows_total": 2228,
+        "protected_rows": {
+          "onnx::MatMul_5673": 14,
+          "onnx::MatMul_5677": 14,
+          "onnx::MatMul_5681": 7,
+          "onnx::MatMul_5727": 1,
+          "onnx::MatMul_5728": 22,
+          "onnx::MatMul_5729": 128,
+          "onnx::MatMul_5730": 9,
+          "onnx::MatMul_5734": 9,
+          "onnx::MatMul_5738": 7,
+          "onnx::MatMul_5780": 11,
+          "onnx::MatMul_5781": 19,
+          "onnx::MatMul_5782": 63,
+          "onnx::MatMul_5783": 16,
+          "onnx::MatMul_5787": 16,
+          "onnx::MatMul_5791": 11,
+          "onnx::MatMul_5833": 4,
+          "onnx::MatMul_5834": 21,
+          "onnx::MatMul_5835": 28,
+          "onnx::MatMul_5836": 19,
+          "onnx::MatMul_5840": 19,
+          "onnx::MatMul_5844": 14,
+          "onnx::MatMul_5886": 4,
+          "onnx::MatMul_5887": 28,
+          "onnx::MatMul_5888": 21,
+          "onnx::MatMul_5889": 24,
+          "onnx::MatMul_5893": 24,
+          "onnx::MatMul_5897": 18,
+          "onnx::MatMul_5939": 8,
+          "onnx::MatMul_5940": 29,
+          "onnx::MatMul_5941": 42,
+          "onnx::MatMul_5942": 22,
+          "onnx::MatMul_5946": 22,
+          "onnx::MatMul_5950": 16,
+          "onnx::MatMul_5992": 4,
+          "onnx::MatMul_5993": 41,
+          "onnx::MatMul_5994": 39,
+          "onnx::MatMul_5995": 26,
+          "onnx::MatMul_5999": 26,
+          "onnx::MatMul_6003": 19,
+          "onnx::MatMul_6045": 2,
+          "onnx::MatMul_6046": 39,
+          "onnx::MatMul_6047": 42,
+          "onnx::MatMul_6048": 22,
+          "onnx::MatMul_6052": 22,
+          "onnx::MatMul_6056": 16,
+          "onnx::MatMul_6099": 49,
+          "onnx::MatMul_6100": 45,
+          "onnx::MatMul_6101": 30,
+          "onnx::MatMul_6105": 30,
+          "onnx::MatMul_6109": 28,
+          "onnx::MatMul_6152": 54,
+          "onnx::MatMul_6153": 47,
+          "onnx::MatMul_6154": 32,
+          "onnx::MatMul_6158": 32,
+          "onnx::MatMul_6162": 25,
+          "onnx::MatMul_6204": 7,
+          "onnx::MatMul_6205": 66,
+          "onnx::MatMul_6206": 64,
+          "onnx::MatMul_6207": 45,
+          "onnx::MatMul_6211": 45,
+          "onnx::MatMul_6215": 39,
+          "onnx::MatMul_6257": 3,
+          "onnx::MatMul_6258": 79,
+          "onnx::MatMul_6259": 104,
+          "onnx::MatMul_6260": 49,
+          "onnx::MatMul_6264": 49,
+          "onnx::MatMul_6268": 42,
+          "onnx::MatMul_6310": 7,
+          "onnx::MatMul_6311": 70,
+          "onnx::MatMul_6312": 128,
+          "onnx::MatMul_6313": 51
+        },
+        "bytes": 184139068
+      },
+      "stats_seconds": 14.63,
+      "quantize_seconds": 14.63,
+      "post_cast": {
+        "casted": 1,
+        "bytes_before": 184139068,
+        "bytes_after": 183352806
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 183352806,
+      "size_vs_fp16": 1.907,
+      "load_seconds": 0.61,
+      "median_forward_ms": 154.69,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.9986,
+        "row_argmax_agreement": 0.97,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01677,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 0.97222,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.08369,
+        "max_abs_logit_diff": 0.9005,
+        "logit_corr": 0.9996,
+        "logit_slope": 0.9977
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.9986,
+        "row_argmax_agreement": 0.97,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.01677,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 0.97222,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.08339,
+        "max_abs_logit_diff": 0.895,
+        "logit_corr": 0.9996,
+        "logit_slope": 0.9978
+      }
+    },
+    "weight_only_outlier_int8_embfp16": {
+      "run": "variants-run5.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": false,
+        "mse_scale": null,
+        "gptq": null,
+        "outlier_rows": true,
+        "dim_threshold_mult": 4.0,
+        "max_outlier_dims": 128
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "outlier": {
+        "weights": 73,
+        "embeddings": 0,
+        "weights_with_outliers": 45,
+        "protected_rows_total": 155,
+        "protected_rows": {
+          "onnx::MatMul_5728": 10,
+          "onnx::MatMul_5729": 2,
+          "onnx::MatMul_5781": 5,
+          "onnx::MatMul_5782": 2,
+          "onnx::MatMul_5783": 1,
+          "onnx::MatMul_5787": 1,
+          "onnx::MatMul_5791": 1,
+          "onnx::MatMul_5834": 3,
+          "onnx::MatMul_5835": 3,
+          "onnx::MatMul_5836": 1,
+          "onnx::MatMul_5840": 1,
+          "onnx::MatMul_5844": 1,
+          "onnx::MatMul_5887": 5,
+          "onnx::MatMul_5888": 1,
+          "onnx::MatMul_5897": 1,
+          "onnx::MatMul_5940": 6,
+          "onnx::MatMul_5941": 1,
+          "onnx::MatMul_5942": 1,
+          "onnx::MatMul_5946": 1,
+          "onnx::MatMul_5950": 1,
+          "onnx::MatMul_5993": 9,
+          "onnx::MatMul_5994": 1,
+          "onnx::MatMul_6003": 1,
+          "onnx::MatMul_6046": 5,
+          "onnx::MatMul_6047": 1,
+          "onnx::MatMul_6099": 7,
+          "onnx::MatMul_6100": 1,
+          "onnx::MatMul_6152": 8,
+          "onnx::MatMul_6153": 1,
+          "onnx::MatMul_6154": 2,
+          "onnx::MatMul_6158": 2,
+          "onnx::MatMul_6162": 1,
+          "onnx::MatMul_6205": 10,
+          "onnx::MatMul_6206": 2,
+          "onnx::MatMul_6207": 2,
+          "onnx::MatMul_6211": 2,
+          "onnx::MatMul_6215": 2,
+          "onnx::MatMul_6258": 12,
+          "onnx::MatMul_6259": 1,
+          "onnx::MatMul_6260": 2,
+          "onnx::MatMul_6264": 2,
+          "onnx::MatMul_6268": 2,
+          "onnx::MatMul_6311": 16,
+          "onnx::MatMul_6312": 5,
+          "onnx::MatMul_6313": 10
+        },
+        "bytes": 433416346
+      },
+      "stats_seconds": 18.0,
+      "quantize_seconds": 18.0,
+      "post_cast": {
+        "casted": 2,
+        "bytes_before": 433416346,
+        "bytes_after": 262467575
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 262467575,
+      "size_vs_fp16": 1.332,
+      "load_seconds": 1.09,
+      "median_forward_ms": 147.39,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.9986,
+        "row_argmax_agreement": 0.97,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0177,
+        "edit_recall_any": 0.97297,
+        "edit_recall_exact": 0.97297,
+        "edit_precision_any": 0.94737,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 0.0864,
+        "max_abs_logit_diff": 0.7229,
+        "logit_corr": 0.9997,
+        "logit_slope": 0.9997
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.9986,
+        "row_argmax_agreement": 0.97,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0177,
+        "edit_recall_any": 0.97297,
+        "edit_recall_exact": 0.97297,
+        "edit_precision_any": 0.94737,
+        "keep_collapse_sentences": 0,
+        "mean_abs_logit_diff": 0.08612,
+        "max_abs_logit_diff": 0.725,
+        "logit_corr": 0.9997,
+        "logit_slope": 0.9997
+      }
+    },
+    "weight_only_outlier_int8_t2_embfp16": {
+      "run": "variants-run5.json",
+      "config": {
+        "quant_format": "weight_only",
+        "calibrate": null,
+        "percentile": null,
+        "op_types": [
+          "MatMul",
+          "Gather"
+        ],
+        "exclude_nonconst_matmul": false,
+        "exclude_matmul_output": null,
+        "activation_symmetric": null,
+        "pad_calib": false,
+        "activation_type": null,
+        "quantize_embedding": false,
+        "mse_scale": null,
+        "gptq": null,
+        "outlier_rows": true,
+        "dim_threshold_mult": 2.0,
+        "max_outlier_dims": 128
+      },
+      "quant_format": "weight_only",
+      "activation_type": "QInt8",
+      "weight_type": "QInt8",
+      "per_channel": true,
+      "outlier": {
+        "weights": 73,
+        "embeddings": 0,
+        "weights_with_outliers": 71,
+        "protected_rows_total": 2228,
+        "protected_rows": {
+          "onnx::MatMul_5673": 14,
+          "onnx::MatMul_5677": 14,
+          "onnx::MatMul_5681": 7,
+          "onnx::MatMul_5727": 1,
+          "onnx::MatMul_5728": 22,
+          "onnx::MatMul_5729": 128,
+          "onnx::MatMul_5730": 9,
+          "onnx::MatMul_5734": 9,
+          "onnx::MatMul_5738": 7,
+          "onnx::MatMul_5780": 11,
+          "onnx::MatMul_5781": 19,
+          "onnx::MatMul_5782": 63,
+          "onnx::MatMul_5783": 16,
+          "onnx::MatMul_5787": 16,
+          "onnx::MatMul_5791": 11,
+          "onnx::MatMul_5833": 4,
+          "onnx::MatMul_5834": 21,
+          "onnx::MatMul_5835": 28,
+          "onnx::MatMul_5836": 19,
+          "onnx::MatMul_5840": 19,
+          "onnx::MatMul_5844": 14,
+          "onnx::MatMul_5886": 4,
+          "onnx::MatMul_5887": 28,
+          "onnx::MatMul_5888": 21,
+          "onnx::MatMul_5889": 24,
+          "onnx::MatMul_5893": 24,
+          "onnx::MatMul_5897": 18,
+          "onnx::MatMul_5939": 8,
+          "onnx::MatMul_5940": 29,
+          "onnx::MatMul_5941": 42,
+          "onnx::MatMul_5942": 22,
+          "onnx::MatMul_5946": 22,
+          "onnx::MatMul_5950": 16,
+          "onnx::MatMul_5992": 4,
+          "onnx::MatMul_5993": 41,
+          "onnx::MatMul_5994": 39,
+          "onnx::MatMul_5995": 26,
+          "onnx::MatMul_5999": 26,
+          "onnx::MatMul_6003": 19,
+          "onnx::MatMul_6045": 2,
+          "onnx::MatMul_6046": 39,
+          "onnx::MatMul_6047": 42,
+          "onnx::MatMul_6048": 22,
+          "onnx::MatMul_6052": 22,
+          "onnx::MatMul_6056": 16,
+          "onnx::MatMul_6099": 49,
+          "onnx::MatMul_6100": 45,
+          "onnx::MatMul_6101": 30,
+          "onnx::MatMul_6105": 30,
+          "onnx::MatMul_6109": 28,
+          "onnx::MatMul_6152": 54,
+          "onnx::MatMul_6153": 47,
+          "onnx::MatMul_6154": 32,
+          "onnx::MatMul_6158": 32,
+          "onnx::MatMul_6162": 25,
+          "onnx::MatMul_6204": 7,
+          "onnx::MatMul_6205": 66,
+          "onnx::MatMul_6206": 64,
+          "onnx::MatMul_6207": 45,
+          "onnx::MatMul_6211": 45,
+          "onnx::MatMul_6215": 39,
+          "onnx::MatMul_6257": 3,
+          "onnx::MatMul_6258": 79,
+          "onnx::MatMul_6259": 104,
+          "onnx::MatMul_6260": 49,
+          "onnx::MatMul_6264": 49,
+          "onnx::MatMul_6268": 42,
+          "onnx::MatMul_6310": 7,
+          "onnx::MatMul_6311": 70,
+          "onnx::MatMul_6312": 128,
+          "onnx::MatMul_6313": 51
+        },
+        "bytes": 438939034
+      },
+      "stats_seconds": 18.38,
+      "quantize_seconds": 18.38,
+      "post_cast": {
+        "casted": 2,
+        "bytes_before": 438939034,
+        "bytes_after": 267990263
+      },
+      "onnx_checker": "ok",
+      "size_bytes": 267990263,
+      "size_vs_fp16": 1.305,
+      "load_seconds": 1.06,
+      "median_forward_ms": 149.58,
+      "parity_vs_fp16": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99907,
+        "row_argmax_agreement": 0.98,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0163,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 1.0,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.07989,
+        "max_abs_logit_diff": 0.6109,
+        "logit_corr": 0.9998,
+        "logit_slope": 0.9986
+      },
+      "parity_vs_fp32": {
+        "sentences": 100,
+        "finite": true,
+        "word_argmax_agreement": 0.99907,
+        "row_argmax_agreement": 0.98,
+        "ref_edit_rate": 0.01723,
+        "cur_edit_rate": 0.0163,
+        "edit_recall_any": 0.94595,
+        "edit_recall_exact": 0.94595,
+        "edit_precision_any": 1.0,
+        "keep_collapse_sentences": 1,
+        "mean_abs_logit_diff": 0.0797,
+        "max_abs_logit_diff": 0.6144,
+        "logit_corr": 0.9998,
+        "logit_slope": 0.9987
+      }
+    }
+  },
+  "negative_evidence": {
+    "qdq_activation_range_outliers_top8": [
+      {
+        "node": "/deberta/encoder/layer.2/output/dense/MatMul_output_0_QuantizeLinear",
+        "op": "QuantizeLinear",
+        "tensor": "/deberta/encoder/layer.2/output/dense/MatMul_output_0",
+        "qtype": "int8",
+        "scale": 3.861552,
+        "range": 490.417,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.2/output/dense/MatMul_output_0_DequantizeLinear",
+        "op": "DequantizeLinear",
+        "tensor": "/deberta/encoder/layer.2/output/dense/MatMul_output_0_QuantizeLinear_Output",
+        "qtype": "int8",
+        "scale": 3.861552,
+        "range": 490.417,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.1/output/dense/MatMul_output_0_QuantizeLinear",
+        "op": "QuantizeLinear",
+        "tensor": "/deberta/encoder/layer.1/output/dense/MatMul_output_0",
+        "qtype": "int8",
+        "scale": 1.95743,
+        "range": 248.594,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.1/output/dense/MatMul_output_0_DequantizeLinear",
+        "op": "DequantizeLinear",
+        "tensor": "/deberta/encoder/layer.1/output/dense/MatMul_output_0_QuantizeLinear_Output",
+        "qtype": "int8",
+        "scale": 1.95743,
+        "range": 248.594,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.1/attention/self/MatMul_2_output_0_QuantizeLinear",
+        "op": "QuantizeLinear",
+        "tensor": "/deberta/encoder/layer.1/attention/self/MatMul_2_output_0",
+        "qtype": "int8",
+        "scale": 1.464849,
+        "range": 186.036,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.1/attention/self/MatMul_2_output_0_DequantizeLinear",
+        "op": "DequantizeLinear",
+        "tensor": "/deberta/encoder/layer.1/attention/self/MatMul_2_output_0_QuantizeLinear_Output",
+        "qtype": "int8",
+        "scale": 1.464849,
+        "range": 186.036,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.3/attention/self/MatMul_2_output_0_QuantizeLinear",
+        "op": "QuantizeLinear",
+        "tensor": "/deberta/encoder/layer.3/attention/self/MatMul_2_output_0",
+        "qtype": "int8",
+        "scale": 1.225985,
+        "range": 155.7,
+        "zp": 0
+      },
+      {
+        "node": "/deberta/encoder/layer.3/attention/self/MatMul_2_output_0_DequantizeLinear",
+        "op": "DequantizeLinear",
+        "tensor": "/deberta/encoder/layer.3/attention/self/MatMul_2_output_0_QuantizeLinear_Output",
+        "qtype": "int8",
+        "scale": 1.225985,
+        "range": 155.7,
+        "zp": 0
+      }
+    ],
+    "note": "Per-tensor int8 activation quantization is bounded by DeBERTa-v3 massive activation outliers: calibrated ranges up to 490 (QInt8 symmetric) / 3498 (QUInt8 asymmetric) on output/dense MatMul outputs and 18-38 on post-LayerNorm MatMul inputs; logits attenuate (slope 0.25-0.53) and the edit predictions collapse or over-fire."
+  },
+  "chosen_variant": {
+    "name": "weight_only_outlier_int8",
+    "method": "weight-only W8A32: per-output-channel symmetric int8 MatMul weights (per-consumer DequantizeLinear) + per-row symmetric int8 word-embedding table (Gather int8 -> Cast -> Mul with gathered row scales) + protected fp16 weight rows for massive-activation input dimensions (per-dim calibration max|x| > 4x median), applied as a correction MatMul over gathered activation columns",
+    "size_bytes": 177830118,
+    "size_vs_fp16": 1.967,
+    "weight_only_stats": null,
+    "outlier_stats": {
+      "weights": 73,
+      "embeddings": 1,
+      "weights_with_outliers": 45,
+      "protected_rows_total": 155,
+      "protected_rows": {
+        "onnx::MatMul_5728": 10,
+        "onnx::MatMul_5729": 2,
+        "onnx::MatMul_5781": 5,
+        "onnx::MatMul_5782": 2,
+        "onnx::MatMul_5783": 1,
+        "onnx::MatMul_5787": 1,
+        "onnx::MatMul_5791": 1,
+        "onnx::MatMul_5834": 3,
+        "onnx::MatMul_5835": 3,
+        "onnx::MatMul_5836": 1,
+        "onnx::MatMul_5840": 1,
+        "onnx::MatMul_5844": 1,
+        "onnx::MatMul_5887": 5,
+        "onnx::MatMul_5888": 1,
+        "onnx::MatMul_5897": 1,
+        "onnx::MatMul_5940": 6,
+        "onnx::MatMul_5941": 1,
+        "onnx::MatMul_5942": 1,
+        "onnx::MatMul_5946": 1,
+        "onnx::MatMul_5950": 1,
+        "onnx::MatMul_5993": 9,
+        "onnx::MatMul_5994": 1,
+        "onnx::MatMul_6003": 1,
+        "onnx::MatMul_6046": 5,
+        "onnx::MatMul_6047": 1,
+        "onnx::MatMul_6099": 7,
+        "onnx::MatMul_6100": 1,
+        "onnx::MatMul_6152": 8,
+        "onnx::MatMul_6153": 1,
+        "onnx::MatMul_6154": 2,
+        "onnx::MatMul_6158": 2,
+        "onnx::MatMul_6162": 1,
+        "onnx::MatMul_6205": 10,
+        "onnx::MatMul_6206": 2,
+        "onnx::MatMul_6207": 2,
+        "onnx::MatMul_6211": 2,
+        "onnx::MatMul_6215": 2,
+        "onnx::MatMul_6258": 12,
+        "onnx::MatMul_6259": 1,
+        "onnx::MatMul_6260": 2,
+        "onnx::MatMul_6264": 2,
+        "onnx::MatMul_6268": 2,
+        "onnx::MatMul_6311": 16,
+        "onnx::MatMul_6312": 5,
+        "onnx::MatMul_6313": 10
+      },
+      "bytes": 178616380
+    },
+    "parity_vs_fp16": {
+      "sentences": 100,
+      "finite": true,
+      "word_argmax_agreement": 0.99814,
+      "row_argmax_agreement": 0.96,
+      "ref_edit_rate": 0.01723,
+      "cur_edit_rate": 0.01723,
+      "edit_recall_any": 0.94595,
+      "edit_recall_exact": 0.94595,
+      "edit_precision_any": 0.94595,
+      "keep_collapse_sentences": 1,
+      "mean_abs_logit_diff": 0.09117,
+      "max_abs_logit_diff": 0.8529,
+      "logit_corr": 0.9996,
+      "logit_slope": 0.9986
+    },
+    "parity_vs_fp32": {
+      "sentences": 100,
+      "finite": true,
+      "word_argmax_agreement": 0.99814,
+      "row_argmax_agreement": 0.96,
+      "ref_edit_rate": 0.01723,
+      "cur_edit_rate": 0.01723,
+      "edit_recall_any": 0.94595,
+      "edit_recall_exact": 0.94595,
+      "edit_precision_any": 0.94595,
+      "keep_collapse_sentences": 1,
+      "mean_abs_logit_diff": 0.0909,
+      "max_abs_logit_diff": 0.8646,
+      "logit_corr": 0.9996,
+      "logit_slope": 0.9986
+    }
+  },
+  "gem_eval": {
+    "issue": "kotoshu/kotoshu#461",
+    "lang": "en",
+    "rung": "deberta-en-real-mix",
+    "variant": "weight_only_outlier_int8",
+    "platform": "x86-64 HF Jobs ruby:3.4 runner (cpu-performance)",
+    "decode": {
+      "decoder": "gem kotoshu GectorDecoder + SpmBpe via grammar_gector_decode.rb",
+      "rounds": 4,
+      "min_confidence": 0.0,
+      "conll_sources": "/code/data/conll14_sources.txt",
+      "gold": "/code/data/official-2014.combined.m2",
+      "scorer": "m2scorer.py --max_unchanged_words 2"
+    },
+    "published_fp16_gate_f0_5": 0.5835,
+    "models": {
+      "int8_static": {
+        "model_dir": "/work/model_int8",
+        "onnx_size_bytes": 177830118,
+        "onnx_sha256": "f6cec77ff3ba9183a1edcf30d9cd2afe1c2155deedac19fe92eecd9bd7b80827"
+      },
+      "fp16_baseline": {
+        "model_dir": "/model",
+        "onnx_size_bytes": 349733531,
+        "onnx_sha256": "6654604f940bbde025226c248abb7a1c90c70ec4b3bb084ba96289d1604641ac"
+      }
+    },
+    "gem_runtime_probe": {
+      "sentences": [
+        "R\u00e9ard said that \"like the [atom] bomb, the bikini is small and devastating\".",
+        "When Honorius II died in 1130, a schism broke out in the Church by the election of two popes, Pope Innocent II and Antipope Anacletus II.",
+        "He was the literary editor of the Oxford Mail newspaper from 1958 to 1969."
+      ],
+      "fp16_baseline": [
+        {
+          "model_dir": "/model",
+          "words": 13,
+          "tokens": 22,
+          "finite": true,
+          "logits_rows": 22,
+          "row0_min": -12.0351,
+          "row0_max": 1.6034,
+          "forward_seconds": 0.0317,
+          "per_word_top5": [
+            [
+              "R\u00e9ard",
+              [
+                [
+                  "$KEEP",
+                  14.0963
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.7253
+                ],
+                [
+                  "$DELETE",
+                  1.3945
+                ],
+                [
+                  "$APPEND_The",
+                  0.9546
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  0.4916
+                ]
+              ]
+            ],
+            [
+              "said",
+              [
+                [
+                  "$KEEP",
+                  14.6607
+                ],
+                [
+                  "$DELETE",
+                  1.4232
+                ],
+                [
+                  "$APPEND_,",
+                  1.2821
+                ],
+                [
+                  "$REPLACE_said",
+                  1.2187
+                ],
+                [
+                  "$REPLACE_say",
+                  1.0364
+                ]
+              ]
+            ],
+            [
+              "that",
+              [
+                [
+                  "$KEEP",
+                  12.8878
+                ],
+                [
+                  "$APPEND_,",
+                  7.6153
+                ],
+                [
+                  "$REPLACE_,",
+                  5.0308
+                ],
+                [
+                  "$APPEND_a",
+                  1.395
+                ],
+                [
+                  "$REPLACE_that",
+                  1.3524
+                ]
+              ]
+            ],
+            [
+              "\"like",
+              [
+                [
+                  "$KEEP",
+                  12.7082
+                ],
+                [
+                  "$APPEND_,",
+                  4.5341
+                ],
+                [
+                  "$REPLACE_,",
+                  4.2713
+                ],
+                [
+                  "$DELETE",
+                  2.1181
+                ],
+                [
+                  "$REPLACE_\"",
+                  0.7965
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.7179
+                ],
+                [
+                  "$REPLACE_an",
+                  7.1869
+                ],
+                [
+                  "$DELETE",
+                  6.7945
+                ],
+                [
+                  "$REPLACE_a",
+                  5.6081
+                ],
+                [
+                  "$APPEND_an",
+                  1.9333
+                ]
+              ]
+            ],
+            [
+              "[atom]",
+              [
+                [
+                  "$KEEP",
+                  13.0724
+                ],
+                [
+                  "$DELETE",
+                  8.8577
+                ],
+                [
+                  "$REPLACE_...",
+                  3.7268
+                ],
+                [
+                  "$REPLACE_(",
+                  2.3604
+                ],
+                [
+                  "$REPLACE_an",
+                  1.932
+                ]
+              ]
+            ],
+            [
+              "bomb,",
+              [
+                [
+                  "$KEEP",
+                  16.206
+                ],
+                [
+                  "$DELETE",
+                  10.3837
+                ],
+                [
+                  "$APPEND_,",
+                  2.2247
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.5009
+                ],
+                [
+                  "$APPEND_a",
+                  0.928
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  13.8334
+                ],
+                [
+                  "$REPLACE_a",
+                  3.2174
+                ],
+                [
+                  "$DELETE",
+                  1.8935
+                ],
+                [
+                  "$REPLACE_an",
+                  1.1002
+                ],
+                [
+                  "$REPLACE_the",
+                  0.339
+                ]
+              ]
+            ],
+            [
+              "bikini",
+              [
+                [
+                  "$KEEP",
+                  15.7969
+                ],
+                [
+                  "$DELETE",
+                  3.9969
+                ],
+                [
+                  "$APPEND_,",
+                  3.1384
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.9495
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.432
+                ]
+              ]
+            ],
+            [
+              "is",
+              [
+                [
+                  "$KEEP",
+                  13.6091
+                ],
+                [
+                  "$REPLACE_was",
+                  2.5055
+                ],
+                [
+                  "$DELETE",
+                  2.1949
+                ],
+                [
+                  "$APPEND_a",
+                  1.8672
+                ],
+                [
+                  "$REPLACE_are",
+                  0.6612
+                ]
+              ]
+            ],
+            [
+              "small",
+              [
+                [
+                  "$KEEP",
+                  13.5729
+                ],
+                [
+                  "$REPLACE_small",
+                  3.4642
+                ],
+                [
+                  "$APPEND_-",
+                  3.2967
+                ],
+                [
+                  "$DELETE",
+                  2.5911
+                ],
+                [
+                  "$APPEND_,",
+                  2.155
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                [
+                  "$KEEP",
+                  14.1775
+                ],
+                [
+                  "$DELETE",
+                  4.2479
+                ],
+                [
+                  "$APPEND_a",
+                  4.1215
+                ],
+                [
+                  "$APPEND_but",
+                  3.0437
+                ],
+                [
+                  "$REPLACE_but",
+                  2.9811
+                ]
+              ]
+            ],
+            [
+              "devastating\".",
+              [
+                [
+                  "$KEEP",
+                  16.6666
+                ],
+                [
+                  "$DELETE",
+                  5.9514
+                ],
+                [
+                  "$APPEND_.",
+                  5.6805
+                ],
+                [
+                  "$APPEND_,",
+                  2.3093
+                ],
+                [
+                  "$APPEND_'",
+                  1.6744
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "model_dir": "/model",
+          "words": 26,
+          "tokens": 38,
+          "finite": true,
+          "logits_rows": 38,
+          "row0_min": -12.1398,
+          "row0_max": 1.6209,
+          "forward_seconds": 0.0444,
+          "per_word_top5": [
+            [
+              "When",
+              [
+                [
+                  "$KEEP",
+                  15.1457
+                ],
+                [
+                  "$APPEND_,",
+                  2.0486
+                ],
+                [
+                  "$DELETE",
+                  1.3806
+                ],
+                [
+                  "$APPEND_the",
+                  1.1443
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.0477
+                ]
+              ]
+            ],
+            [
+              "Honorius",
+              [
+                [
+                  "$KEEP",
+                  16.5743
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.0778
+                ],
+                [
+                  "$DELETE",
+                  2.8745
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.1484
+                ],
+                [
+                  "$APPEND_The",
+                  -0.0269
+                ]
+              ]
+            ],
+            [
+              "II",
+              [
+                [
+                  "$KEEP",
+                  13.19
+                ],
+                [
+                  "$APPEND_,",
+                  5.115
+                ],
+                [
+                  "$DELETE",
+                  4.6714
+                ],
+                [
+                  "$APPEND_-",
+                  2.4982
+                ],
+                [
+                  "$REPLACE_II",
+                  2.0732
+                ]
+              ]
+            ],
+            [
+              "died",
+              [
+                [
+                  "$KEEP",
+                  16.632
+                ],
+                [
+                  "$APPEND_,",
+                  4.9333
+                ],
+                [
+                  "$DELETE",
+                  4.158
+                ],
+                [
+                  "$APPEND_the",
+                  0.8047
+                ],
+                [
+                  "$REPLACE_,",
+                  -0.0128
+                ]
+              ]
+            ],
+            [
+              "in",
+              [
+                [
+                  "$KEEP",
+                  14.3397
+                ],
+                [
+                  "$REPLACE_at",
+                  1.0957
+                ],
+                [
+                  "$DELETE",
+                  0.9902
+                ],
+                [
+                  "$REPLACE_on",
+                  0.8561
+                ],
+                [
+                  "$REPLACE_,",
+                  0.5195
+                ]
+              ]
+            ],
+            [
+              "1130,",
+              [
+                [
+                  "$KEEP",
+                  15.8489
+                ],
+                [
+                  "$APPEND_,",
+                  1.0843
+                ],
+                [
+                  "$DELETE",
+                  0.8392
+                ],
+                [
+                  "$APPEND_the",
+                  0.8089
+                ],
+                [
+                  "$APPEND_a",
+                  0.5889
+                ]
+              ]
+            ],
+            [
+              "a",
+              [
+                [
+                  "$KEEP",
+                  15.6702
+                ],
+                [
+                  "$DELETE",
+                  2.9326
+                ],
+                [
+                  "$REPLACE_a",
+                  0.5381
+                ],
+                [
+                  "$REPLACE_an",
+                  0.3188
+                ],
+                [
+                  "$REPLACE_the",
+                  -0.3996
+                ]
+              ]
+            ],
+            [
+              "schism",
+              [
+                [
+                  "$KEEP",
+                  18.0959
+                ],
+                [
+                  "$DELETE",
+                  3.5801
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.4515
+                ],
+                [
+                  "$APPEND_,",
+                  1.7226
+                ],
+                [
+                  "$APPEND_the",
+                  0.8708
+                ]
+              ]
+            ],
+            [
+              "broke",
+              [
+                [
+                  "$KEEP",
+                  16.2075
+                ],
+                [
+                  "$DELETE",
+                  3.6259
+                ],
+                [
+                  "$APPEND_-",
+                  1.8003
+                ],
+                [
+                  "$REPLACE_started",
+                  1.3486
+                ],
+                [
+                  "$APPEND_up",
+                  1.0246
+                ]
+              ]
+            ],
+            [
+              "out",
+              [
+                [
+                  "$KEEP",
+                  16.9017
+                ],
+                [
+                  "$DELETE",
+                  5.925
+                ],
+                [
+                  "$APPEND_.",
+                  1.4255
+                ],
+                [
+                  "$APPEND_in",
+                  1.3441
+                ],
+                [
+                  "$APPEND_,",
+                  1.0649
+                ]
+              ]
+            ],
+            [
+              "in",
+              [
+                [
+                  "$KEEP",
+                  14.1865
+                ],
+                [
+                  "$DELETE",
+                  1.6036
+                ],
+                [
+                  "$REPLACE_in",
+                  0.3868
+                ],
+                [
+                  "$REPLACE_at",
+                  -0.2439
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.2505
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  16.2476
+                ],
+                [
+                  "$DELETE",
+                  4.366
+                ],
+                [
+                  "$REPLACE_the",
+                  0.3738
+                ],
+                [
+                  "$APPEND_,",
+                  -0.3398
+                ],
+                [
+                  "$APPEND_the",
+                  -0.3562
+                ]
+              ]
+            ],
+            [
+              "Church",
+              [
+                [
+                  "$KEEP",
+                  14.6819
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  5.1115
+                ],
+                [
+                  "$DELETE",
+                  4.8393
+                ],
+                [
+                  "$APPEND_,",
+                  4.119
+                ],
+                [
+                  "$APPEND_so",
+                  2.2275
+                ]
+              ]
+            ],
+            [
+              "by",
+              [
+                [
+                  "$KEEP",
+                  10.4041
+                ],
+                [
+                  "$REPLACE_through",
+                  4.7402
+                ],
+                [
+                  "$REPLACE_with",
+                  3.5904
+                ],
+                [
+                  "$REPLACE_for",
+                  2.9913
+                ],
+                [
+                  "$REPLACE_after",
+                  2.99
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.9111
+                ],
+                [
+                  "$DELETE",
+                  6.8344
+                ],
+                [
+                  "$REPLACE_,",
+                  0.3231
+                ],
+                [
+                  "$REPLACE_the",
+                  0.2099
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.0658
+                ]
+              ]
+            ],
+            [
+              "election",
+              [
+                [
+                  "$KEEP",
+                  17.3563
+                ],
+                [
+                  "$DELETE",
+                  6.8077
+                ],
+                [
+                  "$APPEND_,",
+                  2.767
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.8723
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.7981
+                ]
+              ]
+            ],
+            [
+              "of",
+              [
+                [
+                  "$KEEP",
+                  15.2745
+                ],
+                [
+                  "$DELETE",
+                  3.5243
+                ],
+                [
+                  "$REPLACE_,",
+                  1.0131
+                ],
+                [
+                  "$APPEND_a",
+                  0.1036
+                ],
+                [
+                  "$REPLACE_of",
+                  -0.1367
+                ]
+              ]
+            ],
+            [
+              "two",
+              [
+                [
+                  "$KEEP",
+                  15.5686
+                ],
+                [
+                  "$DELETE",
+                  1.8298
+                ],
+                [
+                  "$APPEND_the",
+                  0.0282
+                ],
+                [
+                  "$APPEND_,",
+                  -0.1482
+                ],
+                [
+                  "$APPEND_a",
+                  -0.3467
+                ]
+              ]
+            ],
+            [
+              "popes,",
+              [
+                [
+                  "$KEEP",
+                  16.8425
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.2285
+                ],
+                [
+                  "$DELETE",
+                  3.1876
+                ],
+                [
+                  "$APPEND_,",
+                  2.3633
+                ],
+                [
+                  "$APPEND_.",
+                  0.5222
+                ]
+              ]
+            ],
+            [
+              "Pope",
+              [
+                [
+                  "$KEEP",
+                  14.094
+                ],
+                [
+                  "$DELETE",
+                  6.5338
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.8166
+                ],
+                [
+                  "$APPEND_,",
+                  1.451
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  -0.299
+                ]
+              ]
+            ],
+            [
+              "Innocent",
+              [
+                [
+                  "$KEEP",
+                  15.2932
+                ],
+                [
+                  "$DELETE",
+                  4.5468
+                ],
+                [
+                  "$APPEND_'s",
+                  1.1173
+                ],
+                [
+                  "$APPEND_-",
+                  0.7595
+                ],
+                [
+                  "$APPEND_,",
+                  0.6496
+                ]
+              ]
+            ],
+            [
+              "II",
+              [
+                [
+                  "$KEEP",
+                  12.1612
+                ],
+                [
+                  "$APPEND_,",
+                  6.1063
+                ],
+                [
+                  "$DELETE",
+                  4.6212
+                ],
+                [
+                  "$APPEND_'s",
+                  2.7536
+                ],
+                [
+                  "$APPEND_.",
+                  2.344
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                [
+                  "$KEEP",
+                  13.814
+                ],
+                [
+                  "$APPEND_the",
+                  4.0573
+                ],
+                [
+                  "$APPEND_,",
+                  3.8252
+                ],
+                [
+                  "$APPEND_a",
+                  2.0451
+                ],
+                [
+                  "$DELETE",
+                  1.3824
+                ]
+              ]
+            ],
+            [
+              "Antipope",
+              [
+                [
+                  "$KEEP",
+                  15.9083
+                ],
+                [
+                  "$APPEND_,",
+                  7.2336
+                ],
+                [
+                  "$APPEND_.",
+                  4.8564
+                ],
+                [
+                  "$DELETE",
+                  3.7293
+                ],
+                [
+                  "$APPEND_-",
+                  3.7125
+                ]
+              ]
+            ],
+            [
+              "Anacletus",
+              [
+                [
+                  "$KEEP",
+                  15.5793
+                ],
+                [
+                  "$APPEND_.",
+                  5.4008
+                ],
+                [
+                  "$DELETE",
+                  5.0731
+                ],
+                [
+                  "$REPLACE_.",
+                  3.3913
+                ],
+                [
+                  "$APPEND_,",
+                  2.6231
+                ]
+              ]
+            ],
+            [
+              "II.",
+              [
+                [
+                  "$KEEP",
+                  12.0928
+                ],
+                [
+                  "$APPEND_.",
+                  5.6391
+                ],
+                [
+                  "$REPLACE_.",
+                  4.7427
+                ],
+                [
+                  "$DELETE",
+                  4.4972
+                ],
+                [
+                  "$APPEND_,",
+                  1.5907
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "model_dir": "/model",
+          "words": 14,
+          "tokens": 17,
+          "finite": true,
+          "logits_rows": 17,
+          "row0_min": -11.9268,
+          "row0_max": 1.5995,
+          "forward_seconds": 0.0312,
+          "per_word_top5": [
+            [
+              "He",
+              [
+                [
+                  "$KEEP",
+                  14.0579
+                ],
+                [
+                  "$REPLACE_I",
+                  1.5756
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.3388
+                ],
+                [
+                  "$DELETE",
+                  1.2181
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.0784
+                ]
+              ]
+            ],
+            [
+              "was",
+              [
+                [
+                  "$KEEP",
+                  14.4551
+                ],
+                [
+                  "$REPLACE_was",
+                  1.1242
+                ],
+                [
+                  "$APPEND_,",
+                  0.6433
+                ],
+                [
+                  "$DELETE",
+                  0.3351
+                ],
+                [
+                  "$REPLACE_...",
+                  -0.6934
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.7612
+                ],
+                [
+                  "$DELETE",
+                  3.6347
+                ],
+                [
+                  "$REPLACE_the",
+                  -0.5343
+                ],
+                [
+                  "$REPLACE_,",
+                  -0.985
+                ],
+                [
+                  "$APPEND_the",
+                  -1.3963
+                ]
+              ]
+            ],
+            [
+              "literary",
+              [
+                [
+                  "$KEEP",
+                  16.804
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.3816
+                ],
+                [
+                  "$DELETE",
+                  2.8677
+                ],
+                [
+                  "$APPEND_,",
+                  0.5333
+                ],
+                [
+                  "$APPEND_-",
+                  0.3948
+                ]
+              ]
+            ],
+            [
+              "editor",
+              [
+                [
+                  "$KEEP",
+                  16.8787
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  4.204
+                ],
+                [
+                  "$DELETE",
+                  3.2125
+                ],
+                [
+                  "$APPEND_,",
+                  1.4678
+                ],
+                [
+                  "$APPEND_.",
+                  0.1902
+                ]
+              ]
+            ],
+            [
+              "of",
+              [
+                [
+                  "$KEEP",
+                  15.7404
+                ],
+                [
+                  "$REPLACE_for",
+                  2.0795
+                ],
+                [
+                  "$DELETE",
+                  1.5722
+                ],
+                [
+                  "$REPLACE_,",
+                  0.5872
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.1339
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.7486
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  6.0582
+                ],
+                [
+                  "$DELETE",
+                  3.9527
+                ],
+                [
+                  "$REPLACE_the",
+                  1.5265
+                ],
+                [
+                  "$REPLACE_,",
+                  0.3915
+                ]
+              ]
+            ],
+            [
+              "Oxford",
+              [
+                [
+                  "$KEEP",
+                  15.5502
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.5425
+                ],
+                [
+                  "$DELETE",
+                  2.252
+                ],
+                [
+                  "$APPEND_-",
+                  0.6173
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  0.515
+                ]
+              ]
+            ],
+            [
+              "Mail",
+              [
+                [
+                  "$KEEP",
+                  13.5002
+                ],
+                [
+                  "$APPEND_,",
+                  9.5415
+                ],
+                [
+                  "$APPEND_'s",
+                  5.5065
+                ],
+                [
+                  "$DELETE",
+                  4.0371
+                ],
+                [
+                  "$APPEND_-",
+                  3.5728
+                ]
+              ]
+            ],
+            [
+              "newspaper",
+              [
+                [
+                  "$KEEP",
+                  10.475
+                ],
+                [
+                  "$DELETE",
+                  5.5956
+                ],
+                [
+                  "$APPEND_,",
+                  3.9511
+                ],
+                [
+                  "$REPLACE_,",
+                  0.6083
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  -0.873
+                ]
+              ]
+            ],
+            [
+              "from",
+              [
+                [
+                  "$KEEP",
+                  16.4213
+                ],
+                [
+                  "$DELETE",
+                  3.2665
+                ],
+                [
+                  "$APPEND_,",
+                  -0.4181
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.8069
+                ],
+                [
+                  "$REPLACE_in",
+                  -0.8264
+                ]
+              ]
+            ],
+            [
+              "1958",
+              [
+                [
+                  "$KEEP",
+                  16.864
+                ],
+                [
+                  "$DELETE",
+                  2.1677
+                ],
+                [
+                  "$APPEND_.",
+                  1.9234
+                ],
+                [
+                  "$APPEND_,",
+                  0.6612
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  0.6064
+                ]
+              ]
+            ],
+            [
+              "to",
+              [
+                [
+                  "$KEEP",
+                  17.1244
+                ],
+                [
+                  "$DELETE",
+                  2.2685
+                ],
+                [
+                  "$APPEND_,",
+                  0.7901
+                ],
+                [
+                  "$REPLACE_and",
+                  0.6103
+                ],
+                [
+                  "$REPLACE_,",
+                  0.506
+                ]
+              ]
+            ],
+            [
+              "1969.",
+              [
+                [
+                  "$KEEP",
+                  16.7575
+                ],
+                [
+                  "$DELETE",
+                  2.5225
+                ],
+                [
+                  "$APPEND_.",
+                  2.0311
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  0.8208
+                ],
+                [
+                  "$REPLACE_.",
+                  0.7371
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "int8_static": [
+        {
+          "model_dir": "/work/model_int8",
+          "words": 13,
+          "tokens": 22,
+          "finite": true,
+          "logits_rows": 22,
+          "row0_min": -11.9794,
+          "row0_max": 1.5968,
+          "forward_seconds": 0.3008,
+          "per_word_top5": [
+            [
+              "R\u00e9ard",
+              [
+                [
+                  "$KEEP",
+                  14.1026
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.5782
+                ],
+                [
+                  "$DELETE",
+                  1.3566
+                ],
+                [
+                  "$APPEND_The",
+                  0.9588
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  0.4123
+                ]
+              ]
+            ],
+            [
+              "said",
+              [
+                [
+                  "$KEEP",
+                  14.5916
+                ],
+                [
+                  "$DELETE",
+                  1.4448
+                ],
+                [
+                  "$REPLACE_said",
+                  1.2861
+                ],
+                [
+                  "$APPEND_,",
+                  1.1966
+                ],
+                [
+                  "$REPLACE_say",
+                  1.1032
+                ]
+              ]
+            ],
+            [
+              "that",
+              [
+                [
+                  "$KEEP",
+                  12.8682
+                ],
+                [
+                  "$APPEND_,",
+                  7.6736
+                ],
+                [
+                  "$REPLACE_,",
+                  4.9095
+                ],
+                [
+                  "$APPEND_a",
+                  1.4297
+                ],
+                [
+                  "$DELETE",
+                  1.3501
+                ]
+              ]
+            ],
+            [
+              "\"like",
+              [
+                [
+                  "$KEEP",
+                  12.6853
+                ],
+                [
+                  "$APPEND_,",
+                  4.541
+                ],
+                [
+                  "$REPLACE_,",
+                  4.281
+                ],
+                [
+                  "$DELETE",
+                  2.0828
+                ],
+                [
+                  "$REPLACE_\"",
+                  0.7759
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.698
+                ],
+                [
+                  "$REPLACE_an",
+                  7.2892
+                ],
+                [
+                  "$DELETE",
+                  6.6934
+                ],
+                [
+                  "$REPLACE_a",
+                  5.6089
+                ],
+                [
+                  "$APPEND_an",
+                  1.8732
+                ]
+              ]
+            ],
+            [
+              "[atom]",
+              [
+                [
+                  "$KEEP",
+                  13.1507
+                ],
+                [
+                  "$DELETE",
+                  8.6971
+                ],
+                [
+                  "$REPLACE_...",
+                  3.6428
+                ],
+                [
+                  "$REPLACE_(",
+                  2.2642
+                ],
+                [
+                  "$REPLACE_an",
+                  1.8379
+                ]
+              ]
+            ],
+            [
+              "bomb,",
+              [
+                [
+                  "$KEEP",
+                  16.1074
+                ],
+                [
+                  "$DELETE",
+                  10.2272
+                ],
+                [
+                  "$APPEND_,",
+                  2.1875
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.4337
+                ],
+                [
+                  "$APPEND_a",
+                  0.8846
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  13.7299
+                ],
+                [
+                  "$REPLACE_a",
+                  3.286
+                ],
+                [
+                  "$DELETE",
+                  1.7368
+                ],
+                [
+                  "$REPLACE_an",
+                  1.2195
+                ],
+                [
+                  "$REPLACE_the",
+                  0.2829
+                ]
+              ]
+            ],
+            [
+              "bikini",
+              [
+                [
+                  "$KEEP",
+                  15.7332
+                ],
+                [
+                  "$DELETE",
+                  3.8655
+                ],
+                [
+                  "$APPEND_,",
+                  3.3218
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.9122
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.5135
+                ]
+              ]
+            ],
+            [
+              "is",
+              [
+                [
+                  "$KEEP",
+                  13.5087
+                ],
+                [
+                  "$REPLACE_was",
+                  2.4096
+                ],
+                [
+                  "$DELETE",
+                  2.1125
+                ],
+                [
+                  "$APPEND_a",
+                  1.7291
+                ],
+                [
+                  "$REPLACE_are",
+                  0.6164
+                ]
+              ]
+            ],
+            [
+              "small",
+              [
+                [
+                  "$KEEP",
+                  13.7956
+                ],
+                [
+                  "$REPLACE_small",
+                  3.3565
+                ],
+                [
+                  "$APPEND_-",
+                  3.3116
+                ],
+                [
+                  "$DELETE",
+                  2.7091
+                ],
+                [
+                  "$APPEND_,",
+                  2.2532
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                [
+                  "$KEEP",
+                  14.1531
+                ],
+                [
+                  "$DELETE",
+                  4.2343
+                ],
+                [
+                  "$APPEND_a",
+                  4.024
+                ],
+                [
+                  "$APPEND_but",
+                  3.0461
+                ],
+                [
+                  "$REPLACE_but",
+                  2.9602
+                ]
+              ]
+            ],
+            [
+              "devastating\".",
+              [
+                [
+                  "$KEEP",
+                  16.7363
+                ],
+                [
+                  "$DELETE",
+                  6.0191
+                ],
+                [
+                  "$APPEND_.",
+                  5.6418
+                ],
+                [
+                  "$APPEND_,",
+                  2.2715
+                ],
+                [
+                  "$REPLACE_!",
+                  1.6755
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "model_dir": "/work/model_int8",
+          "words": 26,
+          "tokens": 38,
+          "finite": true,
+          "logits_rows": 38,
+          "row0_min": -12.3667,
+          "row0_max": 1.5563,
+          "forward_seconds": 0.3267,
+          "per_word_top5": [
+            [
+              "When",
+              [
+                [
+                  "$KEEP",
+                  15.1302
+                ],
+                [
+                  "$APPEND_,",
+                  2.0487
+                ],
+                [
+                  "$DELETE",
+                  1.4299
+                ],
+                [
+                  "$APPEND_the",
+                  1.1641
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.0134
+                ]
+              ]
+            ],
+            [
+              "Honorius",
+              [
+                [
+                  "$KEEP",
+                  16.6302
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.1927
+                ],
+                [
+                  "$DELETE",
+                  2.8924
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.3266
+                ],
+                [
+                  "$APPEND_The",
+                  0.1285
+                ]
+              ]
+            ],
+            [
+              "II",
+              [
+                [
+                  "$KEEP",
+                  13.0865
+                ],
+                [
+                  "$APPEND_,",
+                  5.1344
+                ],
+                [
+                  "$DELETE",
+                  4.681
+                ],
+                [
+                  "$APPEND_-",
+                  2.4458
+                ],
+                [
+                  "$REPLACE_II",
+                  2.0739
+                ]
+              ]
+            ],
+            [
+              "died",
+              [
+                [
+                  "$KEEP",
+                  16.6884
+                ],
+                [
+                  "$APPEND_,",
+                  4.9112
+                ],
+                [
+                  "$DELETE",
+                  4.1816
+                ],
+                [
+                  "$APPEND_the",
+                  0.8124
+                ],
+                [
+                  "$REPLACE_,",
+                  -0.0556
+                ]
+              ]
+            ],
+            [
+              "in",
+              [
+                [
+                  "$KEEP",
+                  14.3405
+                ],
+                [
+                  "$REPLACE_at",
+                  1.0327
+                ],
+                [
+                  "$DELETE",
+                  0.987
+                ],
+                [
+                  "$REPLACE_on",
+                  0.835
+                ],
+                [
+                  "$REPLACE_,",
+                  0.5341
+                ]
+              ]
+            ],
+            [
+              "1130,",
+              [
+                [
+                  "$KEEP",
+                  15.9081
+                ],
+                [
+                  "$APPEND_,",
+                  1.0837
+                ],
+                [
+                  "$APPEND_the",
+                  0.8305
+                ],
+                [
+                  "$DELETE",
+                  0.7982
+                ],
+                [
+                  "$APPEND_a",
+                  0.6707
+                ]
+              ]
+            ],
+            [
+              "a",
+              [
+                [
+                  "$KEEP",
+                  15.7039
+                ],
+                [
+                  "$DELETE",
+                  2.8294
+                ],
+                [
+                  "$REPLACE_a",
+                  0.5348
+                ],
+                [
+                  "$REPLACE_an",
+                  0.3535
+                ],
+                [
+                  "$REPLACE_the",
+                  -0.4596
+                ]
+              ]
+            ],
+            [
+              "schism",
+              [
+                [
+                  "$KEEP",
+                  18.1568
+                ],
+                [
+                  "$DELETE",
+                  3.565
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  2.5962
+                ],
+                [
+                  "$APPEND_,",
+                  1.8281
+                ],
+                [
+                  "$APPEND_the",
+                  0.9224
+                ]
+              ]
+            ],
+            [
+              "broke",
+              [
+                [
+                  "$KEEP",
+                  16.2706
+                ],
+                [
+                  "$DELETE",
+                  3.6913
+                ],
+                [
+                  "$APPEND_-",
+                  1.8273
+                ],
+                [
+                  "$REPLACE_started",
+                  1.3514
+                ],
+                [
+                  "$APPEND_up",
+                  1.1447
+                ]
+              ]
+            ],
+            [
+              "out",
+              [
+                [
+                  "$KEEP",
+                  16.9377
+                ],
+                [
+                  "$DELETE",
+                  5.9707
+                ],
+                [
+                  "$APPEND_.",
+                  1.4667
+                ],
+                [
+                  "$APPEND_in",
+                  1.2685
+                ],
+                [
+                  "$APPEND_,",
+                  1.0894
+                ]
+              ]
+            ],
+            [
+              "in",
+              [
+                [
+                  "$KEEP",
+                  14.2521
+                ],
+                [
+                  "$DELETE",
+                  1.6652
+                ],
+                [
+                  "$REPLACE_in",
+                  0.4273
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.1413
+                ],
+                [
+                  "$REPLACE_at",
+                  -0.2364
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  16.2694
+                ],
+                [
+                  "$DELETE",
+                  4.3484
+                ],
+                [
+                  "$REPLACE_the",
+                  0.4064
+                ],
+                [
+                  "$APPEND_,",
+                  -0.3173
+                ],
+                [
+                  "$APPEND_the",
+                  -0.3468
+                ]
+              ]
+            ],
+            [
+              "Church",
+              [
+                [
+                  "$KEEP",
+                  14.6534
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  5.2252
+                ],
+                [
+                  "$DELETE",
+                  4.799
+                ],
+                [
+                  "$APPEND_,",
+                  4.1448
+                ],
+                [
+                  "$APPEND_so",
+                  2.2346
+                ]
+              ]
+            ],
+            [
+              "by",
+              [
+                [
+                  "$KEEP",
+                  10.4307
+                ],
+                [
+                  "$REPLACE_through",
+                  4.7798
+                ],
+                [
+                  "$REPLACE_with",
+                  3.6286
+                ],
+                [
+                  "$REPLACE_after",
+                  3.0411
+                ],
+                [
+                  "$REPLACE_for",
+                  3.0403
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.9514
+                ],
+                [
+                  "$DELETE",
+                  6.8779
+                ],
+                [
+                  "$REPLACE_,",
+                  0.3257
+                ],
+                [
+                  "$REPLACE_the",
+                  0.2101
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.0216
+                ]
+              ]
+            ],
+            [
+              "election",
+              [
+                [
+                  "$KEEP",
+                  17.2357
+                ],
+                [
+                  "$DELETE",
+                  6.6993
+                ],
+                [
+                  "$APPEND_,",
+                  2.7584
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.9054
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.8882
+                ]
+              ]
+            ],
+            [
+              "of",
+              [
+                [
+                  "$KEEP",
+                  15.3415
+                ],
+                [
+                  "$DELETE",
+                  3.5122
+                ],
+                [
+                  "$REPLACE_,",
+                  1.0268
+                ],
+                [
+                  "$APPEND_a",
+                  0.1761
+                ],
+                [
+                  "$REPLACE_of",
+                  -0.0429
+                ]
+              ]
+            ],
+            [
+              "two",
+              [
+                [
+                  "$KEEP",
+                  15.6335
+                ],
+                [
+                  "$DELETE",
+                  1.8168
+                ],
+                [
+                  "$APPEND_the",
+                  0.0314
+                ],
+                [
+                  "$APPEND_,",
+                  -0.0986
+                ],
+                [
+                  "$APPEND_a",
+                  -0.3112
+                ]
+              ]
+            ],
+            [
+              "popes,",
+              [
+                [
+                  "$KEEP",
+                  16.8036
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.5357
+                ],
+                [
+                  "$DELETE",
+                  3.2154
+                ],
+                [
+                  "$APPEND_,",
+                  2.4428
+                ],
+                [
+                  "$APPEND_.",
+                  0.5817
+                ]
+              ]
+            ],
+            [
+              "Pope",
+              [
+                [
+                  "$KEEP",
+                  14.2467
+                ],
+                [
+                  "$DELETE",
+                  6.5103
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  1.8883
+                ],
+                [
+                  "$APPEND_,",
+                  1.4993
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  -0.2088
+                ]
+              ]
+            ],
+            [
+              "Innocent",
+              [
+                [
+                  "$KEEP",
+                  15.3799
+                ],
+                [
+                  "$DELETE",
+                  4.537
+                ],
+                [
+                  "$APPEND_'s",
+                  1.1439
+                ],
+                [
+                  "$APPEND_,",
+                  0.7537
+                ],
+                [
+                  "$APPEND_-",
+                  0.6666
+                ]
+              ]
+            ],
+            [
+              "II",
+              [
+                [
+                  "$KEEP",
+                  12.1183
+                ],
+                [
+                  "$APPEND_,",
+                  6.1602
+                ],
+                [
+                  "$DELETE",
+                  4.6726
+                ],
+                [
+                  "$APPEND_'s",
+                  2.8014
+                ],
+                [
+                  "$APPEND_.",
+                  2.3509
+                ]
+              ]
+            ],
+            [
+              "and",
+              [
+                [
+                  "$KEEP",
+                  13.7909
+                ],
+                [
+                  "$APPEND_the",
+                  4.0333
+                ],
+                [
+                  "$APPEND_,",
+                  3.7402
+                ],
+                [
+                  "$APPEND_a",
+                  2.0157
+                ],
+                [
+                  "$DELETE",
+                  1.3717
+                ]
+              ]
+            ],
+            [
+              "Antipope",
+              [
+                [
+                  "$KEEP",
+                  16.0615
+                ],
+                [
+                  "$APPEND_,",
+                  7.213
+                ],
+                [
+                  "$APPEND_.",
+                  4.8964
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.8467
+                ],
+                [
+                  "$DELETE",
+                  3.8114
+                ]
+              ]
+            ],
+            [
+              "Anacletus",
+              [
+                [
+                  "$KEEP",
+                  15.6894
+                ],
+                [
+                  "$APPEND_.",
+                  5.3775
+                ],
+                [
+                  "$DELETE",
+                  5.1113
+                ],
+                [
+                  "$REPLACE_.",
+                  3.2711
+                ],
+                [
+                  "$APPEND_,",
+                  2.6556
+                ]
+              ]
+            ],
+            [
+              "II.",
+              [
+                [
+                  "$KEEP",
+                  12.128
+                ],
+                [
+                  "$APPEND_.",
+                  5.6169
+                ],
+                [
+                  "$REPLACE_.",
+                  4.5903
+                ],
+                [
+                  "$DELETE",
+                  4.5345
+                ],
+                [
+                  "$APPEND_,",
+                  1.6765
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "model_dir": "/work/model_int8",
+          "words": 14,
+          "tokens": 17,
+          "finite": true,
+          "logits_rows": 17,
+          "row0_min": -11.8857,
+          "row0_max": 1.5573,
+          "forward_seconds": 0.2624,
+          "per_word_top5": [
+            [
+              "He",
+              [
+                [
+                  "$KEEP",
+                  14.0523
+                ],
+                [
+                  "$REPLACE_I",
+                  1.6802
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  1.3236
+                ],
+                [
+                  "$DELETE",
+                  1.222
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  0.9858
+                ]
+              ]
+            ],
+            [
+              "was",
+              [
+                [
+                  "$KEEP",
+                  14.5276
+                ],
+                [
+                  "$REPLACE_was",
+                  1.1876
+                ],
+                [
+                  "$APPEND_,",
+                  0.6929
+                ],
+                [
+                  "$DELETE",
+                  0.416
+                ],
+                [
+                  "$REPLACE_...",
+                  -0.6092
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.765
+                ],
+                [
+                  "$DELETE",
+                  3.7143
+                ],
+                [
+                  "$REPLACE_the",
+                  -0.4442
+                ],
+                [
+                  "$REPLACE_,",
+                  -0.9335
+                ],
+                [
+                  "$APPEND_the",
+                  -1.4086
+                ]
+              ]
+            ],
+            [
+              "literary",
+              [
+                [
+                  "$KEEP",
+                  16.763
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.4417
+                ],
+                [
+                  "$DELETE",
+                  2.8618
+                ],
+                [
+                  "$APPEND_,",
+                  0.507
+                ],
+                [
+                  "$APPEND_-",
+                  0.2429
+                ]
+              ]
+            ],
+            [
+              "editor",
+              [
+                [
+                  "$KEEP",
+                  16.8422
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  4.2376
+                ],
+                [
+                  "$DELETE",
+                  3.2078
+                ],
+                [
+                  "$APPEND_,",
+                  1.481
+                ],
+                [
+                  "$APPEND_.",
+                  0.1782
+                ]
+              ]
+            ],
+            [
+              "of",
+              [
+                [
+                  "$KEEP",
+                  15.7427
+                ],
+                [
+                  "$REPLACE_for",
+                  2.0893
+                ],
+                [
+                  "$DELETE",
+                  1.5802
+                ],
+                [
+                  "$REPLACE_,",
+                  0.5631
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.1122
+                ]
+              ]
+            ],
+            [
+              "the",
+              [
+                [
+                  "$KEEP",
+                  14.8067
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  5.9899
+                ],
+                [
+                  "$DELETE",
+                  3.8829
+                ],
+                [
+                  "$REPLACE_the",
+                  1.5189
+                ],
+                [
+                  "$REPLACE_,",
+                  0.3636
+                ]
+              ]
+            ],
+            [
+              "Oxford",
+              [
+                [
+                  "$KEEP",
+                  15.6472
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  3.5084
+                ],
+                [
+                  "$DELETE",
+                  2.2698
+                ],
+                [
+                  "$APPEND_-",
+                  0.5605
+                ],
+                [
+                  "$TRANSFORM_CASE_LOWER",
+                  0.5234
+                ]
+              ]
+            ],
+            [
+              "Mail",
+              [
+                [
+                  "$KEEP",
+                  13.5567
+                ],
+                [
+                  "$APPEND_,",
+                  9.466
+                ],
+                [
+                  "$APPEND_'s",
+                  5.5935
+                ],
+                [
+                  "$DELETE",
+                  4.0045
+                ],
+                [
+                  "$APPEND_-",
+                  3.5258
+                ]
+              ]
+            ],
+            [
+              "newspaper",
+              [
+                [
+                  "$KEEP",
+                  10.5246
+                ],
+                [
+                  "$DELETE",
+                  5.5826
+                ],
+                [
+                  "$APPEND_,",
+                  3.9106
+                ],
+                [
+                  "$REPLACE_,",
+                  0.5366
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  -0.8107
+                ]
+              ]
+            ],
+            [
+              "from",
+              [
+                [
+                  "$KEEP",
+                  16.4244
+                ],
+                [
+                  "$DELETE",
+                  3.2401
+                ],
+                [
+                  "$APPEND_,",
+                  -0.3724
+                ],
+                [
+                  "$REPLACE_on",
+                  -0.7592
+                ],
+                [
+                  "$REPLACE_in",
+                  -0.7959
+                ]
+              ]
+            ],
+            [
+              "1958",
+              [
+                [
+                  "$KEEP",
+                  16.869
+                ],
+                [
+                  "$DELETE",
+                  2.1385
+                ],
+                [
+                  "$APPEND_.",
+                  1.9086
+                ],
+                [
+                  "$APPEND_,",
+                  0.6972
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  0.629
+                ]
+              ]
+            ],
+            [
+              "to",
+              [
+                [
+                  "$KEEP",
+                  17.1799
+                ],
+                [
+                  "$DELETE",
+                  2.2471
+                ],
+                [
+                  "$APPEND_,",
+                  0.8071
+                ],
+                [
+                  "$REPLACE_and",
+                  0.6044
+                ],
+                [
+                  "$REPLACE_,",
+                  0.4449
+                ]
+              ]
+            ],
+            [
+              "1969.",
+              [
+                [
+                  "$KEEP",
+                  16.7826
+                ],
+                [
+                  "$DELETE",
+                  2.5906
+                ],
+                [
+                  "$APPEND_.",
+                  2.1056
+                ],
+                [
+                  "$TRANSFORM_CASE_CAPITALIZE",
+                  0.8744
+                ],
+                [
+                  "$REPLACE_.",
+                  0.8601
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "word_top1_agreement": 1.0,
+      "forward_bench": {
+        "int8_static": {
+          "tokens": 17,
+          "median_forward_ms": 148.2,
+          "mean_forward_ms": 172.3,
+          "repeats": 10
+        },
+        "fp16_baseline": {
+          "tokens": 17,
+          "median_forward_ms": 26.9,
+          "mean_forward_ms": 26.7,
+          "repeats": 10
+        }
+      }
+    },
+    "perf": {
+      "int8_static": {
+        "returncode": 0,
+        "wall_seconds": 521.0,
+        "output": "perf /calib/perf_en.txt: 100 sentences, 5182.8 ms/sent, peak 439.5 MB\n",
+        "platform": "x86-64 HF cpu-performance runner",
+        "model_dir": "/work/model_int8",
+        "slice": "/calib/perf_en.txt",
+        "rounds": 4,
+        "sentences": 100,
+        "load_seconds": 1.73,
+        "ms_per_sentence": 5182.8,
+        "peak_rss_mb": 439.5,
+        "changes": {
+          "source_lines": 100,
+          "decoded_lines": 100,
+          "changed_sentences": 30,
+          "changed_rate": 0.3
+        }
+      },
+      "fp16_baseline": {
+        "returncode": 0,
+        "wall_seconds": 500.2,
+        "output": "perf /calib/perf_en.txt: 100 sentences, 4967.3 ms/sent, peak 1345.2 MB\n",
+        "platform": "x86-64 HF cpu-performance runner",
+        "model_dir": "/model",
+        "slice": "/calib/perf_en.txt",
+        "rounds": 4,
+        "sentences": 100,
+        "load_seconds": 2.76,
+        "ms_per_sentence": 4967.3,
+        "peak_rss_mb": 1345.2,
+        "changes": {
+          "source_lines": 100,
+          "decoded_lines": 100,
+          "changed_sentences": 31,
+          "changed_rate": 0.31
+        }
+      }
+    },
+    "gate": {
+      "int8_static": {
+        "decode": {
+          "returncode": 0,
+          "wall_seconds": 12579.4,
+          "peak_rss_mb": 470.1,
+          "output": "decoded 1312 sentences -> /work/int8_static.conll14.txt\n"
+        },
+        "changes": {
+          "source_lines": 1312,
+          "decoded_lines": 1312,
+          "changed_sentences": 947,
+          "changed_rate": 0.7218
+        },
+        "decoded_file": "decoded-en-int8_static.txt",
+        "decoded_sha256": "16222c47400c768d7d3ff14479c24ff9009e9c11a650c7b87315e8e152f3b957",
+        "m2scorer": {
+          "returncode": 0,
+          "wall_seconds": 4.7,
+          "stdout": "Precision   : 0.6232\nRecall      : 0.4637\nF_0.5       : 0.5830\n",
+          "precision": 0.6232,
+          "recall": 0.4637,
+          "f0_5": 0.583
+        }
+      },
+      "fp16_baseline": {
+        "decode": {
+          "returncode": 0,
+          "wall_seconds": 12016.6,
+          "peak_rss_mb": 1444.8,
+          "output": "decoded 1312 sentences -> /work/fp16_baseline.conll14.txt\n"
+        },
+        "changes": {
+          "source_lines": 1312,
+          "decoded_lines": 1312,
+          "changed_sentences": 947,
+          "changed_rate": 0.7218
+        },
+        "decoded_file": "decoded-en-fp16_baseline.txt",
+        "decoded_sha256": "4c08efcd642bc7bb2f2d71c53bfe30a494f927f93903dc7917fc53dac609f98b",
+        "m2scorer": {
+          "returncode": 0,
+          "wall_seconds": 4.7,
+          "stdout": "Precision   : 0.6235\nRecall      : 0.4644\nF_0.5       : 0.5835\n",
+          "precision": 0.6235,
+          "recall": 0.4644,
+          "f0_5": 0.5835
+        }
+      }
+    },
+    "errors": {}
+  },
+  "verdict": {
+    "size": {
+      "fp16_shipped_bytes": 349733531,
+      "int8_bytes": 177830118,
+      "reduction_vs_fp16": 1.967,
+      "reduction_vs_fp32_export": 3.928
+    },
+    "memory_peak_rss_mb": {
+      "fp16_perf_slice": 1345.2,
+      "int8_perf_slice": 439.5,
+      "fp16_full_decode": 1444.8,
+      "int8_full_decode": 470.1
+    },
+    "model_forward_ms_gem": {
+      "int8_static": {
+        "tokens": 17,
+        "median_forward_ms": 148.2,
+        "mean_forward_ms": 172.3,
+        "repeats": 10
+      },
+      "fp16_baseline": {
+        "tokens": 17,
+        "median_forward_ms": 26.9,
+        "mean_forward_ms": 26.7,
+        "repeats": 10
+      }
+    },
+    "decode_ms_per_sentence_perf_slice": {
+      "fp16": 4967.3,
+      "int8": 5182.8
+    },
+    "full_decode_wall_seconds": {
+      "fp16": 12016.6,
+      "int8": 12579.4
+    },
+    "decoded_output_agreement": {
+      "identical_sentences": 1275,
+      "sentences": 1312,
+      "identical_token_rate": 0.9718,
+      "changed_vs_source": {
+        "int8": 947,
+        "fp16": 947
+      }
+    },
+    "gate_f0_5": {
+      "published_fp16": 0.5835,
+      "fp16_rerun": 0.5835,
+      "int8_static": 0.583,
+      "fp16_rerun_p_r": [
+        0.6235,
+        0.4644
+      ],
+      "int8_static_p_r": [
+        0.6232,
+        0.4637
+      ],
+      "delta_f0_5_int8_minus_fp16_rerun": -0.0005
+    }
+  }
+}

@@ -326,11 +326,12 @@ def main():
               f"F0.5={metrics.get('f0_5')}", flush=True)
         save()
 
-    if (report["gate"].get("int8_static", {}).get("f0_5") is not None
-            and report["gate"].get("fp16_baseline", {}).get("f0_5") is not None):
-        report["delta_f0_5_int8_minus_fp16"] = round(
-            report["gate"]["int8_static"]["f0_5"]
-            - report["gate"]["fp16_baseline"]["f0_5"], 4)
+    i8_f05 = report["gate"].get("int8_static", {}).get(
+        "m2scorer", {}).get("f0_5")
+    fp_f05 = report["gate"].get("fp16_baseline", {}).get(
+        "m2scorer", {}).get("f0_5")
+    if i8_f05 is not None and fp_f05 is not None:
+        report["delta_f0_5_int8_minus_fp16"] = round(i8_f05 - fp_f05, 4)
         save()
     print("EVAL_JSON_BEGIN")
     print(json.dumps(report, indent=1))

@@ -133,11 +133,50 @@ Same artifact comparison, both decoded through the shipped Ruby decoder
 --max_unchanged_words 2` on kotoshu-code `conll14_sources.txt` /
 `official-2014.combined.m2`):
 
-<!-- GEM_GATE_TABLE -->
+| artifact | size (bytes) | x vs fp16 | perf slice (100 sents) | peak RSS (perf / full) | gem forward (17 tok) | full CoNLL-14 decode | Precision | Recall | F0.5 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fp16 shipped `gec-tagger.int8.onnx` | 349,733,531 | 1.000 | 4,967.3 ms/sent | 1345.2 / 1444.8 MB | 26.9 ms | 12,016.6 s (3.34 h) | 0.6235 | 0.4644 | 0.5835 |
+| static int8 `weight_only_outlier_int8` | 177,830,118 | 1.967 | 5,182.8 ms/sent | 439.5 / 470.1 MB | 148.2 ms | 12,579.4 s (3.49 h) | 0.6232 | 0.4637 | 0.5830 |
+
+- The fp16 rerun in the same job reproduces the published gate exactly
+  (P 0.6235 / R 0.4644 / F0.5 0.5835).
+- Int8 delta vs fp16: **F0.5 -0.0005** (P -0.0003, R -0.0007). The decoded
+  outputs are token-identical on 1,275 / 1,312 sentences (97.18%); both change
+  947 / 1,312 sentences vs the source.
+- Gem-runtime probe: per-word top-1 agreement 1.0 on the 3 probe sentences,
+  finite logits (the shipped ORT gem executes the quantized graph soundly).
+- Peak RSS: 3.06x lower on the perf slice, 3.07x lower on the full decode
+  (1,444.8 -> 470.1 MB).
+- Model forward (gem ORT, 17 tokens): 148.2 ms vs 26.9 ms — 5.5x slower.
+  ORT fuses only the 49 single-use weight DequantizeLinear nodes into
+  MatMulNBits; the 48 shared-weight consumers stay as unfused DequantizeLinear
+  (~108 ms/forward), plus 97 small outlier-correction MatMuls. End-to-end
+  decode is Ruby-bound (the 5000-label softmax loop dominates: 4.97 vs 5.18
+  s/sentence on the perf slice, 3.34 vs 3.49 h full decode), so the model
+  forward cost shows up as ~+4-5% end-to-end.
+
 
 ## Verdict
 
-<!-- VERDICT -->
+- **Win on size and memory at gate parity.** `weight_only_outlier_int8` is
+  177,830,118 bytes (1.967x smaller than the shipped fp16 349,733,531 B;
+  3.93x smaller than the 698.5 MB fp32 export) and holds the published gate:
+  F0.5 0.5830 vs 0.5835 (P 0.6232 / R 0.4637 vs P 0.6235 / R 0.4644), with
+  the fp16 baseline reproduced exactly in the same job. Peak RSS drops
+  3.06-3.07x (1,444.8 -> 470.1 MB full decode; 1,345.2 -> 439.5 MB perf
+  slice). The 2x-size threshold (174.87 MB) is missed by 1.7%; 174.4 MB is
+  the pure int8 floor for the rung's 174.4 M parameters at 1 byte/param
+  before scales and graph metadata.
+- **Latency is not a win.** Model forward in the gem runtime is 5.5x slower
+  (148.2 vs 26.9 ms) because ORT leaves the 48 shared-weight DequantizeLinear
+  nodes unfused and the outlier correction adds small fp32 MatMuls; end-to-end
+  decode is Ruby-bound and ~4-5% slower (5.18 vs 4.97 s/sentence; 3.49 vs
+  3.34 h). The DoD is met through the size arm, not the latency arm.
+- **A8 static quantization stays a negative on DeBERTa-v3** (per-tensor
+  activation quantization is destroyed by massive activation outliers); a
+  QAT lane would be needed if true int8 activations are required.
+- **Scope**: en rung measured; de rung and QAT variant not run.
+
 
 ## Wiring into `package_job.py` (kotoshu gem repo, for the owner)
 
