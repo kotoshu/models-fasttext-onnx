@@ -1,0 +1,1418 @@
+{
+ "issue": "kotoshu/kotoshu#482",
+ "title": "Real-learner gap lanes: alphabet ceiling per test set",
+ "decode": {
+  "rounds": 4,
+  "min_confidence": 0.5
+ },
+ "scorer_note": {
+  "gold_score": "factory/gold_score.py matches a system edit to a gold edit by span overlap; zero-length (insertion) spans never overlap, so insertion gold edits cannot be matched and a system insertion is always a false positive. The perfect-system ceiling on each benchmark is therefore 1 - insertion_share.",
+  "m2scorer": "official NUS m2scorer (max_unchanged_words=2, beta=0.5), as used for the published UA-GEC number."
+ },
+ "benchmarks": {
+  "nacgec": {
+   "bench": "nacgec",
+   "sentences": 5869,
+   "serving_tokenization": "zh_segmenter",
+   "scorer": "factory/gold_score.py (frozen copy): span-overlap F0.5",
+   "decode": "ROUNDS=4, MIN_CONFIDENCE=0.5 (recorded eval default)",
+   "rounds": 4,
+   "gold_tsv_sha256": "59b7067e60ffe1e42399beb3243e409c3bb7565ac28037acc9671b5c8408b4b5",
+   "decoded_sha256": "d7e28051c5851d530e79b42bb5254d202b569f55f97edd9850ae0befe0297b65",
+   "gold_edits_scorer_frame": {
+    "total": 7484,
+    "by_tag": {
+     "delete": 3627,
+     "replace": 1270,
+     "insert": 2587
+    },
+    "insertion_share": 0.3457,
+    "note": "gold_score matches a system edit to a gold edit by span overlap; a zero-length (insertion) span never overlaps, so insertion gold edits can neither be credited nor penalised as matches"
+   },
+   "gold_edit_shapes_under_serving_tokenization": {
+    "delete": 3627,
+    "replace_token": 1159,
+    "replace_multi_token": 110,
+    "insert_medial": 2364,
+    "insert_initial": 201,
+    "insert_in_token": 22,
+    "no_token": 1
+   },
+   "special": {
+    "mixed_norm_lines": 1,
+    "lines_where_serving_tokens_dropped_source_chars": 158,
+    "gold_edits_on_dropped_chars": 1
+   },
+   "artifacts": {
+    "cjk-v11-r3": {
+     "labels_sha256": "369fce8e227840fffa692815d99e2b23092bce7acd2fc07fa7437233d211abe0",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4585,
+      "append": 87,
+      "merge": 320,
+      "delete": true,
+      "transform": 0
+     },
+     "token_regions": 7433,
+     "expressible_regions": 4162,
+     "inexpressible_regions": 3271,
+     "expressible_fraction": 0.5599,
+     "by_kind": {
+      "delete": {
+       "total": 3323,
+       "expressible": 3323
+      },
+      "insert_initial": {
+       "total": 201,
+       "inexpressible": 200,
+       "expressible": 1
+      },
+      "insert_medial_or_end": {
+       "total": 2382,
+       "inexpressible": 2349,
+       "expressible": 33
+      },
+      "multi_token_rewrite": {
+       "total": 140,
+       "expressible": 98,
+       "inexpressible": 42
+      },
+      "replace": {
+       "total": 1387,
+       "inexpressible": 680,
+       "expressible": 707
+      }
+     },
+     "routes": {
+      "delete": 3323,
+      "inexpressible": 3271,
+      "partition": 98,
+      "replace": 735,
+      "append": 6
+     },
+     "replace_targets": {
+      "real_word": 1111,
+      "real_word_expressible": 624,
+      "non_word_target": 276,
+      "non_word_target_expressible": 83
+     },
+     "ceiling_open": {
+      "sentences": 5869,
+      "gold_edits": 7484,
+      "precision": 0.636,
+      "recall": 0.6543,
+      "f0.5": 0.6396,
+      "clean_kept": 252
+     },
+     "ceiling_closed": {
+      "sentences": 5869,
+      "gold_edits": 7484,
+      "precision": 0.9426,
+      "recall": 0.5551,
+      "f0.5": 0.8271,
+      "clean_kept": 252
+     }
+    },
+    "cjk-v15": {
+     "labels_sha256": "2d57debfefb838ee3ffd8cf4070fef102dbd32b60a01784c04f1b635edaa3e60",
+     "alphabet": {
+      "labels": 8000,
+      "replace": 6748,
+      "append": 745,
+      "merge": 486,
+      "delete": true,
+      "transform": 0
+     },
+     "token_regions": 7433,
+     "expressible_regions": 5676,
+     "inexpressible_regions": 1757,
+     "expressible_fraction": 0.7636,
+     "by_kind": {
+      "delete": {
+       "total": 3323,
+       "expressible": 3323
+      },
+      "insert_initial": {
+       "total": 201,
+       "inexpressible": 121,
+       "expressible": 80
+      },
+      "insert_medial_or_end": {
+       "total": 2382,
+       "inexpressible": 1278,
+       "expressible": 1104
+      },
+      "multi_token_rewrite": {
+       "total": 140,
+       "expressible": 124,
+       "inexpressible": 16
+      },
+      "replace": {
+       "total": 1387,
+       "inexpressible": 342,
+       "expressible": 1045
+      }
+     },
+     "routes": {
+      "delete": 3323,
+      "inexpressible": 1757,
+      "partition": 124,
+      "replace": 1164,
+      "append": 1065
+     },
+     "replace_targets": {
+      "real_word": 1111,
+      "real_word_expressible": 876,
+      "non_word_target": 276,
+      "non_word_target_expressible": 169
+     },
+     "ceiling_open": {
+      "sentences": 5869,
+      "gold_edits": 7484,
+      "precision": 0.636,
+      "recall": 0.6543,
+      "f0.5": 0.6396,
+      "clean_kept": 252
+     },
+     "ceiling_closed": {
+      "sentences": 5869,
+      "gold_edits": 7484,
+      "precision": 0.7635,
+      "recall": 0.6053,
+      "f0.5": 0.7256,
+      "clean_kept": 252
+     }
+    }
+   },
+   "measured_baseline": {
+    "sentences": 5869,
+    "gold_edits": 7484,
+    "precision": 0.021,
+    "recall": 0.0031,
+    "f0.5": 0.0097,
+    "clean_kept": 217
+   },
+   "identity_through_serving_path": {
+    "sentences": 5869,
+    "gold_edits": 7484,
+    "precision": 0.009,
+    "recall": 0.0003,
+    "f0.5": 0.0012,
+    "clean_kept": 252
+   }
+  },
+  "korlang8": {
+   "bench": "korlang8",
+   "sentences": 13080,
+   "serving_tokenization": "whitespace",
+   "scorer": "factory/gold_score.py (frozen copy): span-overlap F0.5",
+   "decode": "ROUNDS=4, MIN_CONFIDENCE=0.5 (recorded eval default)",
+   "rounds": 4,
+   "gold_tsv_sha256": "f0b959bd2cfec7026017ad955f2cbab5289a5c904a00700ba098f39182cc2031",
+   "decoded_sha256": "dd79557636bba9d67118d36987f82b6045ea5a09813f1252e9870c181460b2a5",
+   "gold_edits_scorer_frame": {
+    "total": 60264,
+    "by_tag": {
+     "replace": 36468,
+     "delete": 11061,
+     "insert": 12735
+    },
+    "insertion_share": 0.2113,
+    "note": "gold_score matches a system edit to a gold edit by span overlap; a zero-length (insertion) span never overlaps, so insertion gold edits can neither be credited nor penalised as matches"
+   },
+   "gold_edit_shapes_under_serving_tokenization": {
+    "replace_token": 24071,
+    "delete": 11061,
+    "replace_multi_token": 12397,
+    "insert_medial": 8186,
+    "insert_initial": 947,
+    "insert_in_token": 3602
+   },
+   "special": {
+    "mixed_norm_lines": 21,
+    "lines_where_serving_tokens_dropped_source_chars": 0,
+    "gold_edits_on_dropped_chars": 0
+   },
+   "artifacts": {
+    "cjk-v11-r3": {
+     "labels_sha256": "369fce8e227840fffa692815d99e2b23092bce7acd2fc07fa7437233d211abe0",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4585,
+      "append": 87,
+      "merge": 320,
+      "delete": true,
+      "transform": 0
+     },
+     "token_regions": 55168,
+     "expressible_regions": 17799,
+     "inexpressible_regions": 37369,
+     "expressible_fraction": 0.3226,
+     "by_kind": {
+      "delete": {
+       "total": 6132,
+       "expressible": 6132
+      },
+      "insert_initial": {
+       "total": 820,
+       "inexpressible": 761,
+       "expressible": 59
+      },
+      "insert_medial_or_end": {
+       "total": 10415,
+       "inexpressible": 7709,
+       "expressible": 2706
+      },
+      "multi_token_rewrite": {
+       "total": 13639,
+       "inexpressible": 10815,
+       "expressible": 2824
+      },
+      "replace": {
+       "total": 24162,
+       "expressible": 6078,
+       "inexpressible": 18084
+      }
+     },
+     "routes": {
+      "replace": 6822,
+      "inexpressible": 37369,
+      "partition": 2824,
+      "delete": 6132,
+      "append": 2021
+     },
+     "replace_targets": {
+      "real_word": 14560,
+      "real_word_expressible": 4720,
+      "non_word_target": 9602,
+      "non_word_target_expressible": 1358
+     },
+     "ceiling_open": {
+      "sentences": 13080,
+      "gold_edits": 60261,
+      "precision": 0.7867,
+      "recall": 0.7867,
+      "f0.5": 0.7867,
+      "clean_kept": 0
+     },
+     "ceiling_closed": {
+      "sentences": 13080,
+      "gold_edits": 60261,
+      "precision": 0.8415,
+      "recall": 0.2538,
+      "f0.5": 0.5751,
+      "clean_kept": 0
+     }
+    },
+    "deberta-ko": {
+     "labels_sha256": "b2c01865ab9da01ebd06db40ba4569c8208914a1983347846a276b55dc274533",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4999,
+      "append": 0,
+      "merge": 0,
+      "delete": false,
+      "transform": 0
+     },
+     "token_regions": 55168,
+     "expressible_regions": 2787,
+     "inexpressible_regions": 52381,
+     "expressible_fraction": 0.0505,
+     "by_kind": {
+      "delete": {
+       "total": 6132,
+       "inexpressible": 6132
+      },
+      "insert_initial": {
+       "total": 820,
+       "inexpressible": 814,
+       "expressible": 6
+      },
+      "insert_medial_or_end": {
+       "total": 10415,
+       "inexpressible": 9771,
+       "expressible": 644
+      },
+      "multi_token_rewrite": {
+       "total": 13639,
+       "inexpressible": 13584,
+       "expressible": 55
+      },
+      "replace": {
+       "total": 24162,
+       "inexpressible": 22080,
+       "expressible": 2082
+      }
+     },
+     "routes": {
+      "inexpressible": 52381,
+      "replace": 2732,
+      "partition": 55
+     },
+     "replace_targets": {
+      "real_word": 14560,
+      "non_word_target": 9602,
+      "real_word_expressible": 1854,
+      "non_word_target_expressible": 228
+     },
+     "ceiling_open": {
+      "sentences": 13080,
+      "gold_edits": 60261,
+      "precision": 0.7867,
+      "recall": 0.7867,
+      "f0.5": 0.7867,
+      "clean_kept": 0
+     },
+     "ceiling_closed": {
+      "sentences": 13080,
+      "gold_edits": 60261,
+      "precision": 0.77,
+      "recall": 0.0364,
+      "f0.5": 0.1532,
+      "clean_kept": 0
+     }
+    }
+   },
+   "measured_baseline": {
+    "sentences": 13080,
+    "gold_edits": 60270,
+    "precision": 0.6819,
+    "recall": 0.1202,
+    "f0.5": 0.3524,
+    "clean_kept": 0
+   },
+   "identity_through_serving_path": {
+    "sentences": 13080,
+    "gold_edits": 60261,
+    "precision": 1.0,
+    "recall": 0.0,
+    "f0.5": 0.0,
+    "clean_kept": 0
+   }
+  },
+  "uagec": {
+   "bench": "uagec",
+   "sentences": 2862,
+   "serving_tokenization": "whitespace (the M2 source lines)",
+   "scorer": "official m2scorer (NUS, max_unchanged_words=2, beta=0.5)",
+   "decode": "ROUNDS=4, MIN_CONFIDENCE=0.5 (recorded eval default)",
+   "rounds": 4,
+   "m2_sha256": "bcac703d891986c2f325f9ec1e03e3f59aed4a513b7cf1a2e7e3dbc4e04983b9",
+   "decoded_sha256": "6ae77cdc54e0bf7ba98a200a7b94c050b00928772926fb4fbea37150fccceba6",
+   "measured_baseline": {
+    "precision": 0.0741,
+    "recall": 0.003,
+    "f0.5": 0.013,
+    "raw": "Precision   : 0.0741\nRecall      : 0.0030\nF_0.5       : 0.0130"
+   },
+   "artifacts": {
+    "deberta-uk": {
+     "labels_path": "labels.json",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4999,
+      "append": 0,
+      "merge": 0,
+      "delete": false,
+      "transform": 0
+     },
+     "gold_edits": 5745,
+     "expressible": 298,
+     "inexpressible": 5447,
+     "expressible_fraction": 0.0519,
+     "by_annotator": {
+      "0": {
+       "edits": 2474,
+       "inexpressible": 2335,
+       "expressible": 139
+      },
+      "1": {
+       "edits": 3271,
+       "inexpressible": 3112,
+       "expressible": 159
+      }
+     },
+     "by_shape": {
+      "0": {
+       "delete": {
+        "total": 189,
+        "inexpressible": 189
+       },
+       "insert_initial": {
+        "total": 11,
+        "inexpressible": 11
+       },
+       "insert_medial": {
+        "total": 587,
+        "inexpressible": 587
+       },
+       "merge": {
+        "total": 56,
+        "inexpressible": 56
+       },
+       "reorder": {
+        "total": 15,
+        "inexpressible": 15
+       },
+       "replace_1to1": {
+        "total": 1524,
+        "inexpressible": 1385,
+        "expressible": 139
+       },
+       "replace_m_to_n": {
+        "total": 39,
+        "inexpressible": 39
+       },
+       "split_or_multi_insert": {
+        "total": 53,
+        "inexpressible": 53
+       }
+      },
+      "1": {
+       "delete": {
+        "total": 324,
+        "inexpressible": 324
+       },
+       "insert_initial": {
+        "total": 57,
+        "inexpressible": 57
+       },
+       "insert_medial": {
+        "total": 773,
+        "inexpressible": 773
+       },
+       "merge": {
+        "total": 85,
+        "inexpressible": 85
+       },
+       "reorder": {
+        "total": 13,
+        "inexpressible": 13
+       },
+       "replace_1to1": {
+        "total": 1836,
+        "inexpressible": 1677,
+        "expressible": 159
+       },
+       "replace_m_to_n": {
+        "total": 79,
+        "inexpressible": 79
+       },
+       "split_or_multi_insert": {
+        "total": 104,
+        "inexpressible": 104
+       }
+      }
+     },
+     "ceiling_open_best_key": "open_annotator1",
+     "ceiling_open_best": {
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f0.5": 0.9997
+     },
+     "ceiling_closed_best_key": "closed_annotator1",
+     "ceiling_closed_best": {
+      "precision": 1.0,
+      "recall": 0.0722,
+      "f0.5": 0.2801
+     },
+     "ceilings": {
+      "open_annotator0": {
+       "precision": 0.9988,
+       "recall": 0.9988,
+       "f0.5": 0.9988
+      },
+      "open_annotator1": {
+       "precision": 0.9997,
+       "recall": 0.9997,
+       "f0.5": 0.9997
+      },
+      "closed_annotator0": {
+       "precision": 1.0,
+       "recall": 0.0663,
+       "f0.5": 0.2622
+      },
+      "closed_annotator1": {
+       "precision": 1.0,
+       "recall": 0.0722,
+       "f0.5": 0.2801
+      }
+     }
+    },
+    "uk-mix5000": {
+     "labels_path": "uk-mix5000.labels.json",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4922,
+      "append": 39,
+      "merge": 35,
+      "delete": true,
+      "transform": 2
+     },
+     "gold_edits": 5745,
+     "expressible": 4034,
+     "inexpressible": 1711,
+     "expressible_fraction": 0.7022,
+     "by_annotator": {
+      "0": {
+       "edits": 2474,
+       "inexpressible": 667,
+       "expressible": 1807
+      },
+      "1": {
+       "edits": 3271,
+       "inexpressible": 1044,
+       "expressible": 2227
+      }
+     },
+     "by_shape": {
+      "0": {
+       "delete": {
+        "total": 189,
+        "expressible": 189
+       },
+       "insert_initial": {
+        "total": 11,
+        "inexpressible": 5,
+        "expressible": 6
+       },
+       "insert_medial": {
+        "total": 587,
+        "expressible": 542,
+        "inexpressible": 45
+       },
+       "merge": {
+        "total": 56,
+        "inexpressible": 31,
+        "expressible": 25
+       },
+       "reorder": {
+        "total": 15,
+        "expressible": 15
+       },
+       "replace_1to1": {
+        "total": 1524,
+        "inexpressible": 524,
+        "expressible": 1000
+       },
+       "replace_m_to_n": {
+        "total": 39,
+        "inexpressible": 26,
+        "expressible": 13
+       },
+       "split_or_multi_insert": {
+        "total": 53,
+        "expressible": 17,
+        "inexpressible": 36
+       }
+      },
+      "1": {
+       "delete": {
+        "total": 324,
+        "expressible": 324
+       },
+       "insert_initial": {
+        "total": 57,
+        "inexpressible": 45,
+        "expressible": 12
+       },
+       "insert_medial": {
+        "total": 773,
+        "inexpressible": 114,
+        "expressible": 659
+       },
+       "merge": {
+        "total": 85,
+        "expressible": 45,
+        "inexpressible": 40
+       },
+       "reorder": {
+        "total": 13,
+        "expressible": 10,
+        "inexpressible": 3
+       },
+       "replace_1to1": {
+        "total": 1836,
+        "inexpressible": 711,
+        "expressible": 1125
+       },
+       "replace_m_to_n": {
+        "total": 79,
+        "expressible": 23,
+        "inexpressible": 56
+       },
+       "split_or_multi_insert": {
+        "total": 104,
+        "inexpressible": 75,
+        "expressible": 29
+       }
+      }
+     },
+     "ceiling_open_best_key": "open_annotator1",
+     "ceiling_open_best": {
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f0.5": 0.9997
+     },
+     "ceiling_closed_best_key": "closed_annotator0",
+     "ceiling_closed_best": {
+      "precision": 1.0,
+      "recall": 0.758,
+      "f0.5": 0.94
+     },
+     "ceilings": {
+      "open_annotator0": {
+       "precision": 0.9988,
+       "recall": 0.9988,
+       "f0.5": 0.9988
+      },
+      "open_annotator1": {
+       "precision": 0.9997,
+       "recall": 0.9997,
+       "f0.5": 0.9997
+      },
+      "closed_annotator0": {
+       "precision": 1.0,
+       "recall": 0.758,
+       "f0.5": 0.94
+      },
+      "closed_annotator1": {
+       "precision": 0.9996,
+       "recall": 0.732,
+       "f0.5": 0.9315
+      }
+     }
+    },
+    "uk-mix8000": {
+     "labels_path": "uk-mix8000.labels.json",
+     "alphabet": {
+      "labels": 8000,
+      "replace": 7872,
+      "append": 53,
+      "merge": 71,
+      "delete": true,
+      "transform": 2
+     },
+     "gold_edits": 5745,
+     "expressible": 4116,
+     "inexpressible": 1629,
+     "expressible_fraction": 0.7164,
+     "by_annotator": {
+      "0": {
+       "edits": 2474,
+       "inexpressible": 637,
+       "expressible": 1837
+      },
+      "1": {
+       "edits": 3271,
+       "inexpressible": 992,
+       "expressible": 2279
+      }
+     },
+     "by_shape": {
+      "0": {
+       "delete": {
+        "total": 189,
+        "expressible": 189
+       },
+       "insert_initial": {
+        "total": 11,
+        "inexpressible": 5,
+        "expressible": 6
+       },
+       "insert_medial": {
+        "total": 587,
+        "expressible": 544,
+        "inexpressible": 43
+       },
+       "merge": {
+        "total": 56,
+        "inexpressible": 31,
+        "expressible": 25
+       },
+       "reorder": {
+        "total": 15,
+        "expressible": 15
+       },
+       "replace_1to1": {
+        "total": 1524,
+        "inexpressible": 498,
+        "expressible": 1026
+       },
+       "replace_m_to_n": {
+        "total": 39,
+        "inexpressible": 26,
+        "expressible": 13
+       },
+       "split_or_multi_insert": {
+        "total": 53,
+        "expressible": 19,
+        "inexpressible": 34
+       }
+      },
+      "1": {
+       "delete": {
+        "total": 324,
+        "expressible": 324
+       },
+       "insert_initial": {
+        "total": 57,
+        "inexpressible": 45,
+        "expressible": 12
+       },
+       "insert_medial": {
+        "total": 773,
+        "expressible": 663,
+        "inexpressible": 110
+       },
+       "merge": {
+        "total": 85,
+        "expressible": 46,
+        "inexpressible": 39
+       },
+       "reorder": {
+        "total": 13,
+        "expressible": 10,
+        "inexpressible": 3
+       },
+       "replace_1to1": {
+        "total": 1836,
+        "inexpressible": 670,
+        "expressible": 1166
+       },
+       "replace_m_to_n": {
+        "total": 79,
+        "expressible": 27,
+        "inexpressible": 52
+       },
+       "split_or_multi_insert": {
+        "total": 104,
+        "inexpressible": 73,
+        "expressible": 31
+       }
+      }
+     },
+     "ceiling_open_best_key": "open_annotator1",
+     "ceiling_open_best": {
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f0.5": 0.9997
+     },
+     "ceiling_closed_best_key": "closed_annotator0",
+     "ceiling_closed_best": {
+      "precision": 1.0,
+      "recall": 0.7699,
+      "f0.5": 0.9436
+     },
+     "ceilings": {
+      "open_annotator0": {
+       "precision": 0.9988,
+       "recall": 0.9988,
+       "f0.5": 0.9988
+      },
+      "open_annotator1": {
+       "precision": 0.9997,
+       "recall": 0.9997,
+       "f0.5": 0.9997
+      },
+      "closed_annotator0": {
+       "precision": 1.0,
+       "recall": 0.7699,
+       "f0.5": 0.9436
+      },
+      "closed_annotator1": {
+       "precision": 0.9996,
+       "recall": 0.7464,
+       "f0.5": 0.9361
+      }
+     }
+    },
+    "uk-real5000": {
+     "labels_path": "uk-real5000.labels.json",
+     "alphabet": {
+      "labels": 5000,
+      "replace": 4470,
+      "append": 148,
+      "merge": 378,
+      "delete": true,
+      "transform": 2
+     },
+     "gold_edits": 5745,
+     "expressible": 4040,
+     "inexpressible": 1705,
+     "expressible_fraction": 0.7032,
+     "by_annotator": {
+      "0": {
+       "edits": 2474,
+       "inexpressible": 663,
+       "expressible": 1811
+      },
+      "1": {
+       "edits": 3271,
+       "inexpressible": 1042,
+       "expressible": 2229
+      }
+     },
+     "by_shape": {
+      "0": {
+       "delete": {
+        "total": 189,
+        "expressible": 189
+       },
+       "insert_initial": {
+        "total": 11,
+        "inexpressible": 5,
+        "expressible": 6
+       },
+       "insert_medial": {
+        "total": 587,
+        "expressible": 548,
+        "inexpressible": 39
+       },
+       "merge": {
+        "total": 56,
+        "inexpressible": 31,
+        "expressible": 25
+       },
+       "reorder": {
+        "total": 15,
+        "expressible": 15
+       },
+       "replace_1to1": {
+        "total": 1524,
+        "inexpressible": 530,
+        "expressible": 994
+       },
+       "replace_m_to_n": {
+        "total": 39,
+        "inexpressible": 24,
+        "expressible": 15
+       },
+       "split_or_multi_insert": {
+        "total": 53,
+        "expressible": 19,
+        "inexpressible": 34
+       }
+      },
+      "1": {
+       "delete": {
+        "total": 324,
+        "expressible": 324
+       },
+       "insert_initial": {
+        "total": 57,
+        "inexpressible": 44,
+        "expressible": 13
+       },
+       "insert_medial": {
+        "total": 773,
+        "expressible": 669,
+        "inexpressible": 104
+       },
+       "merge": {
+        "total": 85,
+        "expressible": 46,
+        "inexpressible": 39
+       },
+       "reorder": {
+        "total": 13,
+        "expressible": 10,
+        "inexpressible": 3
+       },
+       "replace_1to1": {
+        "total": 1836,
+        "inexpressible": 724,
+        "expressible": 1112
+       },
+       "replace_m_to_n": {
+        "total": 79,
+        "inexpressible": 55,
+        "expressible": 24
+       },
+       "split_or_multi_insert": {
+        "total": 104,
+        "inexpressible": 73,
+        "expressible": 31
+       }
+      }
+     },
+     "ceiling_open_best_key": "open_annotator1",
+     "ceiling_open_best": {
+      "precision": 0.9997,
+      "recall": 0.9997,
+      "f0.5": 0.9997
+     },
+     "ceiling_closed_best_key": "closed_annotator0",
+     "ceiling_closed_best": {
+      "precision": 0.9994,
+      "recall": 0.7624,
+      "f0.5": 0.9409
+     },
+     "ceilings": {
+      "open_annotator0": {
+       "precision": 0.9988,
+       "recall": 0.9988,
+       "f0.5": 0.9988
+      },
+      "open_annotator1": {
+       "precision": 0.9997,
+       "recall": 0.9997,
+       "f0.5": 0.9997
+      },
+      "closed_annotator0": {
+       "precision": 0.9994,
+       "recall": 0.7624,
+       "f0.5": 0.9409
+      },
+      "closed_annotator1": {
+       "precision": 0.9991,
+       "recall": 0.7347,
+       "f0.5": 0.932
+      }
+     }
+    }
+   },
+   "m2scorer_job": "6b34901d62d8b2d468ce7d04 (score-uagec-oracles)"
+  }
+ },
+ "licenses": {
+  "nacgec": {
+   "corpus": "NaCGEC \u2014 NLPCC 2023 Shared Task 1 Chinese GEC test set",
+   "home": "github masr2000/NaCGEC (+ tcci.ccf.org.cn shared-task archive)",
+   "test_license": "Not declared in the shared-task repository (sources registry: spdx null, verify pending)",
+   "training_archive_components": {
+    "HSK": "shared-task distribution; terms not stated in archive",
+    "CTC2021": "shared-task distribution; terms not stated in archive",
+    "Lang8": "Lang-8 derived \u2014 research/educational use only (NAIST Lang-8 terms)",
+    "MuCGEC": "shared-task distribution; terms not stated in archive",
+    "YACLC": "shared-task distribution; terms not stated in archive",
+    "CGED": "CC BY-NC-ND 4.0 (non-commercial, no derivatives) per its README"
+   },
+   "training_status": "FLAGGED for owner: mixed/undeclared terms; CGED is NC-ND, Lang8 research-only. cjk-v14 (all NaCGEC-archive rows) scored 0.0169 and cjk-v15 (25% sample) 0.0125 on NaCGEC vs v11 0.0097; neither was adopted. No new training in this lane.",
+   "candidate_trained": false
+  },
+  "korlang8": {
+   "corpus": "Kor-Lang8 (Yoon et al., ACL 2023) \u2014 13,079 pairs built with the official Standard_Korean_GEC recipe over the NAIST Lang-8 corpus",
+   "home": "private kotoshu/kor-lang8 (T1, research_only: true)",
+   "test_license": "Research or educational use only (NAIST Lang-8 Learner Corpora; no redistribution; commercial use requires a lang-8.com licence)",
+   "training_archive_components": {
+    "NAIST Lang-8 (ko)": "research/educational use only"
+   },
+   "training_status": "FLAGGED for owner: Lang-8-derived data is research-only. The owner approved a research-only publication for the en-real model (2026-12-16) and de/ru real-mix were trained from cLang-8; a Korean real-lane training run needs the same owner decision. No new training in this lane.",
+   "candidate_trained": false
+  },
+  "uagec": {
+   "corpus": "UA-GEC (Syvokon et al., UNLP 2023), gec-only test split (2,696 sentences + 166 document headings in the M2 = 2,862 m2scorer lines)",
+   "home": "github grammarly/ua-gec (data/gec-only/{train,test})",
+   "test_license": "CC BY 4.0 (attribution: UA-GEC: Grammatical Error Correction and Fluency Corpus for the Ukrainian Language, Grammarly)",
+   "training_archive_components": {
+    "UA-GEC gec-only train": "CC BY 4.0 \u2014 training permitted with attribution"
+   },
+   "training_status": "CLEARED: CC BY 4.0. Training split used for the first measured candidate; 48 source sentences that also occur in the test split were excluded, and the 1,706 `S # <doc_id>` document-heading blocks carry no edits and produce no rows.",
+   "candidate_trained": true
+  }
+ },
+ "reproduction": {
+  "note": "Published scores are reproduced exactly from the frozen decodes with the documented scorers (ROUNDS=4, MIN_CONFIDENCE=0.5). Fresh end-to-end re-decode jobs were run on HF Jobs with the same model artifact and the same gem/scripts bucket snapshots as the recorded evals; the fresh outputs are compared byte-for-byte (sha256) with the frozen decodes.",
+  "decode": {
+   "rounds": 4,
+   "min_confidence": 0.5
+  },
+  "frozen_files_sha256": {
+   "bench/nacgec/nacgec.test.input": "dcdfc72c2c044a2e91dbb584499f89fa0a64fbcd34718f4d8a62d6123705b67d",
+   "bench/nacgec/nacgec_gold.tsv": "59b7067e60ffe1e42399beb3243e409c3bb7565ac28037acc9671b5c8408b4b5",
+   "bench/nacgec/nacgec_cjk_v11_decoded.txt": "d7e28051c5851d530e79b42bb5254d202b569f55f97edd9850ae0befe0297b65",
+   "bench/kor_lang8/kor_lang8_sources.txt": "c425a580d7dd6cfa0a3bd564fa78c256986763834f7623fa79e4e1fea5d3eb54",
+   "bench/kor_lang8/kor_lang8.txt": "f0b959bd2cfec7026017ad955f2cbab5289a5c904a00700ba098f39182cc2031",
+   "bench/kor_lang8/kor_lang8_v11_decoded.txt": "dd79557636bba9d67118d36987f82b6045ea5a09813f1252e9870c181460b2a5",
+   "bench/kor_lang8/kor_lang8_ko_decoded.txt": "9769c681f3b32709ea71a60f81a4a234493df72db54883ef09c5a56af9f6b1e7",
+   "bench/ua-gec/ua_gec_test_sources.txt": "e58a0f13072fc51d0c8509f7bffdb9b4d899eb4f76a1b01df7b7c994a091cba1",
+   "bench/ua-gec/ua_gec_test.m2": "bcac703d891986c2f325f9ec1e03e3f59aed4a513b7cf1a2e7e3dbc4e04983b9",
+   "bench/ua-gec/ua_gec_grammar_uk_decoded.txt": "6ae77cdc54e0bf7ba98a200a7b94c050b00928772926fb4fbea37150fccceba6",
+   "bench/uk_heldout_eval_sources.txt": "62eeff0ab0582679e1e8904b1003e261ad2ae1c0afaa1119a50feea7d9f5a8d8",
+   "bench/uk_heldout_eval_gold.tsv": "107e43431fb00799bb63771d598cb9a7e43e2480469a70a7744020d12e974844",
+   "bench/gold_score.py": "caa55b787734b5a134b62a8cc70efeaef39acbb5aa1c8a9accb0e3d2940d7790"
+  },
+  "commands": {
+   "nacgec": "ruby -I/app/lib -rkotoshu /app/scripts/zh_segment_eval.rb /seg/zh_dict.txt /code/nacgec/nacgec.test.input /tmp/src.seg && ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb /model IN OUT && python3 /app/factory/gold_score.py /code/nacgec/nacgec_gold.tsv OUT",
+   "kor_lang8_cjk": "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb /model /code/data/kor_lang8_sources.txt OUT && python3 /code/factory/gold_score.py /code/data/kor_lang8.txt OUT",
+   "kor_lang8_ko": "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb /model /code/data/kor_lang8_sources.txt OUT && python3 /code/factory/gold_score.py /code/data/kor_lang8.txt OUT",
+   "ua_gec": "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb /model /code/ua-gec/ua_gec_test_sources.txt OUT && python3 /code/data/m2scorer/scripts/m2scorer.py --max_unchanged_words 2 OUT /code/ua-gec/ua_gec_test.m2"
+  },
+  "jobs": {
+   "ua_gec": {
+    "name": "repro-ua-gec-uk",
+    "id": "6b348ba362d8b2d468ce7857",
+    "model": "deberta-uk",
+    "lib_snapshot": "lib-0a151d62",
+    "scripts_snapshot": "scripts-a7cca076",
+    "status": "COMPLETED",
+    "fresh_decoded_sha256": "6ae77cdc54e0bf7ba98a200a7b94c050b00928772926fb4fbea37150fccceba6",
+    "matches_frozen_decode": true,
+    "score": {
+     "precision": 0.0741,
+     "recall": 0.003,
+     "f0_5": 0.013
+    },
+    "published": 0.013
+   },
+   "nacgec": {
+    "name": "repro-nacgec-cjk-v11",
+    "id": "6b348bc8d7c8c7969f521526",
+    "model": "cjk-v11-r3",
+    "lib_snapshot": "lib-0a151d62",
+    "scripts_snapshot": "scripts-a7cca076",
+    "factory_snapshot": "factory-65f0867b",
+    "seg_snapshot": "nacgecseg-305c4c5a",
+    "status": "running",
+    "frozen_score": {
+     "precision": 0.021,
+     "recall": 0.0031,
+     "f0_5": 0.0097
+    },
+    "published": 0.0097
+   },
+   "kor_lang8_cjk": {
+    "name": "repro-kor-lang8",
+    "id": "6b348bcdd7c8c7969f52152b",
+    "model": "cjk-v11-r3",
+    "lib_snapshot": "lib-134ca24b",
+    "scripts_snapshot": "scripts-bf9dd473",
+    "status": "running",
+    "frozen_score": {
+     "precision": 0.6819,
+     "recall": 0.1202,
+     "f0_5": 0.3524
+    },
+    "published": 0.352
+   },
+   "kor_lang8_ko": {
+    "name": "repro-kor-lang8-ko",
+    "id": "6b348bd6d7c8c7969f521530",
+    "model": "deberta-ko",
+    "lib_snapshot": "lib-0a151d62",
+    "scripts_snapshot": "scripts-a7cca076",
+    "status": "running",
+    "frozen_score": {
+     "precision": 0.3712,
+     "recall": 0.0045,
+     "f0_5": 0.0214
+    },
+    "published": 0.021
+   }
+  }
+ },
+ "candidate": {
+  "artifact": {
+   "gec_tagger_int8_onnx_sha256": "1e41f185a0842e764a0ec71aae22b581d9c3762b50d93923171078886a6838bd",
+   "gec_tagger_int8_onnx_bytes": 184008345,
+   "parity": "PASS",
+   "package_job": "6b349b86d7c8c7969f52308c"
+  },
+  "artifact_repo": "kotoshu/gec-artifacts/deberta-uk-real-mix",
+  "status": "measured, not adopted (regresses the uk held-out corruption gate)",
+  "recipe": {
+   "registry": "kotoshu/kotoshu factory/registry/deberta-uk-real-mix.yaml (PR #487)",
+   "encoder": "microsoft/deberta-v3-base",
+   "bf16": true,
+   "keep": 0.3,
+   "enc_lr": 1e-05,
+   "head_lr": 0.0001,
+   "rounds": 1,
+   "epochs_s1": 4,
+   "epochs_s2": 2,
+   "batch": 16,
+   "max_len": 96,
+   "top_labels": 5000,
+   "quantize": false,
+   "same_schedule_as": "deberta-uk"
+  },
+  "corpus": {
+   "build_script": "kotoshu/kotoshu scripts/build_uagec_gector.py (PR #487)",
+   "base_pack": {
+    "file": "deberta-uk_gector.jsonl",
+    "rows": 54823,
+    "edits": 54823,
+    "sha256": "9c27120fcf68f859a158158df3e52f66319bdf6e3f57ef20f78c3e15be3fda6b",
+    "note": "one single-token $REPLACE per row; top-5,000 labels equal the published deberta-uk labels.json exactly"
+   },
+   "real": {
+    "file": "uk_real_gector.jsonl",
+    "rows": 14496,
+    "edits": 27410,
+    "edits_per_sentence": 1.891,
+    "label_kinds": {
+     "$REPLACE": 16580,
+     "$APPEND": 4584,
+     "$DELETE": 4819,
+     "$MERGE": 752,
+     "$TRANSFORM": 675
+    },
+    "delete_share": 0.1758,
+    "sha256": "bf39ddc1e948f587269c93864696e9d70946dcf00b9c156ccf01297780b7d5c9",
+    "source": "UA-GEC gec-only train M2 (CC BY 4.0)",
+    "exclusions": "48 source sentences that also occur in the test split; 1,706 `S # <doc_id>` document-heading blocks carry no edits (no rows); 486 duplicate rows dropped; 20 over-length sentences skipped",
+    "exact_restore_gate": {
+     "rows": 14496,
+     "published_extractor_decoder_failures": 1370,
+     "published_restore_fraction": 0.9055,
+     "failure_causes": {
+      "merge_delete_pair": 715,
+      "prepend_append_at_0": 669,
+      "all_caps_capitalize": 2,
+      "rows_with_two_causes": 16
+     },
+     "fixed_extractor_decoder_failures": 0,
+     "fixed_restore_fraction": 1.0
+    }
+   },
+   "mix": {
+    "file": "deberta-uk-real-mix_gector.jsonl",
+    "rows": 69319,
+    "sha256": "3a7dd6b9dbf8d8e5150a5aac06eb5f1048e4bd3a209cd109e9513ccb09821856",
+    "reproducible": true
+   }
+  },
+  "vocabulary": {
+   "labels": 5000,
+   "composition": {
+    "$KEEP": 1,
+    "$REPLACE": 4922,
+    "$DELETE": 1,
+    "$APPEND": 39,
+    "$MERGE": 35,
+    "$TRANSFORM": 2
+   },
+   "labels_sha256": "711585b63a91e41828ea5c6ebe4009f74bab44f71c5f4a236ffe9de29ffff986",
+   "published_deberta_uk_composition": {
+    "$KEEP": 1,
+    "$REPLACE": 4999
+   },
+   "shared_labels": 3835,
+   "shared_replace_labels": 3834,
+   "published_only_replace_labels": 1165,
+   "candidate_only": {
+    "$REPLACE": 1088,
+    "operation_labels": 77
+   },
+   "base_pack_edits_missing_from_vocab": {
+    "candidate": 28781,
+    "candidate_fraction": 0.525,
+    "published": 27588,
+    "published_fraction": 0.5032,
+    "note": "train_gector_hf.py maps any label outside the top-5,000 to label 0 ($KEEP) in training, in both runs"
+   }
+  },
+  "jobs": {
+   "train": {
+    "id": "6b348f1ad7c8c7969f52194e",
+    "name": "train-deberta-uk-real-mix",
+    "status": "COMPLETED",
+    "running_secs": 2686,
+    "flavor": "a10g-large",
+    "stage1_train_loss": 0.4782,
+    "stage2_train_loss": 0.8574
+   },
+   "package": {
+    "id": "6b349b86d7c8c7969f52308c",
+    "name": "package-deberta-uk-real-mix",
+    "status": "COMPLETED",
+    "running_secs": 127,
+    "parity": "PASS"
+   },
+   "eval_uagec_fixdec": "6b349e6ed7c8c7969f523831",
+   "eval_uagec_pubdec": "6b349e68d7c8c7969f52381f",
+   "eval_uagec_mc0": "6b34a4c1d7c8c7969f524978",
+   "gate_mc_probe": "6b34a08a62d8b2d468ce9d42"
+  },
+  "results": {
+   "uagec_official_m2scorer": {
+    "settings": "ROUNDS=4, MIN_CONFIDENCE=0.5, frozen ua_gec_test.m2",
+    "published_deberta_uk": {
+     "precision": 0.0741,
+     "recall": 0.003,
+     "f0_5": 0.013
+    },
+    "candidate_fixed_decoder": {
+     "lib_snapshot": "lib-63b375e6",
+     "scripts_snapshot": "scripts-2f71b4f6",
+     "job": "6b349e6ed7c8c7969f523831",
+     "precision": 0.4811,
+     "recall": 0.4485,
+     "f0_5": 0.4742,
+     "decoded_sha256": {
+      "ua": "f8e83f6a1ddaddecf47b6bafbf0ab17055d9dc3024f8138436072512af960b45",
+      "uk_heldout": "01f83d5fff26e4ff4a67553bdf4db0b831e6e87cca3f3e6e882f178c7a5f18c8"
+     }
+    },
+    "candidate_published_decoder": {
+     "job": "6b349e68d7c8c7969f52381f",
+     "lib_snapshot": "lib-0a151d62",
+     "scripts_snapshot": "scripts-a7cca076",
+     "status": "running",
+     "note": "old-lib snapshot decode (lib-0a151d62) of the candidate artifact; still running when the report was written"
+    },
+    "candidate_mc0": {
+     "job": "6b34a4c1d7c8c7969f524978",
+     "lib_snapshot": "lib-63b375e6",
+     "scripts_snapshot": "scripts-2f71b4f6",
+     "status": "COMPLETED",
+     "min_confidence": 0.0,
+     "precision": 0.4091,
+     "recall": 0.4797,
+     "f0_5": 0.4215,
+     "decoded_sha256": {
+      "ua": "987821e60f5f4bfd774ee50a4c099df456b9711b5e83bc234f28df35792c9e2f",
+      "uk_heldout": "0d95a513aeda5e0a2d0d9341f0f6f3d7cb8b5ef18b395ba6f914c0e34f1a12c2"
+     },
+     "published_deberta_uk": {
+      "job": "6b34a91662d8b2d468ceb885",
+      "lib_snapshot": "lib-63b375e6",
+      "scripts_snapshot": "scripts-2f71b4f6",
+      "min_confidence": 0.0,
+      "precision": 0.0278,
+      "recall": 0.003,
+      "f0_5": 0.0105,
+      "decoded_sha256": {
+       "ua": "47f1729ed70fc820fe4629fa0e97d8d5f9e00317480a7a1aa81d7ad0147d471f",
+       "uk_heldout": "f81ea1882e4f85cfed65509ec4bbde13b1dd8b7d1c31e1b1d4d290f25e8ebb22"
+      },
+      "gate_check": {
+       "precision": 0.9551,
+       "recall": 0.3895,
+       "f0_5": 0.7401,
+       "matches_calibration_json": true
+      }
+     }
+    },
+    "published_mc0": {
+     "job": "6b34a91662d8b2d468ceb885",
+     "lib_snapshot": "lib-63b375e6",
+     "scripts_snapshot": "scripts-2f71b4f6",
+     "min_confidence": 0.0,
+     "precision": 0.0278,
+     "recall": 0.003,
+     "f0_5": 0.0105,
+     "decoded_sha256": {
+      "ua": "47f1729ed70fc820fe4629fa0e97d8d5f9e00317480a7a1aa81d7ad0147d471f",
+      "uk_heldout": "f81ea1882e4f85cfed65509ec4bbde13b1dd8b7d1c31e1b1d4d290f25e8ebb22"
+     },
+     "gate_check": {
+      "precision": 0.9551,
+      "recall": 0.3895,
+      "f0_5": 0.7401,
+      "matches_calibration_json": true
+     }
+    }
+   },
+   "uk_heldout_corruption_gate": {
+    "slice": "uk_heldout_eval_sources.txt (1,366 lines, 1,366 gold edits)",
+    "scorer": "factory/gold_score.py",
+    "settings": "ROUNDS=4",
+    "published_deberta_uk": {
+     "source": "kotoshu/gec-artifacts/deberta-uk/calibration.json",
+     "serving_json_min_confidence": 0.0,
+     "by_min_confidence": {
+      "0.0": {
+       "precision": 0.9551,
+       "recall": 0.3895,
+       "f0_5": 0.7401
+      },
+      "0.2": {
+       "precision": 0.9642,
+       "recall": 0.3741,
+       "f0_5": 0.7329
+      },
+      "0.3": {
+       "precision": 0.9698,
+       "recall": 0.3294,
+       "f0_5": 0.6983
+      },
+      "0.5": {
+       "precision": 0.9835,
+       "recall": 0.2621,
+       "f0_5": 0.6343
+      }
+     },
+     "harness_check": {
+      "note": "published artifact decoded through this lane's fixed-lib snapshot at MC 0.0 reproduces the calibration.json chosen point exactly",
+      "job": "6b34a91662d8b2d468ceb885",
+      "precision": 0.9551,
+      "recall": 0.3895,
+      "f0_5": 0.7401,
+      "decoded_sha256": "f81ea1882e4f85cfed65509ec4bbde13b1dd8b7d1c31e1b1d4d290f25e8ebb22"
+     }
+    },
+    "candidate": {
+     "by_min_confidence": {
+      "0.0": {
+       "precision": 0.9571,
+       "recall": 0.3104,
+       "f0_5": 0.6756
+      },
+      "0.2": {
+       "precision": 0.9677,
+       "recall": 0.0439,
+       "f0_5": 0.1859
+      },
+      "0.3": {
+       "precision": 1.0,
+       "recall": 0.0234,
+       "f0_5": 0.1071
+      },
+      "0.5": {
+       "precision": 1.0,
+       "recall": 0.0117,
+       "f0_5": 0.0559
+      }
+     },
+     "jobs": {
+      "0.5": "6b349e6ed7c8c7969f523831",
+      "0.0/0.2/0.3": "6b34a08a62d8b2d468ce9d42"
+     }
+    }
+   },
+   "base_pack_probe": {
+    "note": "diagnostic sample, not a benchmark: 150 random rows of the 54,823-row corruption pack whose single gold $REPLACE label is in the candidate vocabulary (seed 11, local decode)",
+    "candidate": {
+     "0.5": {
+      "precision": 1.0,
+      "recall": 0.0267,
+      "f0_5": 0.1205
+     },
+     "0.0": {
+      "precision": 0.9775,
+      "recall": 0.58,
+      "f0_5": 0.8597
+     }
+    },
+    "published": {
+     "0.5": {
+      "precision": 0.9932,
+      "recall": 0.9667,
+      "f0_5": 0.9877
+     },
+     "0.0": {
+      "precision": 0.9864,
+      "recall": 0.9667,
+      "f0_5": 0.9824
+     }
+    }
+   }
+  },
+  "diagnosis": [
+   "At the recorded decode (ROUNDS=4, MC 0.5) the candidate lifts UA-GEC F0.5 from 0.0130 to 0.4742 (P 0.4811 / R 0.4485); at MC 0.0 it lifts it from 0.0105 to 0.4215 (P 0.4091 / R 0.4797).",
+   "It regresses the existing uk held-out corruption gate: 0.6343 -> 0.0559 at the default MC 0.5, and 0.7401 -> 0.6756 at MC 0.0 (the threshold shipped in deberta-uk/serving.json). The candidate's best gate point is MC 0.0 (0.6756), so the regression is not only a threshold shift.",
+   "Vocabulary coverage explains only a small part: in the gold_score frame 1,111 of the 1,366 gate edits are 1:1 token replacements and the candidate vocabulary carries the exact $REPLACE label for 505 of them against 527 for published (the other 255 edits are multi-token rewrites). The top-5,000 truncation differs (1,165 of the published 4,999 REPLACE labels fall out of the mix's top 5,000; the candidate adds 77 operation labels and 1,088 REPLACE labels), and train_gector_hf.py maps any out-of-vocab label to $KEEP in training in both runs (52.5 % of the base-pack edits vs 50.3 %).",
+   "The dominant loss is calibration and recall on corruption-pack inputs: at MC 0.0 the candidate fixes 424 gate lines against 532 for published (84 % of its 505 covered 1:1 targets vs ~100 % for published); at MC 0.5 it fixes 16 against 358. Its classifier is diffuse on corruption-pack inputs (example: on '\u0441\u043a\u0430\u0437\u044f\u0432' -> '\u0441\u043a\u0430\u0437\u0430\u0432' published puts 0.975 on $REPLACE_\u0441\u043a\u0430\u0437\u0430\u0432; the candidate's top label is $REPLACE_\u043a\u0430\u0436\u0435 at 0.28 with $REPLACE_\u0441\u043a\u0430\u0437\u0430\u0432 at 0.043, below the 0.5 floor). On a 150-row in-vocab corruption-pack sample the candidate fixes 2.7 % at MC 0.5 and 58.0 % at MC 0.0; published fixes 96.7 % at both thresholds (see results.base_pack_probe).",
+   "The alphabet ceiling is not the blocker: with the mix vocabulary the UA-GEC closed-alphabet ceiling is 0.9400 (70.2 % expressible) versus 0.2801 (5.2 %) for the published deberta-uk vocabulary."
+  ],
+  "recommendation": [
+   "Do not replace deberta-uk: keep the published artifact as the serving uk model (it stays at 0.7401 on the corruption gate).",
+   "Next candidate: keep the published 4,999 REPLACE labels (e.g. union or top-8,000 vocabulary, + the UA-GEC operation labels) so the corruption pack is not relabeled to $KEEP, and rebalance base vs real rows; re-calibrate the artifact on uk_heldout_eval_sources before adoption.",
+   "A real-learner-only artifact (or an accept head) is the alternative if one classifier cannot serve both the corruption pack and real-learner text at the same threshold.",
+   "For zh/ko the alphabet ceilings (0.8271 NaCGEC cjk-v11; 0.5751 Kor-Lang8 cjk-v11) and the licence flags stand: no training on Lang-8-derived or NC-ND data without the owner's decision."
+  ]
+ }
+}
