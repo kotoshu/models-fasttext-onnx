@@ -557,9 +557,11 @@ Frozen replay is over the v2 fixed-tokenizer dump reconstructed from the v3
 h200 dump (v3 slate restricted to the v2 table); it reproduces
 `en.probe.pll.fixed.json` (26.59 vs 26.69%) and `en.probe.pllblend.fixed.json`
 (40.53 vs 40.79%) within bf16 run noise. The selected listwise model's replay
-is **43.5% true-top @ FP 1%** (coverage 60.96%). Its direct `--scorer feat`
-harness probe was launched (HF Jobs h200) but had not completed when this
-record was written; the probe result is added to the report when it lands.
+is **43.5% true-top @ FP 1%**, and its direct `--scorer feat` harness probe
+(`en.probe.feat-listwise.json`, HF Jobs h200, tau 2.4639, flag rate 32.0%,
+coverage 60.96%, 21,501 scoreable instances, 46,927 clean tokens) measures
+**43.49% true-top @ FP 1%** (FP 0.5/2/5/10%: 35.3 / 53.0 / 65.3 / 75.4%) —
+identical to the replay to the printed precision.
 
 **Ablations** (`realword_feat_reranker.py ablate`, listwise, full-slate dev;
 cumulative feature groups then leave-one-group-out): dev FP 1% by cumulative

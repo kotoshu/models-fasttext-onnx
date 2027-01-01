@@ -3,7 +3,7 @@
  "lane": "Q1 real-word contextual reranker",
  "language": "en",
  "title": "Q1 real-word: contextual masked-LM feature reranker and GitHub-domain cross-encoder",
- "generated_at": "2027-01-01T19:29:07Z",
+ "generated_at": "2027-01-01T20:06:26Z",
  "platform": {
   "cross_encoder_training": "HF Jobs h200 (pytorch cu124, transformers==4.50.3)",
   "pll_margin_dumps": "HF Jobs a10g-large (64-candidate train dump, full-slate dev dump, frozen observed-PLL)",
@@ -2171,6 +2171,158 @@
    "synthetic_error": -12.0,
    "frozen_clean": -2.94,
    "frozen_error": -10.89
+  },
+  "frozen_probe": {
+   "language": "en",
+   "scorer": "feat",
+   "model": "distilroberta-base",
+   "batch": 512,
+   "amp": true,
+   "feat_model": "/out/feat/weights.json",
+   "generated_at": "2027-01-01T20:03:56Z",
+   "coverage": {
+    "n_instances": 21696,
+    "table_covered_instances": 13225,
+    "table_coverage": 0.6096,
+    "slate_candidates": {
+     "mean": 202.01,
+     "median": 62.0,
+     "max": 1247
+    },
+    "scoreable_instances": 21501,
+    "unscoreable_instances": 31,
+    "clean_eligible_tokens": 46927
+   },
+   "operating_points_fp_anchored": [
+    {
+     "tau": 2.917,
+     "flag_rate_scoreable": 0.2507,
+     "recall_true_correction_top": 0.3532,
+     "fp_rate": 0.005
+    },
+    {
+     "tau": 2.4639,
+     "flag_rate_scoreable": 0.32,
+     "recall_true_correction_top": 0.4349,
+     "fp_rate": 0.01
+    },
+    {
+     "tau": 2.0249,
+     "flag_rate_scoreable": 0.4069,
+     "recall_true_correction_top": 0.5299,
+     "fp_rate": 0.02
+    },
+    {
+     "tau": 1.4036,
+     "flag_rate_scoreable": 0.5333,
+     "recall_true_correction_top": 0.6534,
+     "fp_rate": 0.05
+    },
+    {
+     "tau": 0.8704,
+     "flag_rate_scoreable": 0.6545,
+     "recall_true_correction_top": 0.7539,
+     "fp_rate": 0.1
+    }
+   ],
+   "grid": [
+    {
+     "tau": 0.0,
+     "flag_rate_scoreable": 0.8327,
+     "recall_true_correction_top": 0.8847,
+     "fp_rate": 0.2746
+    },
+    {
+     "tau": 0.02,
+     "flag_rate_scoreable": 0.8294,
+     "recall_true_correction_top": 0.8817,
+     "fp_rate": 0.2696
+    },
+    {
+     "tau": 0.04,
+     "flag_rate_scoreable": 0.8264,
+     "recall_true_correction_top": 0.8788,
+     "fp_rate": 0.2645
+    },
+    {
+     "tau": 0.06,
+     "flag_rate_scoreable": 0.8232,
+     "recall_true_correction_top": 0.877,
+     "fp_rate": 0.2593
+    },
+    {
+     "tau": 0.08,
+     "flag_rate_scoreable": 0.8176,
+     "recall_true_correction_top": 0.8749,
+     "fp_rate": 0.2542
+    },
+    {
+     "tau": 0.1,
+     "flag_rate_scoreable": 0.8141,
+     "recall_true_correction_top": 0.8727,
+     "fp_rate": 0.2487
+    },
+    {
+     "tau": 0.12,
+     "flag_rate_scoreable": 0.8109,
+     "recall_true_correction_top": 0.8707,
+     "fp_rate": 0.2435
+    },
+    {
+     "tau": 0.14,
+     "flag_rate_scoreable": 0.8065,
+     "recall_true_correction_top": 0.8678,
+     "fp_rate": 0.2384
+    },
+    {
+     "tau": 0.16,
+     "flag_rate_scoreable": 0.8018,
+     "recall_true_correction_top": 0.8647,
+     "fp_rate": 0.2334
+    },
+    {
+     "tau": 0.18,
+     "flag_rate_scoreable": 0.7982,
+     "recall_true_correction_top": 0.8625,
+     "fp_rate": 0.2284
+    },
+    {
+     "tau": 0.2,
+     "flag_rate_scoreable": 0.7949,
+     "recall_true_correction_top": 0.8606,
+     "fp_rate": 0.2233
+    },
+    {
+     "tau": 0.22,
+     "flag_rate_scoreable": 0.7916,
+     "recall_true_correction_top": 0.8576,
+     "fp_rate": 0.2185
+    },
+    {
+     "tau": 0.24,
+     "flag_rate_scoreable": 0.7877,
+     "recall_true_correction_top": 0.8547,
+     "fp_rate": 0.2135
+    },
+    {
+     "tau": 0.26,
+     "flag_rate_scoreable": 0.784,
+     "recall_true_correction_top": 0.8522,
+     "fp_rate": 0.209
+    },
+    {
+     "tau": 0.28,
+     "flag_rate_scoreable": 0.7809,
+     "recall_true_correction_top": 0.8498,
+     "fp_rate": 0.2043
+    },
+    {
+     "tau": 0.3,
+     "flag_rate_scoreable": 0.7761,
+     "recall_true_correction_top": 0.8466,
+     "fp_rate": 0.1996
+    }
+   ]
   }
  },
  "rung2_github_domain_cross_encoder": {
