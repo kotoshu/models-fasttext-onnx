@@ -4205,6 +4205,12 @@
      }
     ]
    }
+  },
+  "frozen_top1": {
+   "raw": 0.7217,
+   "blend_0125_4": 0.7446,
+   "n_covered_scoreable": 13193,
+   "note": "computed from the harness dump (dump-raw.npz): share of covered scoreable instances whose true correction is the argmax candidate; blend term = 0.125*log(rank ratio) + 4*dl1"
   }
  },
  "deberta_modernbert_attempts": {
