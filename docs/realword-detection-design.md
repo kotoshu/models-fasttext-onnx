@@ -479,3 +479,167 @@ eval/confusion/en.v3.json.gz --eval eval/realword/en.json --vocab
 models/en/fasttext.en.vocab.json --variants
 eval/reports/en-confusion-v3-precision.variants.json --report ...`, and
 `python scripts/confusion_v3_oracle.py ...`.
+
+
+## Q1 contextual reranker — fixed-tokenizer PLL features and a GitHub-domain cross-encoder (issue #511) — GATE FAILED (measured null)
+
+Recorded 2027-01-02. The frozen gate is unchanged: eligible-token FP <= 1%
+AND covered true-top >= 60% on `eval/realword/en.json` + `en.clean.jsonl`
+(confusion table v2: 13,225 / 21,696 instances covered = 60.96%, 46,927 clean
+eligible tokens). The standing bar is the fixed-tokenizer PLL + channel-prior
+blend (0.25/8): 40.79% true-top @ FP 1% (`en.probe.pllblend.fixed.json`).
+Every number below is recorded in `eval/reports/realword-reranker-en.json`.
+The gate is NOT cleared: the best rung reaches 47.06% @ FP 1% (12.9 pt short).
+
+### Training data (strict GitHub domain, no frozen-eval sentence)
+
+`scripts/realword_github_domain_corpus.py` builds the corpus from the same
+public source as the frozen eval (GitHub Typo Corpus v1.0.0, sha256
+`98219d27…`) while excluding every frozen-eval sentence: exact
+`en.clean.jsonl` matches (141,702 edits), `en.json` context sentences on the
+source or target side (823 edits), whitespace/case-normalised duplicates of
+either (1,735 lines), 4..90-token sentences, dedupe → **109,203 sentences**
+(sha256 `7318c62b…`, stats in the report). The lines are shuffled (seed
+20270102) before the synthetic sampler slices them: the error sampler reads
+lines `[0, 60000)` and the clean sampler reads `[60000, …)`, and an
+alphabetically sorted corpus made those slices disjoint text populations
+(error lines started with tabs/quotes/symbols, clean lines with letters — a
+slice confound found during this run that let any supervised model learn the
+artifact). The shuffled corpus makes both slices i.i.d. draws: train balance
+error/clean mean tokens 15.67/16.26, sentence-initial capital 0.267/0.287,
+position-0 tokens 0.069/0.069.
+
+`realword_teacher_distill.py --sample-only` then built **29,900 synthetic
+instances** (14,400 error + 12,500 clean train; 1,500 + 1,500 teacher-free
+dev; dataset hash `469c8b23e13ea173`; error dl1 fraction 0.769, slate mean
+276). Fixed-tokenizer distilroberta-base PLL margins (`realword_pll_dump.py`)
+were dumped: a 64-candidate seeded slate for the 29,900 train/dev instances
+(1.31M margins) and a full-slate dump of the 3,000 dev instances (839k
+margins). `realword_frozen_obs_pll.py` computes the observed-word absolute
+PLL for the frozen rows (68,428 rows, 75,679 masked rows) for offline replay
+only.
+
+### Rung 1 — contextual feature reranker over the fixed-tokenizer PLL margin
+
+`scripts/realword_feat_reranker.py` scores each confusion candidate with the
+PLL margin (candidate minus observed, nats) combined with 19 features:
+observed-word absolute PLL, fastText rank ratio and ranks, dl1/dl2 provenance,
+capped Levenshtein, length ratio, LCP/LCS, sentence position and length,
+slate size, capitalisation, punctuation and an ASCII-alpha flag. Two
+objectives share the feature map:
+
+- **pointwise** — binary logistic regression on (candidate == true correction);
+  clean-instance candidates are all negatives; optional hard-negative mining
+  (`--hard-negatives K`).
+- **listwise** — linear scorer trained with a softmax cross-entropy over
+  [observed (score 0), candidates] and #478 soft two-point truth targets
+  (conf 0.99).
+
+The ASCII-alpha rule masks non-letter/non-ASCII candidates to -inf; 765
+non-ASCII words sit in the v2 table (CJK/Greek/symbol neighbours added by the
+Unicode `isalpha` gate) and were 29 / 470 of the 0.25/8 blend's clean FPs at
+FP 1% (3 of 13,196 covered corrections are non-ASCII).
+
+| model (fit on the GitHub-domain train dump; ASCII filter where noted) | dev full-slate FP 1% | frozen replay FP 1% | frozen top-1 |
+|---|---|---|---|
+| PLL margin only | 29.0% | 26.6% | 50.7% |
+| PLL + 0.25 rank ratio + 8 dl1 (the 40.79% bar) | 45.9% | 40.5% | 68.6% |
+| PLL + 0.65 rank ratio + 5 dl1 | 51.0% | 43.6% | 71.6% |
+| PLL + 0.65 rank ratio + 5 dl1 + ASCII | 51.0% | 44.1% | 71.9% |
+| pointwise, best (pll, rank ratio, dl1, dl2) | 46.2% | 40.6% | 63.2% |
+| listwise (pll, rank ratio, dl1, dl2) | 48.3% | 43.3% | 71.4% |
+| **listwise selected (pll, rank ratio, dl1, dl2, edit_dist; ASCII)** | **48.3%** | **43.5%** | **71.8%** |
+| listwise (+ position group) | 33.2% | 30.7% | 71.4% |
+| listwise (+ observed absolute PLL) | 49.2% | 38.1% | 71.3% |
+| listwise (all 20 features) | 47.2% | 37.4% | 71.5% |
+
+Frozen replay is over the v2 fixed-tokenizer dump reconstructed from the v3
+h200 dump (v3 slate restricted to the v2 table); it reproduces
+`en.probe.pll.fixed.json` (26.59 vs 26.69%) and `en.probe.pllblend.fixed.json`
+(40.53 vs 40.79%) within bf16 run noise. The selected listwise model's replay
+is **43.5% true-top @ FP 1%**, and its direct `--scorer feat` harness probe
+(`en.probe.feat-listwise.json`, HF Jobs h200, tau 2.4639, flag rate 32.0%,
+coverage 60.96%, 21,501 scoreable instances, 46,927 clean tokens) measures
+**43.49% true-top @ FP 1%** (FP 0.5/2/5/10%: 35.3 / 53.0 / 65.3 / 75.4%) —
+identical to the replay to the printed precision.
+
+**Ablations** (`realword_feat_reranker.py ablate`, listwise, full-slate dev;
+cumulative feature groups then leave-one-group-out): dev FP 1% by cumulative
+group — PLL 33.1, +frequency 31.3, +provenance 39.3, +edit distance 32.5,
++position 13.7, +observed PLL 47.4, +slate 47.2, +ASCII 47.2; leave-one-group-out
+from all 20 — drop PLL 34.9, drop frequency 52.4, drop provenance 47.4, drop
+edit distance 47.7, drop position 41.4, drop observed PLL 13.8. Findings:
+
+1. No feature group lifts the frozen gate above the tuned 2-feature blend:
+   the selected listwise model lands at 43.5% frozen replay vs 44.1% for the
+   tuned blend (0.65/5 + ASCII). The feature reranker is a measured null
+   relative to that blend.
+2. The synthetic generator's observed-word distribution is slightly easier
+   than the frozen real typos (median observed absolute PLL: synthetic clean
+   -3.7 / error -12.0 vs frozen clean -2.9 / error -10.9), so the observed-PLL
+   and position features gain on dev (49-51%) but cost 5-7 points on the
+   frozen gate (37-38%). The transferable set is PLL margin + rank ratio +
+   provenance (+ edit distance).
+3. Pointwise logistic regression is dominated by the easy majority of the
+   slate (all-20 features: 24% dev / 14% frozen); hard-negative mining
+   (`K=4/8`) improves top-1 but not the FP-1% operating point.
+
+### Rung 2 — distilroberta-base cross-encoder on the GitHub-domain instances
+
+`train_realword_distill_reranker.py --labels truth` on the 26,900
+GitHub-domain train instances (listwise soft two-point truth targets, conf
+0.99; CLS head + learned channel-prior term; HF Jobs h200, 27,854 steps,
+2,512 s). Checkpoint and blend selected on the GitHub-domain dev split
+(1,500 + 1,500, full slate):
+
+| epoch | dev top-1 | dev FP 1% raw | dev FP 1% + blend 0.125/4 | dev FP 1% + blend 0.25/8 |
+|---|---|---|---|---|
+| 0 | 77.8% | 48.8% | 53.0% | 47.2% |
+| 1 | 79.6% | 44.1% | 52.7% | 48.8% |
+| 2 | 81.1% | 47.7% | 57.2% | 49.0% |
+| 3 | 82.4% | 45.8% | 54.4% | 50.1% |
+| **4 (best)** | **82.7%** | **50.4%** | **55.8%** | **53.7%** |
+| 5 | 82.2% | 49.7% | 55.2% | 53.8% |
+
+Frozen probe of `model-best` (epoch 4), `eval_realword_detection.py --scorer
+xenc` (`en.probe.xenc-gh.json`, raw margins, no external blend): coverage
+60.96%, scoreable 21,498, FP-anchored true-top **45.15% @ FP 1%** (FP
+0.5/2/5/10%: 34.2 / 55.3 / 67.5 / 77.0%; natural tau=0: flag 77.6%, recall
+87.2%, FP 26.4%). Adding the dev-selected channel-prior blend 0.125/4 on top
+of the model margin (replay over the harness dump; the replay reproduces the
+raw probe exactly) gives **47.06% @ FP 1%** (FP 0.5/2/5/10%: 38.8 / 55.1 /
+67.5 / 75.5%); blend 0.25/8 gives 44.96%. This is +6.3 pt over the 40.79%
+standing bar and +7.5 pt over the #478 prose teacher-distilled cross-encoder
+(39.54% @ FP 1%, dev 74.2% on its synthetic prose dev), but 12.9 pt below the
+60% gate. The dev→frozen gap shrank from #478's 34.7 pt (74.2 → 39.5) to
+8.7 pt on the blended config (55.8 → 47.1) once the training distribution
+matched the frozen GitHub domain and the generator slice confound was removed.
+
+### DeBERTa / ModernBERT-class attempts (throughput measurements)
+
+- `microsoft/deberta-v3-base`: the slot-parity job run used a parity script
+  with an invalid whole-sentence comparison (corrected afterwards; observed
+  parity was trivially 397/397), so its valid candidate-parity number was not
+  re-measured; the corrected script measures ModernBERT-base. At the
+  2,048-row batch the disentangled attention OOMs on H200 (139.8 GiB); with
+  `--grad-checkpoint` (new flag) it trains at 2.0 steps/s (3.2k rows/s vs
+  24k rows/s for distilroberta-base), projecting ~3.9 h for the 6-epoch run —
+  stopped.
+- `answerdotai/ModernBERT-base`: slot parity 1,613/1,653 = 97.6%; trains at
+  3.7-3.9 steps/s (6.0k rows/s) and OOMs on H200 at a long-sentence
+  2,048-row batch; 6 epochs projected ~2.0 h and not completed in this pass.
+
+### Verdict and next rung
+
+Gate NOT cleared (best frozen FP 1% true-top 47.06% vs 60%; FP 1% budget
+met at that operating point; coverage 60.96%). The best rung remains the PLL
++ channel-prior blend with the tuned weights recorded here (0.65/5 + ASCII,
+44.1% frozen replay) in the zero-shot class; the GitHub-domain cross-encoder
+is the best local model class at 45.15% raw / 47.06% blended. Next rung:
+(1) teacher-label the GitHub-domain instances with the same #455 prompt and
+distill a student (the teacher probe is the only rung near the gate: 56.8% @
+FP 0.80%, ~60% interpolated at FP 1%, #455); (2) complete a
+DeBERTa-v3-base / ModernBERT-base run with `--max-len 128`, 256-row chunks or
+gradient checkpointing and hard-negative slates; (3) treat the clean-side
+residual typos (top clean FP margins: "it amy take", "Note tha", "you hae")
+as a known share of the FP budget in any future gate restatement.
