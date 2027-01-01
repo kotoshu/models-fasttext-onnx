@@ -407,6 +407,9 @@ def main():
     ap.add_argument("--warmup-frac", type=float, default=0.06)
     ap.add_argument("--dropout", type=float, default=0.1)
     ap.add_argument("--no-prior", action="store_true")
+    ap.add_argument("--grad-checkpoint", action="store_true",
+                    help="enable gradient checkpointing on the encoder "
+                         "(needed for DeBERTa-v2/v3 at large row batches)")
     ap.add_argument("--max-steps", type=int, default=0)
     ap.add_argument("--log-every", type=int, default=50)
     ap.add_argument("--dev-every", type=int, default=1)
@@ -444,6 +447,11 @@ def main():
 
     model = CrossEncoder(AutoModel.from_pretrained(args.base_model),
                          dropout=args.dropout, use_prior=not args.no_prior)
+    if args.grad_checkpoint:
+        model.encoder.gradient_checkpointing_enable()
+        if hasattr(model.encoder, "enable_input_require_grads"):
+            model.encoder.enable_input_require_grads()
+        model.encoder.config.use_cache = False
     model.to(device)
 
     total_steps = 0

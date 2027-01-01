@@ -277,7 +277,7 @@ def stage2_filter(candidates, marg, codes, base_sources, mode="rel_max",
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", required=True)
-    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll", "byt5", "xenc"], default="cosine")
+    parser.add_argument("--scorer", choices=sorted(SCORERS) + ["ctxlm", "neural", "pll", "byt5", "xenc", "feat"], default="cosine")
     parser.add_argument("--clean-sample", type=int, default=4000)
     parser.add_argument("--pll-model", default=None,
                         help="checkpoint for --scorer pll (masked LM, default distilroberta-base) "
@@ -285,6 +285,8 @@ def main() -> int:
     parser.add_argument("--xenc-model", default=None,
                         help="checkpoint dir for --scorer xenc (cross-encoder saved by "
                              "scripts/train_realword_cross_encoder.py)")
+    parser.add_argument("--feat-model", default=None,
+                        help="feature weights JSON for --scorer feat (scripts/realword_feat_reranker.py)")
     parser.add_argument("--byt5-length-norm", action="store_true",
                         help="byt5: average byte log-probs instead of summing (per-byte score)")
     parser.add_argument("--pll-tokenizer", default=None,
@@ -370,6 +372,16 @@ def main() -> int:
                             confusion_path=REPO_ROOT / f"eval/confusion/{args.lang}.json",
                             vocab_path=REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.vocab.json",
                             device=args.pll_device, batch_size=args.pll_batch, amp=args.pll_amp)
+    elif args.scorer == "feat":
+        if not args.feat_model:
+            parser.error("--scorer feat requires --feat-model <weights.json>")
+        from realword_feat_reranker import FeatureRerankerScorer
+        scorer = FeatureRerankerScorer(args.feat_model,
+                                       confusion_path=REPO_ROOT / f"eval/confusion/{args.lang}.json",
+                                       vocab_path=REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.vocab.json",
+                                       pll_model=args.pll_model or "distilroberta-base",
+                                       device=args.pll_device, batch_size=args.pll_batch,
+                                       amp=args.pll_amp)
     else:
         scorer = SCORERS[args.scorer](None, normalized)
     word_level = hasattr(scorer, "margins_ctx_words")
@@ -580,6 +592,8 @@ def main() -> int:
     probe_model = args.xenc_model or args.pll_model
     if args.scorer == "pll":
         probe_model = probe_model or "distilroberta-base"
+    elif args.scorer == "feat":
+        probe_model = probe_model or "distilroberta-base"
     elif args.scorer == "byt5":
         probe_model = probe_model or "stanfordnlp/mrt5-small"
     doc = {
@@ -599,7 +613,9 @@ def main() -> int:
         }} if args.stage2 else {}),
         **({"model": probe_model,
             "batch": args.pll_batch, "amp": bool(args.pll_amp)}
-           if args.scorer in ("pll", "byt5", "xenc") else {}),
+           if args.scorer in ("pll", "byt5", "xenc", "feat") else {}),
+        **({"feat_model": args.feat_model}
+           if args.scorer == "feat" else {}),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "coverage": {
             "n_instances": n_instances,
