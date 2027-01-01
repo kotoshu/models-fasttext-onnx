@@ -2,7 +2,7 @@
 
 ## Status
 
-researched and scoped (2026-09-22). The C2 ladder died because pseudo-likelihood on clean text never teaches correction. The field's answer: small encoder-decoders trained directly on (typo, correction) pairs — Low-Latency Spell Correction for Japanese Music Search (arXiv 2026, BART 3+3 layers, low latency); GEC SOTA shape (Qorib et al.: T5/GECToR-class minimal-edit systems; BEA-2019 combined F0.5 73.08); and the precision pattern N-best T5 + ASR-correction-with-LLMs (arXiv:2509.15095): CONSTRAIN the decoder's output space to the candidate slate. A constrained corrector cannot hallucinate — the over-correction failure that plagues LLM GEC (Fang et al. arXiv:2303.14342; Lin 2024; edit-level majority voting arXiv 2026) is structurally impossible.
+researched and scoped (2026-09-22). The C2 ladder died because pseudo-likelihood on clean text never teaches correction. The field's answer: small encoder-decoders trained directly on (typo, correction) pairs — Low-Latency Spell Correction for Japanese Music Search (arXiv 2026, BART 3+3 layers, low latency); the leading GEC shape (Qorib et al.: T5/GECToR-class minimal-edit systems; BEA-2019 combined F0.5 73.08); and the precision pattern N-best T5 + ASR-correction-with-LLMs (arXiv:2509.15095): CONSTRAIN the decoder's output space to the candidate slate. A constrained corrector cannot hallucinate — the over-correction failure that plagues LLM GEC (Fang et al. arXiv:2303.14342; Lin 2024; edit-level majority voting arXiv 2026) is structurally impossible.
 
 ## Problem
 
