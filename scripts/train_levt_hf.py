@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Levenshtein-Transformer-style edit decoder prototype (kotoshu/kotoshu#436).
 
-Design record: TODO.sota/2-constrained-seq2seq-corrector.md ("S2b").
+Design record: TODO.wave/2-constrained-seq2seq-corrector.md ("S2b").
 
 Encoder: an HF auto-model (the shipped tagger's encoder family) with word
 states pooled from the word's subword states. Heads over the word states:
