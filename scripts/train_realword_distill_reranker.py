@@ -410,6 +410,9 @@ def main():
     ap.add_argument("--grad-checkpoint", action="store_true",
                     help="enable gradient checkpointing on the encoder "
                          "(needed for DeBERTa-v2/v3 at large row batches)")
+    ap.add_argument("--strict-tokenize", action="store_true",
+                    help="tokenize the whole substituted sentence per candidate "
+                         "(SentencePiece boundary-safe; see SequenceBuilder.strict)")
     ap.add_argument("--max-steps", type=int, default=0)
     ap.add_argument("--log-every", type=int, default=50)
     ap.add_argument("--dev-every", type=int, default=1)
@@ -436,7 +439,8 @@ def main():
 
     tok = AutoTokenizer.from_pretrained(args.base_model, use_fast=True)
     builder = SequenceBuilder(tok, max_pieces=args.max_pieces,
-                              max_len=args.max_len)
+                              max_len=args.max_len,
+                              strict=args.strict_tokenize)
     slots = SlotCache(builder, args.max_len)
     pad_id = builder.pad_id
 
@@ -485,6 +489,7 @@ def main():
         "use_prior": model.prior is not None,
         "max_pieces": args.max_pieces,
         "train_max_len": args.max_len,
+        "strict_tokenize": bool(args.strict_tokenize),
         "labels": args.labels,
         "clean_fp": args.clean_fp,
         "loss": {

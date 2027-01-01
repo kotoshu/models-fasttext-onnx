@@ -287,6 +287,9 @@ def main() -> int:
                              "scripts/train_realword_cross_encoder.py)")
     parser.add_argument("--feat-model", default=None,
                         help="feature weights JSON for --scorer feat (scripts/realword_feat_reranker.py)")
+    parser.add_argument("--strict-tokenize", action="store_true",
+                        help="xenc: tokenize the whole substituted sentence per candidate "
+                             "(tokenizers whose slot assembly diverges, e.g. DeBERTa-v3)")
     parser.add_argument("--byt5-length-norm", action="store_true",
                         help="byt5: average byte log-probs instead of summing (per-byte score)")
     parser.add_argument("--pll-tokenizer", default=None,
@@ -371,7 +374,8 @@ def main() -> int:
         scorer = XencScorer(xenc_model,
                             confusion_path=REPO_ROOT / f"eval/confusion/{args.lang}.json",
                             vocab_path=REPO_ROOT / f"models/{args.lang}/fasttext.{args.lang}.vocab.json",
-                            device=args.pll_device, batch_size=args.pll_batch, amp=args.pll_amp)
+                            device=args.pll_device, batch_size=args.pll_batch, amp=args.pll_amp,
+                            strict=args.strict_tokenize)
     elif args.scorer == "feat":
         if not args.feat_model:
             parser.error("--scorer feat requires --feat-model <weights.json>")
@@ -616,6 +620,8 @@ def main() -> int:
            if args.scorer in ("pll", "byt5", "xenc", "feat") else {}),
         **({"feat_model": args.feat_model}
            if args.scorer == "feat" else {}),
+        **({"strict_tokenize": True}
+           if args.strict_tokenize else {}),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "coverage": {
             "n_instances": n_instances,

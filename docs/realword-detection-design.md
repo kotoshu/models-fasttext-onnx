@@ -629,17 +629,64 @@ matched the frozen GitHub domain and the generator slice confound was removed.
   3.7-3.9 steps/s (6.0k rows/s) and OOMs on H200 at a long-sentence
   2,048-row batch; 6 epochs projected ~2.0 h and not completed in this pass.
 
+### Combined-data fallback — ModernBERT / DeBERTa cross-encoder (lead fallback, DEEPSEEK_KEY unavailable)
+
+DEEPSEEK_KEY is not present on mac-studio (it lived on the retired macbook
+session; `hf jobs run -s DEEPSEEK_KEY` needs it exported locally), so the
+GitHub-domain instances could not be teacher-labelled. The agreed fallback:
+train on the GitHub-domain truth-labelled train split (26,900) plus the
+existing 27,000 prose teacher-labelled instances (#478) — 53,899 usable train
+instances; dev = the 3,000 GitHub-domain teacher-free dev instances; full-slate
+dev eval. Recipe: 3 epochs, `--max-slate 32` sampled candidates per instance
+per epoch, `--max-len 128`, batch 8 instances / 2,048 rows, lr 5e-5,
+prior-lr 5e-4, soft two-point targets (clip 0.99), HF Jobs h200.
+
+| model (combined data) | steps / time | dev raw FP 1% | dev + blend 0.125/4 | frozen probe raw | frozen + 0.125/4 |
+|---|---|---|---|---|---|
+| **answerdotai/ModernBERT-base** | 27,953 / 1,482 s | 63.70% (ep 2; ep 1 63.16%) | 69.32% (ep 2) | **51.87%** | **53.37%** |
+| microsoft/deberta-v3-base (strict tokenize) | 27,978 / 2,226 s | 63.03% (ep 1; ep 2 60.08%) | 64.03% (ep 1); ep 2 65.04% | not probed | — |
+| distilroberta-base (encoder ablation) | 27,978 / 542 s | 53.15% (ep 2; ep 1 47.66%) | 53.55% (ep 2) | not probed | — |
+
+ModernBERT-base frozen probe (`en.probe.xenc-mbert-combined.json`, raw margins,
+no external blend; coverage 60.96%, scoreable 21,507, 46,927 clean tokens):
+**51.87% true-top @ FP 1%** (tau 5.1612, flag rate 37.7%; FP 0.5/2/5/10%:
+41.5 / 62.6 / 75.2 / 83.5%; natural tau=0: flag 73.1%, recall 87.3%, FP
+15.1%; frozen top-1 77.9% raw). Adding the dev-selected channel-prior blend
+0.125/4 (replay over the harness dump; the raw replay reproduces the probe
+exactly) gives **53.37% @ FP 1%** (tau 7.822, flag 37.0%; FP 0.5/2/5/10%:
+44.2 / 62.7 / 75.5 / 83.1%; frozen top-1 80.5%); 0.25/8 gives 49.57%. The
+frozen blend grid peaks at 55.32% with 0.05/2 (frozen-selected, not
+dev-selected).
+
+Findings: (1) the lead fallback is the best local rung so far — +12.6 pt over
+the 40.79% bar (dev-selected frozen 53.37%) and 6.6 pt below the 60% gate;
+(2) the distilroberta-base combined ablation (dev 53.15% raw vs 50.37%
+GitHub-only) shows the mixed data adds ~3 pt on dev; the jump to 63-64% dev
+is driven by the ModernBERT/DeBERTa encoder; (3) ModernBERT-base's
+dev-to-frozen gap is wider than distilroberta's (raw 63.70 -> 51.87, -11.8
+pt; blend 69.32 -> 53.37, -16.0 pt), so the dev split remains optimistic;
+(4) DeBERTa-v3's SentencePiece tokenizer makes the cached slot assembly
+diverge from whole-sentence tokenization (parity 1,495/1,653 = 90.4%); a
+`--strict-tokenize` mode (whole-sentence tokenization per candidate,
+`SequenceBuilder.strict`) was added and used for the DeBERTa run (parity
+100%); ModernBERT-base fast assembly is 97.6%. DeBERTa-v3-base was not
+frozen-probed (dev below ModernBERT; strict-tokenized probe ~1 h).
+
 ### Verdict and next rung
 
-Gate NOT cleared (best frozen FP 1% true-top 47.06% vs 60%; FP 1% budget
-met at that operating point; coverage 60.96%). The best rung remains the PLL
-+ channel-prior blend with the tuned weights recorded here (0.65/5 + ASCII,
-44.1% frozen replay) in the zero-shot class; the GitHub-domain cross-encoder
-is the best local model class at 45.15% raw / 47.06% blended. Next rung:
-(1) teacher-label the GitHub-domain instances with the same #455 prompt and
-distill a student (the teacher probe is the only rung near the gate: 56.8% @
-FP 0.80%, ~60% interpolated at FP 1%, #455); (2) complete a
-DeBERTa-v3-base / ModernBERT-base run with `--max-len 128`, 256-row chunks or
-gradient checkpointing and hard-negative slates; (3) treat the clean-side
-residual typos (top clean FP margins: "it amy take", "Note tha", "you hae")
-as a known share of the FP budget in any future gate restatement.
+Gate NOT cleared. Best frozen FP 1% true-top: **53.37%** (dev-selected
+0.125/4 blend, replay over the ModernBERT-base combined harness dump; direct
+raw probe 51.87%; frozen blend grid best 55.32%) vs the 60% gate; the FP 1%
+budget is met at that operating point and coverage is 60.96%. The rung
+ladder now reads: PLL+blend bar 40.79%, contextual feature reranker 43.49%
+(direct probe), GitHub-domain distilroberta cross-encoder 45.15% raw / 47.06%
+blended, combined-data ModernBERT-base cross-encoder 51.87% raw / 53.37%
+blended. Next rung: (1) teacher-label the GitHub-domain instances with the
+#455 prompt and distill a student — blocked on the owner's DEEPSEEK_KEY (the
+teacher probe is the only rung near the gate: 56.8% @ FP 0.80%, ~60%
+interpolated at FP 1%, #455); (2) probe the DeBERTa-v3-base combined model
+(dev 63.03% raw, strict-tokenized) on the frozen gate; (3) tune the blend on
+dev (0.05/2 and 0.1/2 look stronger on the frozen grid than the dev-tested
+0.125/4) and consider hard-negative slates; (4) treat the clean-side residual
+typos (top clean FP margins: "it amy take", "Note tha", "you hae") as a
+known share of the FP budget in any future gate restatement.

@@ -27,8 +27,12 @@ import math
 from pathlib import Path
 
 import numpy as np
-import torch
-import torch.nn as nn
+try:
+    import torch
+    import torch.nn as nn
+except Exception:  # pragma: no cover - torch-free environments (CI unit tests)
+    torch = None
+    nn = None
 
 from realword_pll import MlmPllScorer
 
@@ -60,10 +64,16 @@ class SequenceBuilder:
     back to full-sentence tokenization.
     """
 
-    def __init__(self, tok, max_pieces: int = 8, max_len: int | None = None):
+    def __init__(self, tok, max_pieces: int = 8, max_len: int | None = None,
+                 strict: bool = False):
         self.tok = tok
         self.max_pieces = max_pieces
         self.max_len = max_len
+        # strict: tokenize the whole substituted sentence for every candidate
+        # (required when the tokenizer's boundary behaviour makes
+        # prefix + pieces + suffix diverge from whole-sentence tokenization,
+        # e.g. SentencePiece leading-space normalisation on DeBERTa-v3).
+        self.strict = strict
         self.pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
         self.mask_id = getattr(tok, "mask_token_id", None)
         cls_id = getattr(tok, "cls_token_id", None)
@@ -139,7 +149,7 @@ class SlotContext:
         or None when the word has too many pieces or the row is too long."""
         b = self.builder
         surf = MlmPllScorer._surface(word, self.observed_core)
-        if self.full_text:
+        if self.full_text or b.strict:
             seq = b.full_ids(self.sentence[:self.start] + surf + self.sentence[self.end:])
         else:
             pcs = b.pieces(self.lead_ws, surf)
@@ -157,30 +167,35 @@ def _hidden_size(config) -> int:
     raise ValueError(f"cannot determine encoder hidden size from {type(config).__name__}")
 
 
-class CrossEncoder(nn.Module):
-    """Encoder + CLS linear head + optional linear channel-prior term.
+if nn is not None:
+    class CrossEncoder(nn.Module):
+        """Encoder + CLS linear head + optional linear channel-prior term.
 
-    logit = head(dropout(h_cls)) + w_log * log_rank_ratio + w_dl1 * dl1_flag
-    """
+        logit = head(dropout(h_cls)) + w_log * log_rank_ratio + w_dl1 * dl1_flag
+        """
 
-    def __init__(self, encoder, dropout: float = 0.1, use_prior: bool = True):
-        super().__init__()
-        self.encoder = encoder
-        self.dropout = nn.Dropout(dropout)
-        self.head = nn.Linear(_hidden_size(encoder.config), 1)
-        if use_prior:
-            self.prior = nn.Linear(2, 1, bias=False)
-            nn.init.zeros_(self.prior.weight)
-        else:
-            self.prior = None
+        def __init__(self, encoder, dropout: float = 0.1, use_prior: bool = True):
+            super().__init__()
+            self.encoder = encoder
+            self.dropout = nn.Dropout(dropout)
+            self.head = nn.Linear(_hidden_size(encoder.config), 1)
+            if use_prior:
+                self.prior = nn.Linear(2, 1, bias=False)
+                nn.init.zeros_(self.prior.weight)
+            else:
+                self.prior = None
 
-    def encode_logits(self, input_ids, attention_mask, features=None):
-        hidden = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
-        h = hidden.last_hidden_state[:, 0]
-        logits = self.head(self.dropout(h)).squeeze(-1).float()
-        if self.prior is not None and features is not None:
-            logits = logits + self.prior(features.float()).squeeze(-1)
-        return logits
+        def encode_logits(self, input_ids, attention_mask, features=None):
+            hidden = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
+            h = hidden.last_hidden_state[:, 0]
+            logits = self.head(self.dropout(h)).squeeze(-1).float()
+            if self.prior is not None and features is not None:
+                logits = logits + self.prior(features.float()).squeeze(-1)
+            return logits
+else:  # pragma: no cover - torch-free environments
+    class CrossEncoder:  # type: ignore[no-redef]
+        def __init__(self, *args, **kwargs):
+            raise ImportError("realword_xenc.CrossEncoder requires torch")
 
 
 def save_xenc(model: CrossEncoder, tokenizer, out_dir, config: dict) -> None:
@@ -225,7 +240,7 @@ class XencScorer:
 
     def __init__(self, model_dir, confusion_path, vocab_path, device="auto",
                  batch_size: int = 512, max_pieces: int = 8, max_len: int | None = 512,
-                 amp: bool = False):
+                 amp: bool = False, strict: bool = False):
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
@@ -236,7 +251,8 @@ class XencScorer:
         conf = json.loads(Path(confusion_path).read_text())
         self.confusion = conf["table"] if "table" in conf else conf
         self.vocab = json.loads(Path(vocab_path).read_text())["word_to_idx"]
-        self.builder = SequenceBuilder(self.tok, max_pieces=max_pieces, max_len=max_len)
+        self.builder = SequenceBuilder(self.tok, max_pieces=max_pieces,
+                                       max_len=max_len, strict=strict)
 
     def _score_rows(self, rows: list[tuple[list[int], tuple[float, float]]]) -> np.ndarray:
         """One logit per (input ids, channel features) row."""
