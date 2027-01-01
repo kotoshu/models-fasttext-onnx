@@ -31,7 +31,7 @@ canonical dataset census:
 | CSCD-NS (Hu 2024) | 40,000 | yes | Weibo |
 | AlipaySEQ (Wang 2024) | 15,522 | yes | search queries |
 
-2025/2026 SOTA papers: CEC-Zero (2512.23971 / 2505.09082) generates
+2025/2026 leading papers: CEC-Zero (2512.23971 / 2505.09082) generates
 training data with LLMs + self-rewards; RAIR (2504.18938) retrieval;
 AxBERT (2503.02255) associative networks; multimodal CSC (2504.07661);
 CL2GEC (2509.13672) literature-domain benchmark; a 2026 layered error

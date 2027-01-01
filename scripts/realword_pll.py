@@ -1,6 +1,6 @@
 """Masked-LM pseudo-log-likelihood (PLL) scorer for the real-word harness.
 
-Plan S3 (#432, models-fasttext-onnx/TODO.sota/3-contextual-reranker-mlm.md):
+Plan S3 (#432, models-fasttext-onnx/TODO.wave/3-contextual-reranker-mlm.md):
 rank EXISTING confusion-set candidates — never generate — by how well each
 fits the sentence according to a masked language model.
 

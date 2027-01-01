@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S1: layout-grounded synthetic typo generator (TODO.sota/1, impl 1).
+"""S1: layout-grounded synthetic typo generator (TODO.wave/1, impl 1).
 
 Error classes, per language:
   adjacent-sub      key-adjacent substitution (layout-distance-1, dual-layout aware)

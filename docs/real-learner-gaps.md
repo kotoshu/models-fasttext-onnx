@@ -108,7 +108,7 @@ The open-alphabet oracle (every gold edit made perfectly) hits exactly
 those ceilings (0.6543 recall on NaCGEC; 0.7867 P/R on Kor-Lang8, the
 0.002 shortfall being the 21 lines whose source/target normalization
 branches differ). The official NaCGEC metric is the shared task's own
-character-level scorer (the 48.74 SOTA row); `gold_score` numbers are not
+character-level scorer (the 48.74 best-prior row); `gold_score` numbers are not
 comparable to it.
 
 **The zh serving tokenizer drops Latin capitals and a–m.** In

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""S2: the constrained slate reranker (TODO.sota/2).
+"""S2: the constrained slate reranker (TODO.wave/2).
 
 A compact cross-encoder over (typo, candidate) pairs: encode each
 slate candidate against the typo, softmax over the slate — the model
 can ONLY rerank the production SymSpell slate, so out-of-slate output
-is 0 by construction (TODO.sota/0 G-S2). Char-level input, d_model
+is 0 by construction (TODO.wave/0 G-S2). Char-level input, d_model
 256, 4 layers. The head learns a delta on the SymSpell rank signal
 (a learnable linear of the normalized rank) rather than re-deriving
 the ordering from characters alone — the char-only variant lost 18pp

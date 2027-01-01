@@ -122,7 +122,7 @@ tone-stripped skeleton groups.
    splits ≥2,000 nonword + ≥200 realword each, per-class tags.
 5. **Serial bench runs** → frozen reports (`suggest-benchmark-{lang}-wave2.json`)
    → verdict table extension.
-6. **TODO.sota-impl/2 + master-graph** status updates.
+6. **TODO.wave-impl/2 + master-graph** status updates.
 
 ## Gates (G-S8 shape, per language)
 

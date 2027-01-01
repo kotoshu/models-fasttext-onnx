@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S8-E4: jyutping homophone table for zh-Hant-HK (TODO.sota-impl/11).
+"""S8-E4: jyutping homophone table for zh-Hant-HK (TODO.wave-impl/11).
 
 Source: Unicode Unihan_Readings.txt (kCantonese), the same
 char -> syllable -> homophone-char shape as the S4 pinyin tables

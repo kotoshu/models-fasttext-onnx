@@ -12,7 +12,7 @@ frequency ties, transpositions). Reports: eval/reports/suggest-benchmark-{en,de}
 ## Problem
 
 The campaign has never measured the core product — the suggestion
-engine — against the field. "SOTA" is currently a vibe. The real-word
+engine — against the field. "Best in the field" is currently a vibe. The real-word
 arc only progressed because its gate was honest; the ranking engine
 has no gate of its own.
 

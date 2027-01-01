@@ -7,7 +7,7 @@ frequency decides, and frequency is a coin the field flips too.
 
 ## The levers, by evidence and priority
 
-1. **S2 slate-reranker** (TODO.sota-impl/3): the fasttext context
+1. **S2 slate-reranker** (TODO.wave-impl/3): the fasttext context
    model as a suggest-tier tiebreaker — when distance and rank tie,
    the model that detects realword errors picks the intended word.
    The models already exist for all 57 languages; this is THE

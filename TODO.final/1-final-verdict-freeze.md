@@ -19,8 +19,8 @@ zh-Hant-HK ar already landed final).
 3. Freeze `eval/reports/` (committed) + build the verdict table:
    per language — kotoshu t1/t3/t5 vs best field lane, nonword AND
    realword, the ≥-gate result, and the generation lineage.
-4. Update TODO.sota-impl/2 + the master graph with the final numbers.
-5. Update TODO.sota-impl/11 status from benches-freezing to frozen.
+4. Update TODO.wave-impl/2 + the master graph with the final numbers.
+5. Update TODO.wave-impl/11 status from benches-freezing to frozen.
 
 ## Gate
 

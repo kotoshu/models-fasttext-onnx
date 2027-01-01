@@ -10,7 +10,7 @@ scripts/final_verdict_table.py); every number is a committed report.
 Releases live: gem 1.0.7 (rubygems), kotoshu-rs 0.3.0 (crates.io),
 kotoshu-server 1.1.0 (kotoshu 1.0.7). Results page:
 kotoshu.org/models-fasttext-onnx/wave2/. S8-E4 extension (zh-Hant-HK/
-ko/vi/ar) closed under TODO.sota-impl/11; the closing program is
+ko/vi/ar) closed under TODO.wave-impl/11; the closing program is
 TODO.final. En route: the split dictionary gate (ar 303/it 44/vi 30/
 ko 26 dictionary-valid pairs removed — the ar 16.1 anomaly's true
 mechanism), tail dedup in gem+rs, vi raw scoring, variant-pure lists,

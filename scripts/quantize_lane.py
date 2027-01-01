@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S6: per-lane ONNX quantization + latency measurement (TODO.sota/6).
+"""S6: per-lane ONNX quantization + latency measurement (TODO.wave/6).
 
 Quantizes a model artifact to int8 (dynamic weights) and measures
 per-lane latency budgets with onnxruntime CPU threads matching the
