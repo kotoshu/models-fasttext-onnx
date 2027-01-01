@@ -212,6 +212,118 @@ python3 scripts/mine_real_errors.py assemble \
   --kotoshu-factory <kotoshu>/factory
 ```
 
+## Scaled strict corpus (#514, 2027-01-01)
+
+The R1 strict set was 6,004 rows (one 36 h Wikipedia window + the GitHub
+Typo Corpus). The scaled run mines **53,662 strict GECToR rows** from 40
+Wikipedia revision-diff windows plus the GitHub Typo Corpus, archived in
+the private `kotoshu/kotoshu-code` repository under `realmining/scaled/`
+(PR #1, rev `4414cab`) and registered in `kotoshu/sources` as
+`realmining-en-scaled` (collection pin `b3de778e0c94…`, 85 files).
+
+### Windows and enumeration
+
+- 30 daily windows of `list=recentchanges` from `2026-12-03T00:00Z` to
+  `2027-01-01T12:00Z` (the API's 30-day retention covers exactly this
+  span; the R1 window 2026-12-26/28 is one of them, re-mined under the
+  same seed).
+- 10 daily windows of `list=allrevisions` (`--enumerator allrevisions`,
+  new in this change) from `2026-10-24` to `2026-11-06`, outside the
+  recent-changes retention. `allrevisions` returns the same
+  main-namespace revisions and is filtered by the same candidate rules
+  (`rvprop=ids|timestamp|user|comment|flags`; page creations have no
+  parent and drop as `no_parent`; bot users and non-copyedit summaries
+  are filtered identically). 12.5 min per window on `cpu-performance`.
+- 3,134,950 revisions seen → 141,282 candidates → 58,376 Wikipedia pairs
+  (30 recentchanges windows 45,975; 10 allrevisions windows 12,401).
+- GitHub Typo Corpus v1.0.0 reproduced: 353,055 edits → 34,557 unique
+  pairs (same count as R1).
+
+### Build
+
+92,933 pairs in → **53,662 kept** (GitHub 3,553 + Wikipedia 50,109) →
+**53,662 GECToR rows**; `mined_gector.jsonl` sha256
+`eb3d9115405f56cc0ebabac99b9c2d668805bc7b2ba22ae91fa5e0ef560e2e5e`,
+`mined_pairs.jsonl` sha256
+`d1babfaf76e299ab3607022584a3e9e9ff7a5c22020fbd6e3a21e9b74e3d269b`.
+
+| contamination filter | removed |
+|---|---:|
+| CoNLL-14 exact | 0 |
+| CoNLL-14 near (Jaccard ≥ 0.8) | 0 |
+| real-word eval contexts (`en.json`) | 5,468 (GitHub) |
+| real-word eval pairs (`en.json`) | 20,496 |
+| real-word FP-probe sentences (`en.clean.jsonl`) | 30,977 (GitHub) |
+| duplicates `(before, after)` | 68 |
+| contradictory reverts | 462 |
+
+Label-density gate **PASS**: 53,662 rows, 1.126 edits/sentence, DELETE
+share 0.192. GECToR labels: REPLACE 38,296 · DELETE 11,580 · MERGE 4,457
+· APPEND 3,712 · TRANSFORM 2,387 (`$TRANSFORM_CASE_CAPITALIZE` 1,208,
+`$TRANSFORM_CASE_LOWER` 1,166, `$TRANSFORM_VERB_ING` 13).
+
+### Class mix against the learner-error taxonomy
+
+| edit class | rows | share | source |
+|---|---:|---:|---|
+| word_typo_nonword | 16,099 | 30.0% | Wikipedia 16,031 + GitHub 68 |
+| word_choice_realword | 6,372 | 11.9% | Wikipedia |
+| punctuation_change | 6,303 | 11.7% | Wikipedia 4,562 + GitHub 1,741 |
+| multi_token_replace | 5,418 | 10.1% | Wikipedia |
+| deletion | 4,810 | 9.0% | Wikipedia |
+| merge | 4,457 | 8.3% | Wikipedia |
+| case_change | 3,933 | 7.3% | Wikipedia 2,189 + GitHub 1,744 |
+| insertion | 3,798 | 7.1% | Wikipedia |
+| other_substitution | 2,472 | 4.6% | Wikipedia |
+
+CoNLL-14 gold error types (annotator 0, 2,391 edits) for comparison:
+Wci 14.2% · ArtOrDet 13.8% · Mec 9.5% · Nn 9.0% · Prep 8.8% · Vt 5.6% ·
+Vform 5.5% · SVA 4.4% · Pref 4.0% · Rloc- 3.9% · Trans 3.9% · Wform 3.2%
+· Ssub 2.8% · Vm 2.0% · Pform 2.0% · others 4.0% · WOinc 0.9% · Npos
+0.8% · Sfrag 0.5%.
+
+The mined history is a surface-edit distribution: spelling/word choice
+(`word_typo_nonword` + `word_choice_realword` + `other_substitution` =
+46.5%, against Wci 14.2% of gold edits), mechanics (`punctuation_change`
++ `case_change` = 19.0%, against Mec 9.5%), and local deletion/insertion/
+merge/multi-token edits (34.5%, against Rloc-/Um/Trans/Pref/Wform). It
+carries **no** article/determiner, subject-verb agreement, preposition
+or tense edits in quantity — those are the synthetic rule families of
+`kotoshu/kotoshu` `factory/recipes/recipe-en.yaml` (`docs/synthetic-rule-pack.md`), so
+the two corpora are complementary rather than substitutes.
+
+### Reproduce
+
+```
+python3 scripts/mine_real_errors.py mine-wikipedia --enumerator allrevisions \
+  --window-start <START> --window-end <END> --max-candidates 20000 \
+  --out-pairs <w>.pairs.jsonl --stats <w>.stats.json --manifest <w>.manifest.json
+python3 scripts/mine_real_errors.py build \
+  --pairs pairs_github.jsonl <w>.pairs.jsonl ... \
+  --source-stats stats_github.json stats_wikipedia_all.json \
+  --conll14 conll14_sources.txt --realword en.realword.json \
+  --realword-clean en.clean.jsonl --vocab fasttext.en.vocab.json \
+  --kotoshu-scripts <kotoshu>/scripts --kotoshu-factory <kotoshu>/factory \
+  --out-gector mined_gector.jsonl --out-pairs mined_pairs.jsonl --stats stats.json
+```
+
+Every window's candidate revision ids are archived
+(`realmining/scaled/manifests/<window>.manifest.json.gz`) so the
+candidate set replays permanently. The GitHub Typo Corpus input is the
+same pinned file (`98219d27…`).
+
+### Candidate status
+
+The scaled corpus has not been trained yet. Two measured candidates on
+the strict mined data exist: `deberta-en-real-mined` (the 6,004-row R1
+strict set; official M² gate F0.5 0.5869 vs the 0.5835 real-mix baseline,
++0.34 pt) and the incumbent `grammar-en` v0.6.0 (lineage includes
+`realmining-en-strict`; gate 0.6082, calibrated 0.6172 at MIN_CONFIDENCE
+0.8). The per-rule mixtures question of #514 was measured on the
+synthetic rule families (`kotoshu/kotoshu` `docs/synthetic-rule-pack.md`, 15 arms: rule
+packs match extra real data on a 300k screening base and are a null on
+the full recipe, 0.5842 vs 0.5854).
+
 ## Limitations / next steps
 
 - The mined corpus is 0.21% of the 2.795M-row mixture; this lane tests
@@ -223,4 +335,9 @@ python3 scripts/mine_real_errors.py assemble \
   archived as a manifest of candidate revision ids.
 - Single-direction reverts that were never reversed can still enter;
   contradictory a→b / b→a pairs are removed automatically.
+- The scaled corpus (53,662 rows) is registered but not yet trained; a
+  candidate run on the full mixture (or a reduced base + scaled pack) on
+  the official CoNLL-14 M² gate is the next step for #514. Windows older
+  than the recent-changes retention need `--enumerator allrevisions`
+  (~12.5 min per day at the throttle).
 - 18 candidates had suppressed revision contents and were skipped.

@@ -55,6 +55,7 @@ WINDOW_END = os.environ.get("REALMINING_WINDOW_END", "2026-12-28T00:00:00Z")
 MAX_CANDIDATES = int(os.environ.get("REALMINING_MAX_CANDIDATES", "8000"))
 MIN_INTERVAL = float(os.environ.get("REALMINING_MIN_INTERVAL", "0.5"))
 SEED = int(os.environ.get("REALMINING_SEED", "458"))
+ENUMERATOR = os.environ.get("REALMINING_ENUMERATOR", "recentchanges")
 
 
 def sha256(path):
@@ -99,6 +100,7 @@ def main():
             "wiki_max_candidates": MAX_CANDIDATES,
             "wiki_min_interval": MIN_INTERVAL,
             "wiki_seed": SEED,
+            "wiki_enumerator": ENUMERATOR,
         },
         "files": {},
     }
@@ -121,6 +123,7 @@ def main():
          "--window-end", WINDOW_END,
          "--max-candidates", str(MAX_CANDIDATES),
          "--min-interval", str(MIN_INTERVAL),
+         "--enumerator", ENUMERATOR,
          "--seed", str(SEED)])
     upload(f"{OUT}/pairs_wikipedia.jsonl", "pairs_wikipedia.jsonl", files, api)
     upload(f"{OUT}/stats_wikipedia.json", "stats_wikipedia.json", files, api)

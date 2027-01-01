@@ -17,9 +17,11 @@ wikipedia
     English Wikipedia revision diffs through the MediaWiki API
     (CC BY-SA 4.0; attribution and share-alike apply to derived text).
     A census of all main-namespace non-bot edits in a fixed UTC window
-    (list=recentchanges, bounded by --window-start/--window-end; the
-    matching edits are recorded in the manifest so the candidate set can
-    be replayed permanently from the revision ids), filtered to edit
+    (list=recentchanges, bounded by --window-start/--window-end, 30-day
+    retention; --enumerator allrevisions reads the same census from
+    list=allrevisions for older windows; the matching edits are recorded
+    in the manifest so the candidate set can be replayed permanently from
+    the revision ids), filtered to edit
     summaries in the copyedit / typo-fix vocabulary (typo, spelling,
     grammar, copyedit, punctuation, ...). Every candidate's revision and
     direct-parent wikitext are fetched in batches and line-diffed; a pair
@@ -716,6 +718,53 @@ def enumerate_recentchanges(api, window_start, window_end, ua, stats):
     return entries
 
 
+def _flatten_allrevisions(resp):
+    """canned/captured list=allrevisions response -> recentchanges-shaped
+    entries (one dict per revision)."""
+    out = []
+    for page in resp.get("query", {}).get("allrevisions", []):
+        for rv in page.get("revisions", []):
+            out.append({
+                "title": page.get("title"),
+                "pageid": page.get("pageid"),
+                "revid": rv.get("revid"),
+                "old_revid": rv.get("parentid"),
+                "timestamp": rv.get("timestamp"),
+                "comment": rv.get("comment") or "",
+                "user": rv.get("user") or "",
+            })
+    return out
+
+
+def enumerate_allrevisions(api, window_start, window_end, ua, stats):
+    """Census of main-namespace revisions in [window_start, window_end)
+    (ISO-8601 UTC), newest -> oldest through the list=allrevisions continue
+    protocol. Unlike list=recentchanges (30-day retention), allrevisions
+    can enumerate older windows; the candidate filters below are the same
+    as on the recentchanges path (page creations have no parent and are
+    dropped as no_parent)."""
+    entries = []
+    cont = {}
+    while True:
+        params = {
+            "action": "query", "list": "allrevisions",
+            "arvnamespace": "0",
+            "arvprop": "ids|timestamp|user|comment|flags",
+            "arvlimit": "500",
+            "arvstart": window_end, "arvend": window_start, "arvdir": "older",
+        }
+        params.update(cont)
+        r = _api_get(params, ua=ua, api=api)
+        batch = _flatten_allrevisions(r)
+        stats["allrevisions_requests"] += 1
+        stats["revisions_seen"] += len(batch)
+        entries.extend(batch)
+        cont = r.get("continue", {})
+        if not cont:
+            break
+    return entries
+
+
 def fetch_revision_contents(api, revids, ua, chunk=50):
     """Fetch wikitext (main slot) for a list of revision ids in batches
     (the API accepts multiple revids with rvprop=content, up to 50 per
@@ -751,6 +800,7 @@ def mine_wikipedia(args):
         "max_candidates": args.max_candidates,
         "min_interval_sec": args.min_interval,
         "recentchanges_filter": "rcnamespace=0, rctype=edit, rcshow=!bot",
+        "enumerator": getattr(args, "enumerator", "recentchanges"),
         "comment_regex": COPYEDIT_RE.pattern,
         "comment_mos_excluded_without_strong_term": True,
         "bot_users_excluded": BOT_RE.pattern,
@@ -766,10 +816,16 @@ def mine_wikipedia(args):
         candidates = list(manifest.get("candidates", []))
         stats["candidates_from_manifest"] = len(candidates)
     else:
-        entries = enumerate_recentchanges(args.api, args.window_start,
-                                          args.window_end, args.ua, stats)
-        print(f"wikipedia: {stats['revisions_seen']} recent changes in "
-              f"[{args.window_start}, {args.window_end})", flush=True)
+        enumerator = getattr(args, "enumerator", "recentchanges")
+        if enumerator == "allrevisions":
+            entries = enumerate_allrevisions(args.api, args.window_start,
+                                             args.window_end, args.ua, stats)
+        else:
+            entries = enumerate_recentchanges(args.api, args.window_start,
+                                              args.window_end, args.ua, stats)
+        print(f"wikipedia: {stats['revisions_seen']} revisions via "
+              f"{enumerator} in [{args.window_start}, {args.window_end})",
+              flush=True)
         candidates = []
         for e in entries:
             comment = e.get("comment") or ""
@@ -1339,6 +1395,20 @@ def write_jsonl(path, records):
 
 
 def selftest():
+    # allrevisions response flattening (the older-window enumerator)
+    resp = {"query": {"allrevisions": [
+        {"pageid": 7, "ns": 0, "title": "Dog", "revisions": [
+            {"revid": 102, "parentid": 101, "minor": False, "user": "Editor",
+             "timestamp": "2026-11-09T23:59:59Z", "comment": "fixed typo"},
+            {"revid": 100, "parentid": 0, "minor": True, "user": "New",
+             "timestamp": "2026-11-09T23:59:58Z", "comment": ""}]}]},
+        "continue": {"arvcontinue": "x"}}
+    ent = _flatten_allrevisions(resp)
+    assert ent[0] == {"title": "Dog", "pageid": 7, "revid": 102,
+                      "old_revid": 101, "timestamp": "2026-11-09T23:59:59Z",
+                      "comment": "fixed typo", "user": "Editor"}, ent[0]
+    assert ent[1]["old_revid"] == 0 and ent[1]["comment"] == ""
+
     # wikitext stripping
     assert strip_wikitext(
         "The [[Over (cricket)|over]] was [[wikt:bowl]]ed by [[File:x.png]]"
@@ -1468,6 +1538,10 @@ def main():
                    help="seconds between API requests (rate-limit politeness)")
     w.add_argument("--candidates-file", default=None,
                    help="replay a recorded manifest's candidate edit list")
+    w.add_argument("--enumerator", choices=["recentchanges", "allrevisions"],
+                   default="recentchanges",
+                   help="revision census source: list=recentchanges (30-day "
+                        "retention) or list=allrevisions (any window)")
     w.add_argument("--api", default=WIKI_API)
     w.add_argument("--ua", default=WIKI_UA)
 
