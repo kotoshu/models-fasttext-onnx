@@ -2,7 +2,7 @@
 
 ## Status
 
-researched and scoped (2026-09-22). CSC is a mature subfield with a fresh map: Chinese Spelling Correction survey (arXiv Feb 2025); C-LLM (ACL 2024, cited 27 — LLMs fail char-level CSC constraints; char-by-char checking fixes it); CSCD-NS (ACL 2024, cited 25 — 40k native-speaker samples, phonetic+graphemic error tags); PESC/RCSC (ACL 2024 — pinyin misspellings, SOTA on the realistic benchmark); DeCopy (2025 — pinyin-based detect-correct masking); PLOME (foundational pretraining with misspellings); WWR-CS (ACM 2025); QSpell 250K (ACL 2025 — large-scale Chinese query spell-correction data). Our substrate exists: IME layouts, variant-pure frequency lists, SymSpell-over-Han.
+researched and scoped (2026-09-22). CSC is a mature subfield with a fresh map: Chinese Spelling Correction survey (arXiv Feb 2025); C-LLM (ACL 2024, cited 27 — LLMs fail char-level CSC constraints; char-by-char checking fixes it); CSCD-NS (ACL 2024, cited 25 — 40k native-speaker samples, phonetic+graphemic error tags); PESC/RCSC (ACL 2024 — pinyin misspellings, best on the realistic benchmark); DeCopy (2025 — pinyin-based detect-correct masking); PLOME (foundational pretraining with misspellings); WWR-CS (ACM 2025); QSpell 250K (ACL 2025 — large-scale Chinese query spell-correction data). Our substrate exists: IME layouts, variant-pure frequency lists, SymSpell-over-Han.
 
 ## Problem
 

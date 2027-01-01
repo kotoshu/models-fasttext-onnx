@@ -53,7 +53,7 @@ Two engine fixes landed en route (both gem PRs, CI green):
   variants are lost, mismatch disclosed in cache metadata).
 
 Field-lane context for the vi verdict (arXiv 2021-2025 sweep):
-Vietnamese VSC SOTA is sentence-level contextual/neural (VSEC
+Leading Vietnamese VSC results are sentence-level contextual/neural (VSEC
 BPE-Transformer 86.8/81.5; BERT+Transformer 86.24 BLEU; LLM post-OCR
 AAAI 2025) — no lexicon-level technique selects tone without context,
 so raw mechanical ranking is the correct suggest-tier play and tone
