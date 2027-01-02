@@ -248,3 +248,65 @@ VARIANT=weight_only_outlier_int8 scripts/launch_static_int8_lane.sh eval
 ```
 
 Results JSON: `eval/reports/static-int8-en.json`.
+
+## v0.6.0 large checkpoint re-measurement (2027-01-02, #517)
+
+The earlier lane measured the base v0.5.0 artifact (349.7 MB fp16). For the
+shipped English v0.6.0 rung (`grammar-en`, deberta-v3-large, 844,761,900 B
+fp16) a training checkpoint is reachable in the jobs bucket:
+`gec/deberta-en-large-merged/r1s2/final/model.safetensors` (1,756,597,704 B,
+sha256 `7e6f99f9…e9745`; config sha256 `5a6f7768…b483f`). Re-running
+`prune_export_hf.py` (corpus keep from `base_en_xl.txt`, fp16 cast) on it
+gives 110,783 pieces with `pieces.json` sha256 `e7033113697d…5b39e` —
+identical to the shipped file — and an fp16 export that is numerically
+identical to the shipped ONNX on 50 clean sentences (word agreement 1.0,
+row agreement 1.0, max abs logit diff 0.0; exported ONNX 844,797,706 B vs
+shipped 844,761,900 B from graph metadata). The checkpoint is the v0.6.0
+source weights (jobs `k27-sv2-quant` 6b38461e96fdc27e8a676f66 and
+`k27-sv2-quant-eval*`).
+
+Variant sweep on the deterministic clean slices (400 calib / 150 valid /
+100 perf from `base_en_xl.txt`, CoNLL-14 excluded; fp16 reference 8 edits on
+1,432 valid words):
+
+| variant | size bytes | x vs fp16 | fwd ms (py ORT) | word agr | edit recall | collapse | logit mad | slope |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fp16 export (reference) | 844,797,706 | 1.00 | 67.7 | 1.000 | 1.00 | 0 | 0.002 vs fp32 | 1.000 |
+| `qdq_quint8_pct_pad_inonly` (static W8A8) | 427,032,480 | 1.978 | 308.7 | 0.9958 | 0.333 | 7 | 0.731 | 0.974 |
+| `weight_only_outlier_int8` | 428,821,955 | 1.970 | 529.3 | 0.9995 | 0.917 | 0 | 0.061 | 1.004 |
+
+Static W8A8 remains a negative on the large checkpoint (the same
+activation-outlier collapse as v0.5.0: 7 of 100 sentences lose every edit;
+the QDQ graph also fails `onnx.checker` topological ordering while still
+running in ORT). Weight-only outlier-protected int8 keeps the edit signal
+(99 of 145 weights carry 556 protected fp16 rows vs 155 rows on v0.5.0,
+hence the larger forward slowdown).
+
+Gem-path CoNLL-14 measurement (`grammar_gector_decode.rb`, kotoshu 1.0.24,
+onnxruntime 0.11.9, SpmBpe, 4 rounds; perf slice = 100 clean sentences):
+
+| artifact | mc | size bytes | Precision | Recall | F0.5 | full decode wall | peak RSS (full) | perf slice ms/sent | peak RSS (perf) | gem forward 17 tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fp16 shipped | 0.0 (gate) | 844,761,900 | 0.6630 | 0.4570 | 0.6082 | 250.1 s | 3,255.7 MB | 122.5 | 3,256.7 MB | 87.8 ms |
+| `weight_only_outlier_int8` | 0.0 (gate) | 428,821,955 | 0.6614 | 0.4545 | 0.6062 | 1,285.5 s | 1,046.8 MB | 656.3 | 987.7 MB | 498.6 ms |
+| fp16 shipped | 0.8 (serving base) | 844,761,900 | 0.7069 | 0.4093 | 0.6172 | 206.1 s | 3,256.5 MB | 101.3 | 3,256.4 MB | 71.6 ms |
+| `weight_only_outlier_int8` | 0.8 (serving base) | 428,821,955 | 0.7070 | 0.4116 | 0.6183 | 1,157.2 s | 1,045.2 MB | 632.3 | 1,016.4 MB | 544.0 ms |
+
+- Gate parity: F0.5 −0.0020 (P −0.0016 / R −0.0025); serving-base parity
+  +0.0011 (P +0.0001 / R +0.0023). Gem-runtime per-word top-1 agreement 1.0
+  on the 3 probe sentences. The int8 and fp16 decodes differ on 25/1,312
+  sentences at the gate and 17/1,312 at the serving base (changed vs the
+  source: 890 vs 891 and 821 vs 821), the source of the ±0.1–0.2 pt drift.
+  The gate rows were decoded with an explicit `MIN_CONFIDENCE=0.0` through
+  the main-branch `grammar_gector_decode.rb`; the serving-base rows use the
+  artifact `serving.json` value 0.8 (both models identical settings).
+- Size 428,821,955 B = 1.970x smaller than 844,761,900 B, still 1.72x over
+  the 250 MB ceiling (the int8 floor is ~422 MB for ~422M parameters).
+  Peak RSS drops 3.11x to 1.02–1.05 GB (at the ~1 GB target). Decode is
+  5.1–5.6x slower end to end (632–656 vs 101–122 ms/sentence on the perf
+  slice), failing the <=100 ms target by ~6x.
+- The 250 MB ceiling is unreachable at int8 for this encoder: QAT does not
+  change the parameter count, and non-embedding weights alone are ~309 MB;
+  reaching it needs a smaller/distilled encoder (see
+  `eval/reports/en-student-base-v060.json` for the base-encoder prefix
+  measurement).

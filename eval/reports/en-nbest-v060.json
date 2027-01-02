@@ -1,0 +1,2521 @@
+{
+ "issue": "kotoshu/kotoshu#512",
+ "title": "n-best rescoring x sentence accept head on grammar-en v0.6.0 (en)",
+ "date": "2027-01-02",
+ "artifact": {
+  "model_repo": "kotoshu/grammar-en",
+  "revision": "main (v0.6.0-deberta-large-merged); accept_head.json from pull request ref refs/pr/1 (sha256 75200030...22f645)",
+  "tagger": "gec-tagger.int8.onnx",
+  "gec_tagger_sha256": "45c1b0508a6ed6c56216788583b5dd548c2349bdcab172293bb0403ca149c701",
+  "gec_tagger_bytes": 844761900,
+  "pieces_sha256": "e7033113697d657b449ac9522e0b62a46f3897b279507b8a5f223fa55ea5b39e",
+  "serving": {
+   "min_confidence": 0.8,
+   "accept_head": {
+    "enabled": true,
+    "threshold": 0.5
+   }
+  },
+  "gem": "kotoshu 1.0.24 (single-sentence decode), onnxruntime 0.11.9"
+ },
+ "protocol": {
+  "eval_set": "CoNLL-14 official test (1,312 sentences), official NUS M2 scorer, --max_unchanged_words 2, beta 0.5",
+  "dev_set": "W&I+LOCNESS dev (ABCN.dev.gold.bea19.m2, 4,384 sentences); n-best policy, accept thresholds and combo knobs selected on dev only",
+  "base_decodes": {
+   "mc00": {
+    "min_confidence": 0.0,
+    "role": "gate protocol row"
+   },
+   "mc08": {
+    "min_confidence": 0.8,
+    "role": "calibrated serving row"
+   }
+  },
+  "nbest": {
+   "candidates": "gem GectorDecoder#correct_nbest semantics (baseline, round_stop, flip_keep, flip_label, promote; top_k=3, gray_floor=0.05, max_promote=2), recorded with per-candidate applied-edit traces by scripts/en_stack_decode.rb",
+   "candidate_counts": {
+    "mc00": 8987,
+    "mc08": 7719
+   },
+   "lm": "distilroberta-base masked-PLL span margins (scripts/nbest_rescore.py SpanPll, #460)",
+   "score": "delta_channel + alpha * lm_total; filters all/no_promote/revert_only; alphas 0.05..10.0 + lm_only (104 policies)",
+   "channel_only": "gem GectorDecoder#select_nbest without a scorer (argmax delta_channel)"
+  },
+  "accept_gate": {
+   "head": "shipped #459 linear head (en.accept-gate.linear.json = accept_head.json, sha256 7520003004dbb5993c9ea6cd61a93754d5652c0f641cdebd6da867255d22f645)",
+   "features": "59 sentence features over a candidate's applied edit trace (scripts/en_stack_features.py)",
+   "thresholds": "0.00..1.00 step 0.05"
+  },
+  "designs": {
+   "nbest_then_gate": "select candidate under the #460 policy, then gate on the selected candidate",
+   "gate_then_nbest": "gate the greedy edit set, then rerank kept sentences",
+   "gate_filtered_nbest": "pick the best candidate whose own edit set passes the gate"
+  },
+  "instrument_checks": {
+   "greedy_gate": "0.6082 P 0.6630 R 0.4570 \u2014 reproduces the frozen en_gate row",
+   "greedy_serving_base": "0.6172 P 0.7069 R 0.4093 \u2014 reproduces the frozen serving head-off row",
+   "accept_head_T050_on_serving_greedy": "0.6238 P 0.7382 R 0.3852 \u2014 reproduces the shipped serving row",
+   "baseline_tokens_vs_frozen_traces": "1,312/1,312 identical at mc 0.0 and mc 0.8",
+   "python_features_vs_gem_accept_head": "max |p_py - p_gem| = 5.0e-7 over 1,312 sentences at both bases",
+   "gem_correct_nbest_cross_check": "6 sentences / 9 candidates: candidate list (kind, tokens, delta_channel) and channel-only select_nbest identical to gem GectorDecoder#correct_nbest/#select_nbest",
+   "official_m2scorer_cross_check": "all emitted systems verified against the m2scorer.py CLI"
+  }
+ },
+ "results": {
+  "gate_mc00": {
+   "greedy": {
+    "precision": 0.663,
+    "recall": 0.457,
+    "f05": 0.6082,
+    "tp": 1271,
+    "proposed": 1917,
+    "gold": 2781
+   },
+   "nbest_grid_conll_tuned": {
+    "NOTE": "best grid point on CoNLL-14 \u2014 tuned on the scored data, reference only",
+    "precision": 0.7006,
+    "recall": 0.4368,
+    "f05": 0.6251,
+    "tp": 1196,
+    "proposed": 1707,
+    "gold": 2738,
+    "name": "total|revert_only|a5.0",
+    "changed_vs_greedy": 230
+   },
+   "nbest_grid_top10": [
+    {
+     "name": "total|revert_only|a5.0",
+     "precision": 0.7006,
+     "recall": 0.4368,
+     "f05": 0.6251,
+     "tp": 1196,
+     "proposed": 1707,
+     "gold": 2738,
+     "changed_vs_greedy": 230
+    },
+    {
+     "name": "total|revert_only|a3.0",
+     "precision": 0.698,
+     "recall": 0.4395,
+     "f05": 0.6245,
+     "tp": 1209,
+     "proposed": 1732,
+     "gold": 2751,
+     "changed_vs_greedy": 207
+    },
+    {
+     "name": "total|revert_only|a2.0",
+     "precision": 0.6938,
+     "recall": 0.4404,
+     "f05": 0.6222,
+     "tp": 1212,
+     "proposed": 1747,
+     "gold": 2752,
+     "changed_vs_greedy": 192
+    },
+    {
+     "name": "total|revert_only|a1.5",
+     "precision": 0.6909,
+     "recall": 0.4418,
+     "f05": 0.6209,
+     "tp": 1218,
+     "proposed": 1763,
+     "gold": 2757,
+     "changed_vs_greedy": 180
+    },
+    {
+     "name": "total|revert_only|a10.0",
+     "precision": 0.6993,
+     "recall": 0.428,
+     "f05": 0.6207,
+     "tp": 1163,
+     "proposed": 1663,
+     "gold": 2717,
+     "changed_vs_greedy": 265
+    },
+    {
+     "name": "total|no_promote|a0.75",
+     "precision": 0.6818,
+     "recall": 0.4514,
+     "f05": 0.6186,
+     "tp": 1249,
+     "proposed": 1832,
+     "gold": 2767,
+     "changed_vs_greedy": 185
+    },
+    {
+     "name": "total|no_promote|a0.5",
+     "precision": 0.681,
+     "recall": 0.4526,
+     "f05": 0.6185,
+     "tp": 1255,
+     "proposed": 1843,
+     "gold": 2773,
+     "changed_vs_greedy": 154
+    },
+    {
+     "name": "total|revert_only|a0.5",
+     "precision": 0.6824,
+     "recall": 0.4488,
+     "f05": 0.618,
+     "tp": 1244,
+     "proposed": 1823,
+     "gold": 2772,
+     "changed_vs_greedy": 121
+    },
+    {
+     "name": "total|revert_only|a0.75",
+     "precision": 0.6833,
+     "recall": 0.4466,
+     "f05": 0.6178,
+     "tp": 1234,
+     "proposed": 1806,
+     "gold": 2763,
+     "changed_vs_greedy": 140
+    },
+    {
+     "name": "total|no_promote|a0.3",
+     "precision": 0.6778,
+     "recall": 0.4542,
+     "f05": 0.617,
+     "tp": 1260,
+     "proposed": 1859,
+     "gold": 2774,
+     "changed_vs_greedy": 124
+    }
+   ],
+   "nbest_oracle": {
+    "precision": 0.8551,
+    "recall": 0.5269,
+    "f05": 0.7604,
+    "tp": 1393,
+    "proposed": 1629,
+    "gold": 2644
+   },
+   "accept_gate_greedy": {
+    "head": "shipped #459 linear (accept_head.json)",
+    "best_grid": {
+     "threshold": 0.5,
+     "precision": 0.7141,
+     "recall": 0.4036,
+     "f05": 0.6189,
+     "accepted_sentences": 680,
+     "edited_sentences": 891
+    },
+    "sweep": [
+     {
+      "threshold": 0.0,
+      "f05": 0.6082,
+      "precision": 0.663,
+      "recall": 0.457
+     },
+     {
+      "threshold": 0.05,
+      "f05": 0.6091,
+      "precision": 0.6649,
+      "recall": 0.456
+     },
+     {
+      "threshold": 0.1,
+      "f05": 0.6099,
+      "precision": 0.6663,
+      "recall": 0.4557
+     },
+     {
+      "threshold": 0.15,
+      "f05": 0.6111,
+      "precision": 0.669,
+      "recall": 0.4541
+     },
+     {
+      "threshold": 0.2,
+      "f05": 0.6109,
+      "precision": 0.6699,
+      "recall": 0.4518
+     },
+     {
+      "threshold": 0.25,
+      "f05": 0.6109,
+      "precision": 0.6719,
+      "recall": 0.4481
+     },
+     {
+      "threshold": 0.3,
+      "f05": 0.6128,
+      "precision": 0.6791,
+      "recall": 0.4407
+     },
+     {
+      "threshold": 0.35,
+      "f05": 0.6134,
+      "precision": 0.6845,
+      "recall": 0.4334
+     },
+     {
+      "threshold": 0.4,
+      "f05": 0.616,
+      "precision": 0.6933,
+      "recall": 0.4259
+     },
+     {
+      "threshold": 0.45,
+      "f05": 0.6164,
+      "precision": 0.6999,
+      "recall": 0.4174
+     },
+     {
+      "threshold": 0.5,
+      "f05": 0.6189,
+      "precision": 0.7141,
+      "recall": 0.4036
+     },
+     {
+      "threshold": 0.55,
+      "f05": 0.6132,
+      "precision": 0.7169,
+      "recall": 0.3884
+     },
+     {
+      "threshold": 0.6,
+      "f05": 0.6065,
+      "precision": 0.7277,
+      "recall": 0.364
+     },
+     {
+      "threshold": 0.65,
+      "f05": 0.5927,
+      "precision": 0.734,
+      "recall": 0.3348
+     },
+     {
+      "threshold": 0.7,
+      "f05": 0.5732,
+      "precision": 0.7384,
+      "recall": 0.3026
+     },
+     {
+      "threshold": 0.75,
+      "f05": 0.5492,
+      "precision": 0.7518,
+      "recall": 0.2643
+     },
+     {
+      "threshold": 0.8,
+      "f05": 0.5008,
+      "precision": 0.7661,
+      "recall": 0.21
+     },
+     {
+      "threshold": 0.85,
+      "f05": 0.3923,
+      "precision": 0.7898,
+      "recall": 0.1302
+     },
+     {
+      "threshold": 0.9,
+      "f05": 0.1723,
+      "precision": 0.7798,
+      "recall": 0.0419
+     },
+     {
+      "threshold": 0.95,
+      "f05": 0.0385,
+      "precision": 0.8,
+      "recall": 0.008
+     },
+     {
+      "threshold": 1.0,
+      "f05": 0.0,
+      "precision": 1.0,
+      "recall": 0.0
+     }
+    ],
+    "oracle_clean": {
+     "precision": 1.0,
+     "recall": 0.2679,
+     "f05": 0.6466,
+     "tp": 630,
+     "proposed": 630,
+     "gold": 2352
+    },
+    "oracle_net": {
+     "precision": 0.7712,
+     "recall": 0.4429,
+     "f05": 0.6717,
+     "tp": 1207,
+     "proposed": 1565,
+     "gold": 2725
+    },
+    "gate_feature_ms_all_candidates": {
+     "median": 0.123,
+     "mean": 0.256,
+     "p90": 0.61,
+     "n": 1312
+    }
+   },
+   "channel_only": {
+    "rule": "gem GectorDecoder#select_nbest with no scorer (argmax delta_channel)",
+    "precision": 0.671,
+    "recall": 0.4472,
+    "f05": 0.61,
+    "tp": 1242,
+    "proposed": 1851,
+    "gold": 2777,
+    "changed_vs_greedy": 90,
+    "selected_kind_counts": {
+     "baseline": 1222,
+     "flip_keep": 59,
+     "round_stop": 31
+    },
+    "with_accept_gate_best": {
+     "threshold": 0.5,
+     "precision": 0.7157,
+     "recall": 0.4045,
+     "f05": 0.6203,
+     "tp": 1070,
+     "proposed": 1495,
+     "gold": 2645,
+     "accepted_vs_source": 65
+    },
+    "gate_then_channel_best": {
+     "threshold": 0.5,
+     "precision": 0.7215,
+     "recall": 0.3981,
+     "f05": 0.6206,
+     "tp": 1049,
+     "proposed": 1454,
+     "gold": 2635
+    },
+    "official_cross_check": {
+     "P": 0.671,
+     "R": 0.4472,
+     "F05": 0.61
+    }
+   },
+   "combinations_conll_tuned": {
+    "nbest_then_gate": {
+     "best_grid": {
+      "name": "total|revert_only|a5.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 5.0,
+      "threshold": 0.5,
+      "precision": 0.7408,
+      "recall": 0.3925,
+      "f05": 0.6292,
+      "tp": 1032,
+      "proposed": 1393,
+      "gold": 2629
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.5,
+       "precision": 0.7408,
+       "recall": 0.3925,
+       "f05": 0.6292,
+       "tp": 1032,
+       "proposed": 1393,
+       "gold": 2629
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.45,
+       "precision": 0.7322,
+       "recall": 0.4026,
+       "f05": 0.6292,
+       "tp": 1072,
+       "proposed": 1464,
+       "gold": 2663
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.45,
+       "precision": 0.7341,
+       "recall": 0.4001,
+       "f05": 0.6291,
+       "tp": 1063,
+       "proposed": 1448,
+       "gold": 2657
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.5,
+       "precision": 0.7388,
+       "recall": 0.3945,
+       "f05": 0.629,
+       "tp": 1038,
+       "proposed": 1405,
+       "gold": 2631
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.4,
+       "precision": 0.7255,
+       "recall": 0.4096,
+       "f05": 0.6285,
+       "tp": 1094,
+       "proposed": 1508,
+       "gold": 2671
+      }
+     ]
+    },
+    "gate_then_nbest": {
+     "best_grid": {
+      "name": "total|revert_only|a5.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 5.0,
+      "threshold": 0.4,
+      "precision": 0.7272,
+      "recall": 0.4097,
+      "f05": 0.6296,
+      "tp": 1093,
+      "proposed": 1503,
+      "gold": 2668
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.4,
+       "precision": 0.7272,
+       "recall": 0.4097,
+       "f05": 0.6296,
+       "tp": 1093,
+       "proposed": 1503,
+       "gold": 2668
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.4,
+       "precision": 0.7245,
+       "recall": 0.4121,
+       "f05": 0.6291,
+       "tp": 1102,
+       "proposed": 1521,
+       "gold": 2674
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.5,
+       "precision": 0.7415,
+       "recall": 0.3908,
+       "f05": 0.6287,
+       "tp": 1027,
+       "proposed": 1385,
+       "gold": 2628
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.5,
+       "precision": 0.7433,
+       "recall": 0.3886,
+       "f05": 0.6285,
+       "tp": 1019,
+       "proposed": 1371,
+       "gold": 2622
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.45,
+       "precision": 0.7294,
+       "recall": 0.404,
+       "f05": 0.6282,
+       "tp": 1078,
+       "proposed": 1478,
+       "gold": 2668
+      }
+     ]
+    },
+    "gate_filtered_nbest": {
+     "best_grid": {
+      "name": "total|revert_only|a5.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 5.0,
+      "threshold": 0.3,
+      "precision": 0.7118,
+      "recall": 0.4281,
+      "f05": 0.6285,
+      "tp": 1161,
+      "proposed": 1631,
+      "gold": 2712
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.3,
+       "precision": 0.7118,
+       "recall": 0.4281,
+       "f05": 0.6285,
+       "tp": 1161,
+       "proposed": 1631,
+       "gold": 2712
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.35,
+       "precision": 0.7143,
+       "recall": 0.423,
+       "f05": 0.6278,
+       "tp": 1145,
+       "proposed": 1603,
+       "gold": 2707
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.4,
+       "precision": 0.7191,
+       "recall": 0.4161,
+       "f05": 0.6277,
+       "tp": 1124,
+       "proposed": 1563,
+       "gold": 2701
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.5,
+       "precision": 0.7213,
+       "recall": 0.4128,
+       "f05": 0.6275,
+       "tp": 1100,
+       "proposed": 1525,
+       "gold": 2665
+      },
+      {
+       "name": "total|revert_only|a5.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 5.0,
+       "threshold": 0.5,
+       "precision": 0.7245,
+       "recall": 0.4084,
+       "f05": 0.6274,
+       "tp": 1086,
+       "proposed": 1499,
+       "gold": 2659
+      }
+     ]
+    }
+   },
+   "conll_2fold_cv": {
+    "nbest": {
+     "precision": 0.7006,
+     "recall": 0.4368,
+     "f05": 0.6251,
+     "tp": 1196,
+     "proposed": 1707,
+     "gold": 2738
+    },
+    "accept_gate": {
+     "precision": 0.7141,
+     "recall": 0.4036,
+     "f05": 0.6189,
+     "tp": 1064,
+     "proposed": 1490,
+     "gold": 2636
+    },
+    "nbest_then_gate": {
+     "independent": {
+      "precision": 0.7408,
+      "recall": 0.3925,
+      "f05": 0.6292,
+      "tp": 1032,
+      "proposed": 1393,
+      "gold": 2629
+     },
+     "joint": {
+      "precision": 0.7335,
+      "recall": 0.3961,
+      "f05": 0.6267,
+      "tp": 1046,
+      "proposed": 1426,
+      "gold": 2641
+     }
+    },
+    "gate_then_nbest": {
+     "independent": {
+      "precision": 0.7433,
+      "recall": 0.3886,
+      "f05": 0.6285,
+      "tp": 1019,
+      "proposed": 1371,
+      "gold": 2622
+     },
+     "joint": {
+      "precision": 0.7356,
+      "recall": 0.3962,
+      "f05": 0.628,
+      "tp": 1046,
+      "proposed": 1422,
+      "gold": 2640
+     }
+    },
+    "gate_filtered_nbest": {
+     "independent": {
+      "precision": 0.7245,
+      "recall": 0.4084,
+      "f05": 0.6274,
+      "tp": 1086,
+      "proposed": 1499,
+      "gold": 2659
+     },
+     "joint": {
+      "precision": 0.7175,
+      "recall": 0.412,
+      "f05": 0.6249,
+      "tp": 1105,
+      "proposed": 1540,
+      "gold": 2682
+     }
+    }
+   },
+   "oracles": {
+    "note": "gate oracles keep/revert whole sentences with gold knowledge; nbest_candidates chooses the best candidate per sentence",
+    "nbest_candidates": {
+     "precision": 0.8551,
+     "recall": 0.5269,
+     "f05": 0.7604,
+     "tp": 1393,
+     "proposed": 1629,
+     "gold": 2644
+    },
+    "gate_on_greedy": {
+     "linear": {
+      "clean": {
+       "precision": 1.0,
+       "recall": 0.2679,
+       "f05": 0.6466,
+       "tp": 630,
+       "proposed": 630,
+       "gold": 2352
+      },
+      "net": {
+       "precision": 0.7712,
+       "recall": 0.4429,
+       "f05": 0.6717,
+       "tp": 1207,
+       "proposed": 1565,
+       "gold": 2725
+      }
+     }
+    },
+    "gate_on_nbest_selected": {
+     "policy": {
+      "name": "total|revert_only|a5.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 5.0
+     },
+     "clean": {
+      "precision": 1.0,
+      "recall": 0.2833,
+      "f05": 0.664,
+      "tp": 675,
+      "proposed": 675,
+      "gold": 2383
+     },
+     "net": {
+      "precision": 0.8764,
+      "recall": 0.387,
+      "f05": 0.6995,
+      "tp": 1000,
+      "proposed": 1141,
+      "gold": 2584
+     }
+    }
+   },
+   "widev_dev_selection": {
+    "nbest_policy": {
+     "name": "total|no_promote|a0.75",
+     "signal": "total",
+     "filter": "no_promote",
+     "alpha": 0.75,
+     "metrics": {
+      "precision": 0.5888,
+      "recall": 0.4034,
+      "f05": 0.5393,
+      "tp": 3079,
+      "proposed": 5229,
+      "gold": 7632
+     }
+    },
+    "gate_threshold": {
+     "linear": {
+      "threshold": 0.25,
+      "metrics": {
+       "precision": 0.5942,
+       "recall": 0.376,
+       "f05": 0.5324,
+       "tp": 2870,
+       "proposed": 4830,
+       "gold": 7632
+      }
+     }
+    },
+    "independent": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "metrics": {
+        "precision": 0.6103,
+        "recall": 0.3715,
+        "f05": 0.5408,
+        "tp": 2835,
+        "proposed": 4645,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "metrics": {
+        "precision": 0.6121,
+        "recall": 0.3702,
+        "f05": 0.5414,
+        "tp": 2825,
+        "proposed": 4615,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "metrics": {
+        "precision": 0.5988,
+        "recall": 0.3876,
+        "f05": 0.5399,
+        "tp": 2958,
+        "proposed": 4940,
+        "gold": 7632
+       }
+      }
+     }
+    },
+    "joint": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a1.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 1.0
+       },
+       "threshold": 0.25,
+       "metrics": {
+        "precision": 0.613,
+        "recall": 0.3679,
+        "f05": 0.5409,
+        "tp": 2808,
+        "proposed": 4581,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.15,
+       "metrics": {
+        "precision": 0.6,
+        "recall": 0.3893,
+        "f05": 0.5414,
+        "tp": 2971,
+        "proposed": 4952,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a1.5",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 1.5
+       },
+       "threshold": 0.35,
+       "metrics": {
+        "precision": 0.6177,
+        "recall": 0.3616,
+        "f05": 0.5411,
+        "tp": 2760,
+        "proposed": 4468,
+        "gold": 7632
+       }
+      }
+     }
+    },
+    "oracles": {
+     "note": "gate oracles keep/revert whole sentences with gold knowledge; nbest_candidates chooses the best candidate per sentence",
+     "nbest_candidates": {
+      "precision": 0.7699,
+      "recall": 0.4962,
+      "f05": 0.6934,
+      "tp": 3787,
+      "proposed": 4919,
+      "gold": 7632
+     },
+     "gate_on_greedy": {
+      "linear": {
+       "clean": {
+        "precision": 1.0,
+        "recall": 0.1681,
+        "f05": 0.5026,
+        "tp": 1283,
+        "proposed": 1283,
+        "gold": 7632
+       },
+       "net": {
+        "precision": 0.728,
+        "recall": 0.3805,
+        "f05": 0.6156,
+        "tp": 2904,
+        "proposed": 3989,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_on_nbest_selected": {
+      "policy": {
+       "name": "total|no_promote|a0.75",
+       "signal": "total",
+       "filter": "no_promote",
+       "alpha": 0.75
+      },
+      "clean": {
+       "precision": 1.0,
+       "recall": 0.1773,
+       "f05": 0.5186,
+       "tp": 1353,
+       "proposed": 1353,
+       "gold": 7632
+      },
+      "net": {
+       "precision": 0.7436,
+       "recall": 0.3776,
+       "f05": 0.6228,
+       "tp": 2882,
+       "proposed": 3876,
+       "gold": 7632
+      }
+     }
+    }
+   },
+   "dev_selected_applied_on_conll": {
+    "source": "/work/eval/widev_mc00.eval.json",
+    "nbest": {
+     "policy": {
+      "name": "total|no_promote|a0.75",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.75
+     },
+     "changed_vs_greedy": 185,
+     "metrics": {
+      "precision": 0.6818,
+      "recall": 0.4514,
+      "f05": 0.6186,
+      "tp": 1249,
+      "proposed": 1832,
+      "gold": 2767
+     }
+    },
+    "stack_oracle": {
+     "note": "gold-knowledge gate oracle on the dev-selected n-best edit set (keep it or revert the whole sentence to source)",
+     "policy": {
+      "name": "total|no_promote|a0.75",
+      "signal": "total",
+      "filter": "no_promote",
+      "alpha": 0.75
+     },
+     "clean": {
+      "precision": 1.0,
+      "recall": 0.2763,
+      "f05": 0.6563,
+      "tp": 656,
+      "proposed": 656,
+      "gold": 2374
+     },
+     "net": {
+      "precision": 0.7825,
+      "recall": 0.4377,
+      "f05": 0.676,
+      "tp": 1198,
+      "proposed": 1531,
+      "gold": 2737
+     }
+    },
+    "accept_gate": {
+     "linear": {
+      "threshold": 0.25,
+      "changed_vs_greedy": 53,
+      "metrics": {
+       "precision": 0.6719,
+       "recall": 0.4481,
+       "f05": 0.6109,
+       "tp": 1235,
+       "proposed": 1838,
+       "gold": 2756
+      }
+     }
+    },
+    "independent": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "changed_vs_greedy": 217,
+       "metrics": {
+        "precision": 0.6876,
+        "recall": 0.4421,
+        "f05": 0.6189,
+        "tp": 1213,
+        "proposed": 1764,
+        "gold": 2744
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "changed_vs_greedy": 217,
+       "metrics": {
+        "precision": 0.6865,
+        "recall": 0.4415,
+        "f05": 0.6179,
+        "tp": 1211,
+        "proposed": 1764,
+        "gold": 2743
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.25,
+       "changed_vs_greedy": 216,
+       "metrics": {
+        "precision": 0.684,
+        "recall": 0.4441,
+        "f05": 0.6173,
+        "tp": 1223,
+        "proposed": 1788,
+        "gold": 2754
+       }
+      }
+     }
+    },
+    "joint": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a1.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 1.0
+       },
+       "threshold": 0.25,
+       "changed_vs_greedy": 191,
+       "metrics": {
+        "precision": 0.6908,
+        "recall": 0.4348,
+        "f05": 0.6181,
+        "tp": 1191,
+        "proposed": 1724,
+        "gold": 2739
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.15,
+       "changed_vs_greedy": 194,
+       "metrics": {
+        "precision": 0.6846,
+        "recall": 0.4479,
+        "f05": 0.6191,
+        "tp": 1237,
+        "proposed": 1807,
+        "gold": 2762
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a1.5",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 1.5
+       },
+       "threshold": 0.35,
+       "changed_vs_greedy": 244,
+       "metrics": {
+        "precision": 0.7027,
+        "recall": 0.429,
+        "f05": 0.6232,
+        "tp": 1170,
+        "proposed": 1665,
+        "gold": 2727
+       }
+      }
+     }
+    }
+   }
+  },
+  "serving_mc08": {
+   "greedy": {
+    "precision": 0.7069,
+    "recall": 0.4093,
+    "f05": 0.6172,
+    "tp": 1112,
+    "proposed": 1573,
+    "gold": 2717
+   },
+   "nbest_grid_conll_tuned": {
+    "NOTE": "best grid point on CoNLL-14 \u2014 tuned on the scored data, reference only",
+    "precision": 0.751,
+    "recall": 0.4,
+    "f05": 0.6389,
+    "tp": 1074,
+    "proposed": 1430,
+    "gold": 2685,
+    "name": "total|revert_only|a3.0",
+    "changed_vs_greedy": 152
+   },
+   "nbest_grid_top10": [
+    {
+     "name": "total|revert_only|a3.0",
+     "precision": 0.751,
+     "recall": 0.4,
+     "f05": 0.6389,
+     "tp": 1074,
+     "proposed": 1430,
+     "gold": 2685,
+     "changed_vs_greedy": 152
+    },
+    {
+     "name": "total|revert_only|a5.0",
+     "precision": 0.7511,
+     "recall": 0.395,
+     "f05": 0.6363,
+     "tp": 1053,
+     "proposed": 1402,
+     "gold": 2666,
+     "changed_vs_greedy": 174
+    },
+    {
+     "name": "total|revert_only|a2.0",
+     "precision": 0.7438,
+     "recall": 0.4004,
+     "f05": 0.6349,
+     "tp": 1077,
+     "proposed": 1448,
+     "gold": 2690,
+     "changed_vs_greedy": 138
+    },
+    {
+     "name": "total|revert_only|a1.5",
+     "precision": 0.7381,
+     "recall": 0.4021,
+     "f05": 0.6324,
+     "tp": 1082,
+     "proposed": 1466,
+     "gold": 2691,
+     "changed_vs_greedy": 124
+    },
+    {
+     "name": "total|revert_only|a10.0",
+     "precision": 0.7507,
+     "recall": 0.3859,
+     "f05": 0.6313,
+     "tp": 1021,
+     "proposed": 1360,
+     "gold": 2646,
+     "changed_vs_greedy": 205
+    },
+    {
+     "name": "total|no_promote|a1.5",
+     "precision": 0.7322,
+     "recall": 0.4038,
+     "f05": 0.6298,
+     "tp": 1091,
+     "proposed": 1490,
+     "gold": 2702,
+     "changed_vs_greedy": 164
+    },
+    {
+     "name": "total|no_promote|a1.0",
+     "precision": 0.7299,
+     "recall": 0.4052,
+     "f05": 0.6291,
+     "tp": 1097,
+     "proposed": 1503,
+     "gold": 2707,
+     "changed_vs_greedy": 125
+    },
+    {
+     "name": "total|no_promote|a2.0",
+     "precision": 0.7324,
+     "recall": 0.4018,
+     "f05": 0.6289,
+     "tp": 1084,
+     "proposed": 1480,
+     "gold": 2698,
+     "changed_vs_greedy": 191
+    },
+    {
+     "name": "total|revert_only|a1.0",
+     "precision": 0.7309,
+     "recall": 0.4036,
+     "f05": 0.6289,
+     "tp": 1089,
+     "proposed": 1490,
+     "gold": 2698,
+     "changed_vs_greedy": 97
+    },
+    {
+     "name": "total|revert_only|a0.75",
+     "precision": 0.7287,
+     "recall": 0.4059,
+     "f05": 0.6287,
+     "tp": 1096,
+     "proposed": 1504,
+     "gold": 2700,
+     "changed_vs_greedy": 80
+    }
+   ],
+   "nbest_oracle": {
+    "precision": 0.8904,
+    "recall": 0.4983,
+    "f05": 0.7693,
+    "tp": 1300,
+    "proposed": 1460,
+    "gold": 2609
+   },
+   "accept_gate_greedy": {
+    "head": "shipped #459 linear (accept_head.json)",
+    "best_grid": {
+     "threshold": 0.5,
+     "precision": 0.7382,
+     "recall": 0.3852,
+     "f05": 0.6238,
+     "accepted_sentences": 706,
+     "edited_sentences": 821
+    },
+    "sweep": [
+     {
+      "threshold": 0.0,
+      "f05": 0.6172,
+      "precision": 0.7069,
+      "recall": 0.4093
+     },
+     {
+      "threshold": 0.05,
+      "f05": 0.6172,
+      "precision": 0.7069,
+      "recall": 0.4093
+     },
+     {
+      "threshold": 0.1,
+      "f05": 0.6172,
+      "precision": 0.7069,
+      "recall": 0.4093
+     },
+     {
+      "threshold": 0.15,
+      "f05": 0.6177,
+      "precision": 0.7087,
+      "recall": 0.4082
+     },
+     {
+      "threshold": 0.2,
+      "f05": 0.6194,
+      "precision": 0.7114,
+      "recall": 0.4082
+     },
+     {
+      "threshold": 0.25,
+      "f05": 0.62,
+      "precision": 0.7124,
+      "recall": 0.4082
+     },
+     {
+      "threshold": 0.3,
+      "f05": 0.62,
+      "precision": 0.7137,
+      "recall": 0.4064
+     },
+     {
+      "threshold": 0.35,
+      "f05": 0.6214,
+      "precision": 0.7189,
+      "recall": 0.4028
+     },
+     {
+      "threshold": 0.4,
+      "f05": 0.6222,
+      "precision": 0.7222,
+      "recall": 0.4005
+     },
+     {
+      "threshold": 0.45,
+      "f05": 0.6224,
+      "precision": 0.7268,
+      "recall": 0.3953
+     },
+     {
+      "threshold": 0.5,
+      "f05": 0.6238,
+      "precision": 0.7382,
+      "recall": 0.3852
+     },
+     {
+      "threshold": 0.55,
+      "f05": 0.6196,
+      "precision": 0.7413,
+      "recall": 0.374
+     },
+     {
+      "threshold": 0.6,
+      "f05": 0.6155,
+      "precision": 0.7521,
+      "recall": 0.3566
+     },
+     {
+      "threshold": 0.65,
+      "f05": 0.6036,
+      "precision": 0.7518,
+      "recall": 0.3376
+     },
+     {
+      "threshold": 0.7,
+      "f05": 0.5911,
+      "precision": 0.7602,
+      "recall": 0.3128
+     },
+     {
+      "threshold": 0.75,
+      "f05": 0.5682,
+      "precision": 0.7643,
+      "recall": 0.2804
+     },
+     {
+      "threshold": 0.8,
+      "f05": 0.5277,
+      "precision": 0.7765,
+      "recall": 0.2313
+     },
+     {
+      "threshold": 0.85,
+      "f05": 0.4406,
+      "precision": 0.8071,
+      "recall": 0.1564
+     },
+     {
+      "threshold": 0.9,
+      "f05": 0.198,
+      "precision": 0.7891,
+      "recall": 0.0496
+     },
+     {
+      "threshold": 0.95,
+      "f05": 0.005,
+      "precision": 0.5,
+      "recall": 0.001
+     },
+     {
+      "threshold": 1.0,
+      "f05": 0.0,
+      "precision": 1.0,
+      "recall": 0.0
+     }
+    ],
+    "oracle_clean": {
+     "precision": 1.0,
+     "recall": 0.2759,
+     "f05": 0.6557,
+     "tp": 656,
+     "proposed": 656,
+     "gold": 2378
+    },
+    "oracle_net": {
+     "precision": 0.8046,
+     "recall": 0.4023,
+     "f05": 0.6705,
+     "tp": 1079,
+     "proposed": 1341,
+     "gold": 2682
+    },
+    "gate_feature_ms_all_candidates": {
+     "median": 0.101,
+     "mean": 0.199,
+     "p90": 0.49,
+     "n": 1312
+    }
+   },
+   "channel_only": {
+    "rule": "gem GectorDecoder#select_nbest with no scorer (argmax delta_channel)",
+    "precision": 0.7069,
+    "recall": 0.4093,
+    "f05": 0.6172,
+    "tp": 1112,
+    "proposed": 1573,
+    "gold": 2717,
+    "changed_vs_greedy": 0,
+    "selected_kind_counts": {
+     "baseline": 1312
+    },
+    "with_accept_gate_best": {
+     "threshold": 0.5,
+     "precision": 0.7382,
+     "recall": 0.3852,
+     "f05": 0.6238,
+     "tp": 1015,
+     "proposed": 1375,
+     "gold": 2635,
+     "accepted_vs_source": 0
+    },
+    "gate_then_channel_best": {
+     "threshold": 0.5,
+     "precision": 0.7382,
+     "recall": 0.3852,
+     "f05": 0.6238,
+     "tp": 1015,
+     "proposed": 1375,
+     "gold": 2635
+    },
+    "official_cross_check": {
+     "P": 0.7069,
+     "R": 0.4093,
+     "F05": 0.6172
+    }
+   },
+   "combinations_conll_tuned": {
+    "nbest_then_gate": {
+     "best_grid": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0,
+      "threshold": 0.25,
+      "precision": 0.7555,
+      "recall": 0.3993,
+      "f05": 0.6411,
+      "tp": 1072,
+      "proposed": 1419,
+      "gold": 2685
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.25,
+       "precision": 0.7555,
+       "recall": 0.3993,
+       "f05": 0.6411,
+       "tp": 1072,
+       "proposed": 1419,
+       "gold": 2685
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.3,
+       "precision": 0.7564,
+       "recall": 0.3978,
+       "f05": 0.6408,
+       "tp": 1062,
+       "proposed": 1404,
+       "gold": 2670
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.4,
+       "precision": 0.7623,
+       "recall": 0.3912,
+       "f05": 0.6408,
+       "tp": 1036,
+       "proposed": 1359,
+       "gold": 2648
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.35,
+       "precision": 0.7589,
+       "recall": 0.394,
+       "f05": 0.6403,
+       "tp": 1048,
+       "proposed": 1381,
+       "gold": 2660
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.2,
+       "precision": 0.7532,
+       "recall": 0.4,
+       "f05": 0.6401,
+       "tp": 1074,
+       "proposed": 1426,
+       "gold": 2685
+      }
+     ]
+    },
+    "gate_then_nbest": {
+     "best_grid": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0,
+      "threshold": 0.25,
+      "precision": 0.7546,
+      "recall": 0.3996,
+      "f05": 0.6408,
+      "tp": 1073,
+      "proposed": 1422,
+      "gold": 2685
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.25,
+       "precision": 0.7546,
+       "recall": 0.3996,
+       "f05": 0.6408,
+       "tp": 1073,
+       "proposed": 1422,
+       "gold": 2685
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.3,
+       "precision": 0.7551,
+       "recall": 0.3981,
+       "f05": 0.6403,
+       "tp": 1064,
+       "proposed": 1409,
+       "gold": 2673
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.2,
+       "precision": 0.7535,
+       "recall": 0.3996,
+       "f05": 0.6401,
+       "tp": 1073,
+       "proposed": 1424,
+       "gold": 2685
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.35,
+       "precision": 0.7576,
+       "recall": 0.3946,
+       "f05": 0.6399,
+       "tp": 1050,
+       "proposed": 1386,
+       "gold": 2661
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.4,
+       "precision": 0.7599,
+       "recall": 0.3918,
+       "f05": 0.6397,
+       "tp": 1041,
+       "proposed": 1370,
+       "gold": 2657
+      }
+     ]
+    },
+    "gate_filtered_nbest": {
+     "best_grid": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0,
+      "threshold": 0.3,
+      "precision": 0.7557,
+      "recall": 0.3986,
+      "f05": 0.6408,
+      "tp": 1067,
+      "proposed": 1412,
+      "gold": 2677
+     },
+     "top5": [
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.3,
+       "precision": 0.7557,
+       "recall": 0.3986,
+       "f05": 0.6408,
+       "tp": 1067,
+       "proposed": 1412,
+       "gold": 2677
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.25,
+       "precision": 0.7546,
+       "recall": 0.3993,
+       "f05": 0.6406,
+       "tp": 1073,
+       "proposed": 1422,
+       "gold": 2687
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.35,
+       "precision": 0.757,
+       "recall": 0.3965,
+       "f05": 0.6405,
+       "tp": 1059,
+       "proposed": 1399,
+       "gold": 2671
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.2,
+       "precision": 0.7532,
+       "recall": 0.4,
+       "f05": 0.6401,
+       "tp": 1074,
+       "proposed": 1426,
+       "gold": 2685
+      },
+      {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0,
+       "threshold": 0.4,
+       "precision": 0.7568,
+       "recall": 0.3956,
+       "f05": 0.6399,
+       "tp": 1055,
+       "proposed": 1394,
+       "gold": 2667
+      }
+     ]
+    }
+   },
+   "conll_2fold_cv": {
+    "nbest": {
+     "precision": 0.751,
+     "recall": 0.4,
+     "f05": 0.6389,
+     "tp": 1074,
+     "proposed": 1430,
+     "gold": 2685
+    },
+    "accept_gate": {
+     "precision": 0.7306,
+     "recall": 0.3908,
+     "f05": 0.6224,
+     "tp": 1036,
+     "proposed": 1418,
+     "gold": 2651
+    },
+    "nbest_then_gate": {
+     "independent": {
+      "precision": 0.7636,
+      "recall": 0.3848,
+      "f05": 0.638,
+      "tp": 1014,
+      "proposed": 1328,
+      "gold": 2635
+     },
+     "joint": {
+      "precision": 0.7572,
+      "recall": 0.3937,
+      "f05": 0.6392,
+      "tp": 1048,
+      "proposed": 1384,
+      "gold": 2662
+     }
+    },
+    "gate_then_nbest": {
+     "independent": {
+      "precision": 0.7635,
+      "recall": 0.382,
+      "f05": 0.6364,
+      "tp": 1007,
+      "proposed": 1319,
+      "gold": 2636
+     },
+     "joint": {
+      "precision": 0.7542,
+      "recall": 0.3984,
+      "f05": 0.6399,
+      "tp": 1065,
+      "proposed": 1412,
+      "gold": 2673
+     }
+    },
+    "gate_filtered_nbest": {
+     "independent": {
+      "precision": 0.7562,
+      "recall": 0.3901,
+      "f05": 0.6367,
+      "tp": 1033,
+      "proposed": 1366,
+      "gold": 2648
+     },
+     "joint": {
+      "precision": 0.7552,
+      "recall": 0.3966,
+      "f05": 0.6395,
+      "tp": 1061,
+      "proposed": 1405,
+      "gold": 2675
+     }
+    }
+   },
+   "oracles": {
+    "note": "gate oracles keep/revert whole sentences with gold knowledge; nbest_candidates chooses the best candidate per sentence",
+    "nbest_candidates": {
+     "precision": 0.8904,
+     "recall": 0.4983,
+     "f05": 0.7693,
+     "tp": 1300,
+     "proposed": 1460,
+     "gold": 2609
+    },
+    "gate_on_greedy": {
+     "linear": {
+      "clean": {
+       "precision": 1.0,
+       "recall": 0.2759,
+       "f05": 0.6557,
+       "tp": 656,
+       "proposed": 656,
+       "gold": 2378
+      },
+      "net": {
+       "precision": 0.8046,
+       "recall": 0.4023,
+       "f05": 0.6705,
+       "tp": 1079,
+       "proposed": 1341,
+       "gold": 2682
+      }
+     }
+    },
+    "gate_on_nbest_selected": {
+     "policy": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0
+     },
+     "clean": {
+      "precision": 1.0,
+      "recall": 0.297,
+      "f05": 0.6787,
+      "tp": 720,
+      "proposed": 720,
+      "gold": 2424
+     },
+     "net": {
+      "precision": 0.9072,
+      "recall": 0.3655,
+      "f05": 0.6998,
+      "tp": 938,
+      "proposed": 1034,
+      "gold": 2566
+     }
+    }
+   },
+   "widev_dev_selection": {
+    "nbest_policy": {
+     "name": "total|revert_only|a3.0",
+     "signal": "total",
+     "filter": "revert_only",
+     "alpha": 3.0,
+     "metrics": {
+      "precision": 0.6545,
+      "recall": 0.3306,
+      "f05": 0.5472,
+      "tp": 2523,
+      "proposed": 3855,
+      "gold": 7632
+     }
+    },
+    "gate_threshold": {
+     "linear": {
+      "threshold": 0.4,
+      "metrics": {
+       "precision": 0.6423,
+       "recall": 0.3311,
+       "f05": 0.5407,
+       "tp": 2527,
+       "proposed": 3934,
+       "gold": 7632
+      }
+     }
+    },
+    "independent": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "metrics": {
+        "precision": 0.6746,
+        "recall": 0.3143,
+        "f05": 0.5488,
+        "tp": 2399,
+        "proposed": 3556,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "metrics": {
+        "precision": 0.6749,
+        "recall": 0.312,
+        "f05": 0.5475,
+        "tp": 2381,
+        "proposed": 3528,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "metrics": {
+        "precision": 0.6682,
+        "recall": 0.3198,
+        "f05": 0.5487,
+        "tp": 2441,
+        "proposed": 3653,
+        "gold": 7632
+       }
+      }
+     }
+    },
+    "joint": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.35,
+       "metrics": {
+        "precision": 0.6704,
+        "recall": 0.3191,
+        "f05": 0.5494,
+        "tp": 2435,
+        "proposed": 3632,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.35,
+       "metrics": {
+        "precision": 0.6562,
+        "recall": 0.3329,
+        "f05": 0.5495,
+        "tp": 2541,
+        "proposed": 3872,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.35,
+       "metrics": {
+        "precision": 0.6657,
+        "recall": 0.3246,
+        "f05": 0.5501,
+        "tp": 2477,
+        "proposed": 3721,
+        "gold": 7632
+       }
+      }
+     }
+    },
+    "oracles": {
+     "note": "gate oracles keep/revert whole sentences with gold knowledge; nbest_candidates chooses the best candidate per sentence",
+     "nbest_candidates": {
+      "precision": 0.8198,
+      "recall": 0.4511,
+      "f05": 0.7046,
+      "tp": 3443,
+      "proposed": 4200,
+      "gold": 7632
+     },
+     "gate_on_greedy": {
+      "linear": {
+       "clean": {
+        "precision": 1.0,
+        "recall": 0.1774,
+        "f05": 0.5189,
+        "tp": 1354,
+        "proposed": 1354,
+        "gold": 7632
+       },
+       "net": {
+        "precision": 0.7683,
+        "recall": 0.3354,
+        "f05": 0.6107,
+        "tp": 2560,
+        "proposed": 3332,
+        "gold": 7632
+       }
+      }
+     },
+     "gate_on_nbest_selected": {
+      "policy": {
+       "name": "total|revert_only|a3.0",
+       "signal": "total",
+       "filter": "revert_only",
+       "alpha": 3.0
+      },
+      "clean": {
+       "precision": 1.0,
+       "recall": 0.1876,
+       "f05": 0.5359,
+       "tp": 1432,
+       "proposed": 1432,
+       "gold": 7632
+      },
+      "net": {
+       "precision": 0.802,
+       "recall": 0.318,
+       "f05": 0.6149,
+       "tp": 2427,
+       "proposed": 3026,
+       "gold": 7632
+      }
+     }
+    }
+   },
+   "dev_selected_applied_on_conll": {
+    "source": "/work/eval/widev_mc08.eval.json",
+    "nbest": {
+     "policy": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0
+     },
+     "changed_vs_greedy": 152,
+     "metrics": {
+      "precision": 0.751,
+      "recall": 0.4,
+      "f05": 0.6389,
+      "tp": 1074,
+      "proposed": 1430,
+      "gold": 2685
+     }
+    },
+    "stack_oracle": {
+     "note": "gold-knowledge gate oracle on the dev-selected n-best edit set (keep it or revert the whole sentence to source)",
+     "policy": {
+      "name": "total|revert_only|a3.0",
+      "signal": "total",
+      "filter": "revert_only",
+      "alpha": 3.0
+     },
+     "clean": {
+      "precision": 1.0,
+      "recall": 0.297,
+      "f05": 0.6787,
+      "tp": 720,
+      "proposed": 720,
+      "gold": 2424
+     },
+     "net": {
+      "precision": 0.9072,
+      "recall": 0.3655,
+      "f05": 0.6998,
+      "tp": 938,
+      "proposed": 1034,
+      "gold": 2566
+     }
+    },
+    "accept_gate": {
+     "linear": {
+      "threshold": 0.4,
+      "changed_vs_greedy": 61,
+      "metrics": {
+       "precision": 0.7222,
+       "recall": 0.4005,
+       "f05": 0.6222,
+       "tp": 1071,
+       "proposed": 1483,
+       "gold": 2674
+      }
+     }
+    },
+    "independent": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "changed_vs_greedy": 189,
+       "metrics": {
+        "precision": 0.7623,
+        "recall": 0.3912,
+        "f05": 0.6408,
+        "tp": 1036,
+        "proposed": 1359,
+        "gold": 2648
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "changed_vs_greedy": 189,
+       "metrics": {
+        "precision": 0.7599,
+        "recall": 0.3918,
+        "f05": 0.6397,
+        "tp": 1041,
+        "proposed": 1370,
+        "gold": 2657
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.4,
+       "changed_vs_greedy": 184,
+       "metrics": {
+        "precision": 0.7568,
+        "recall": 0.3956,
+        "f05": 0.6399,
+        "tp": 1055,
+        "proposed": 1394,
+        "gold": 2667
+       }
+      }
+     }
+    },
+    "joint": {
+     "nbest_then_gate": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.35,
+       "changed_vs_greedy": 179,
+       "metrics": {
+        "precision": 0.7589,
+        "recall": 0.394,
+        "f05": 0.6403,
+        "tp": 1048,
+        "proposed": 1381,
+        "gold": 2660
+       }
+      }
+     },
+     "gate_then_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|no_promote|a0.75",
+        "signal": "total",
+        "filter": "no_promote",
+        "alpha": 0.75
+       },
+       "threshold": 0.35,
+       "changed_vs_greedy": 130,
+       "metrics": {
+        "precision": 0.7356,
+        "recall": 0.3992,
+        "f05": 0.6295,
+        "tp": 1071,
+        "proposed": 1456,
+        "gold": 2683
+       }
+      }
+     },
+     "gate_filtered_nbest": {
+      "linear": {
+       "policy": {
+        "name": "total|revert_only|a3.0",
+        "signal": "total",
+        "filter": "revert_only",
+        "alpha": 3.0
+       },
+       "threshold": 0.35,
+       "changed_vs_greedy": 176,
+       "metrics": {
+        "precision": 0.757,
+        "recall": 0.3965,
+        "f05": 0.6405,
+        "tp": 1059,
+        "proposed": 1399,
+        "gold": 2671
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "latency": {
+  "decode_ms_per_sentence_24_sample_32_threads": {
+   "gate_mc00": {
+    "greedy": 265.4,
+    "nbest": 367.1,
+    "ratio": 1.38,
+    "nbest_candidates_mean": 7.0
+   },
+   "serving_mc08": {
+    "greedy": 238.8,
+    "nbest": 324.4,
+    "ratio": 1.36,
+    "nbest_candidates_mean": 5.5
+   },
+   "note": "24-sample sequential decode on cpu-performance, ORT_THREADS=32 (load on the job grid made absolute ms ~1.5x the frozen 157.6 ms row; compare within this table)"
+  },
+  "pll_scoring_cpu_wall": {
+   "conll14_mc00": {
+    "sentences": 1312,
+    "candidates": 8987,
+    "rows_per_sentence_mean": 45.6,
+    "wall_seconds_16shards_x_2threads": 588,
+    "wall_ms_per_sentence": 448
+   },
+   "conll14_mc08": {
+    "sentences": 1312,
+    "candidates": 7719,
+    "rows_per_sentence_mean": 34.3,
+    "wall_seconds_16shards_x_2threads": 352,
+    "wall_ms_per_sentence": 268
+   },
+   "model": "distilroberta-base masked-PLL span margins (scripts/nbest_rescore.py SpanPll)"
+  },
+  "pll_scoring_gpu_l4": {
+   "widev_mc00": {
+    "sentences": 4384,
+    "rows_per_sentence_mean": 59.8,
+    "pll_ms_mean": 30.5,
+    "pll_ms_median": 7.5,
+    "wall_seconds": 89
+   },
+   "widev_mc08": {
+    "sentences": 4384,
+    "rows_per_sentence_mean": 38.9,
+    "pll_ms_mean": 20.1,
+    "pll_ms_median": 7.4,
+    "wall_seconds": 96
+   },
+   "note": "single process, distilroberta-base bf16 autocast batch 64 on one NVIDIA L4 (l4x1); the same scoring on 32 CPU cores was ~10x slower than the 16-shard x 2-thread CPU run on CoNLL-14 above and was not used for widev"
+  },
+  "accept_head_feature_scoring_ms_per_sentence": {
+   "mc00_mean": 0.256,
+   "mc08_mean": 0.199,
+   "note": "59 features + linear head over every candidate, from en_stack_eval"
+  }
+ },
+ "reproduce": {
+  "jobs": "k27-sv2-nbest (6b3844ab8ed4b5948fa4c20f; decode+score+evals) and k27-sv2-nbest-cont (6b384a4c8ed4b5948fa4d0c3; channel-only + widev + dev-selected evals)",
+  "bucket": "hf://buckets/rhtse/jobs-artifacts/k27-sv2/nbest/ (cands/, scored/, eval/, eval_dev/, gem_check/, timing/)",
+  "commands": [
+   "ruby -rkotoshu scripts/en_stack_decode.rb MODEL IN OUT SHARD_IDX SHARDS (ROUNDS=4 MIN_CONFIDENCE={0.0,0.8} ORT_THREADS=1, 24 shards)",
+   "python3 scripts/en_stack_score.py --candidates cands.jsonl --out scored.jsonl --kinds all --device cpu --shards 16",
+   "python3 scripts/en_stack_eval.py eval --candidates scored.jsonl --m2 GOLD.m2 --gate linear=accept_head.json --cv --dev-selection widev.eval.json --official-m2scorer m2scorer.py --write-outputs",
+   "python3 scripts/channel_only_eval.py --candidates scored.jsonl --ann-pkl ann.pkl --gate accept_head.json --m2 GOLD.m2 --m2scorer m2scorer.py"
+  ],
+  "scripts": [
+   "scripts/en_stack_decode.rb",
+   "scripts/en_stack_score.py",
+   "scripts/en_stack_eval.py",
+   "scripts/en_stack_features.py",
+   "scripts/en_accept_gate_m2.py",
+   "scripts/nbest_rescore.py",
+   "scripts/realword_pll.py",
+   "scripts/channel_only_eval.py",
+   "scripts/gem_check.rb"
+  ]
+ },
+ "caveats": [
+  "The LM scorer (distilroberta-base masked-PLL margins) is an external hook, not a shipped artifact: the gem's channel-only select_nbest gains +0.18 pt on the gate row (0.6082 -> 0.6100) and is a no-op on the serving row at mc 0.8 (every fired edit has confidence >= 0.8, every promote delta is negative); the n-best win needs a scorer callable injected into select_nbest/rescore_nbest.",
+  "distilroberta-base is graded for research use; licensing of the rescoring LM is not evaluated here.",
+  "n-best decoding costs 1.36-1.38x the greedy decode on the 24-sentence sample; masked-LM scoring adds 0.27-0.45 s/sentence wall on 32 vCPU for all candidates (0.45 at mc 0.0, 0.27 at mc 0.8); the accept head feature pass adds ~0.2-0.26 ms.",
+  "The best grid rows are selected on the scored data (CoNLL-14); the dev rows in dev_selected_applied_on_conll use knobs selected on W&I+LOCNESS dev and are the honest operating points.",
+  "The 0.65 gate target is a design target for a future rung; the best CoNLL-tuned gate row here is below it."
+ ],
+ "paired_bootstrap": {
+  "method": "sentence-level paired bootstrap, 10,000 replicates, seed 20260102, official M2 per-sentence counts (m2_type_attribution.py) via bootstrap_ci.py; candidate minus incumbent (CI sign flipped to candidate - incumbent)",
+  "serving_shipped_vs_nbest_accept_head_dev": {
+   "note": "shipped serving (mc 0.8 + accept head T 0.50) vs n-best + accept head dev-selected independent (mc 0.8, revert_only|a3.0, T 0.40)",
+   "incumbent": {
+    "label": "grammar-en v0.6.0 serving (mc 0.8, accept head T 0.50)",
+    "precision": 0.7382,
+    "recall": 0.3852,
+    "f0.5": 0.6238,
+    "f0.5_ci": [
+     0.604,
+     0.6431
+    ]
+   },
+   "candidate": {
+    "label": "n-best + accept head, dev-selected (mc 0.8)",
+    "precision": 0.7623,
+    "recall": 0.3912,
+    "f0.5": 0.6408,
+    "f0.5_ci": [
+     0.6208,
+     0.6602
+    ]
+   },
+   "candidate_minus_incumbent_f0.5": {
+    "estimate": 0.0169,
+    "ci": [
+     0.0097,
+     0.0245
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_precision": {
+    "estimate": 0.0241,
+    "ci": [
+     0.0137,
+     0.0345
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_recall": {
+    "estimate": 0.006,
+    "ci": [
+     -0.0009,
+     0.0133
+    ],
+    "p_value": 0.0892
+   }
+  },
+  "serving_shipped_vs_nbest_alone_dev": {
+   "note": "shipped serving vs n-best alone dev-selected (mc 0.8, revert_only|a3.0)",
+   "incumbent": {
+    "label": "grammar-en v0.6.0 serving (mc 0.8, accept head T 0.50)",
+    "precision": 0.7382,
+    "recall": 0.3852,
+    "f0.5": 0.6238,
+    "f0.5_ci": [
+     0.604,
+     0.6431
+    ]
+   },
+   "candidate": {
+    "label": "n-best alone, dev-selected (mc 0.8)",
+    "precision": 0.751,
+    "recall": 0.4,
+    "f0.5": 0.6389,
+    "f0.5_ci": [
+     0.6195,
+     0.6582
+    ]
+   },
+   "candidate_minus_incumbent_f0.5": {
+    "estimate": 0.0151,
+    "ci": [
+     0.0072,
+     0.0233
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_precision": {
+    "estimate": 0.0129,
+    "ci": [
+     0.0011,
+     0.0245
+    ],
+    "p_value": 0.0318
+   },
+   "candidate_minus_incumbent_recall": {
+    "estimate": 0.0148,
+    "ci": [
+     0.0072,
+     0.0227
+    ],
+    "p_value": 0.0
+   }
+  },
+  "serving_base_vs_nbest_accept_head_dev": {
+   "note": "serving base head off (mc 0.8) vs n-best + accept head dev-selected",
+   "incumbent": {
+    "label": "serving base (mc 0.8, head off)",
+    "precision": 0.7069,
+    "recall": 0.4093,
+    "f0.5": 0.6172,
+    "f0.5_ci": [
+     0.5975,
+     0.6366
+    ]
+   },
+   "candidate": {
+    "label": "n-best + accept head, dev-selected (mc 0.8)",
+    "precision": 0.7623,
+    "recall": 0.3912,
+    "f0.5": 0.6408,
+    "f0.5_ci": [
+     0.6208,
+     0.6602
+    ]
+   },
+   "candidate_minus_incumbent_f0.5": {
+    "estimate": 0.0236,
+    "ci": [
+     0.0162,
+     0.031
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_precision": {
+    "estimate": 0.0554,
+    "ci": [
+     0.044,
+     0.0675
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_recall": {
+    "estimate": -0.018,
+    "ci": [
+     -0.0241,
+     -0.0125
+    ],
+    "p_value": 0.0
+   }
+  },
+  "gate_shipped_vs_nbest_accept_head_dev": {
+   "note": "shipped gate (mc 0.0 headless) vs n-best + accept head dev-selected joint gate_filtered_nbest (revert_only|a1.5, T 0.35)",
+   "incumbent": {
+    "label": "grammar-en v0.6.0 gate (mc 0.0)",
+    "precision": 0.663,
+    "recall": 0.457,
+    "f0.5": 0.6082,
+    "f0.5_ci": [
+     0.5899,
+     0.6264
+    ]
+   },
+   "candidate": {
+    "label": "n-best + accept head, dev-selected (mc 0.0)",
+    "precision": 0.7027,
+    "recall": 0.429,
+    "f0.5": 0.6232,
+    "f0.5_ci": [
+     0.6043,
+     0.6418
+    ]
+   },
+   "candidate_minus_incumbent_f0.5": {
+    "estimate": 0.015,
+    "ci": [
+     0.0076,
+     0.0223
+    ],
+    "p_value": 0.0002
+   },
+   "candidate_minus_incumbent_precision": {
+    "estimate": 0.0397,
+    "ci": [
+     0.03,
+     0.0499
+    ],
+    "p_value": 0.0
+   },
+   "candidate_minus_incumbent_recall": {
+    "estimate": -0.028,
+    "ci": [
+     -0.0354,
+     -0.0213
+    ],
+    "p_value": 0.0
+   }
+  }
+ }
+}
