@@ -1,8 +1,9 @@
 # Real-error corpus mining from public edit histories (R1, #458)
 
-Status: mining + build complete (2026-12-30); the candidate training job
-is running on HF Jobs; official CoNLL-14 M² packaging/eval is the
-coordinator's next step. Every number below is reproduced in
+Status: mining + build complete (2026-12-30); the scaled candidate
+`deberta-en-real-scaled` trained and measured on 2027-01-02 (official
+CoNLL-14 M² gate 0.5828; best calibrated 0.5892 at MIN_CONFIDENCE 0.7) —
+not adopted. Every number below is reproduced in
 `eval/reports/real-error-mining.en.json`; every artifact is archived in
 the private `kotoshu/kotoshu-code` dataset under `realmining/`
 (`record.json` carries the sha256 of each file).
@@ -314,20 +315,37 @@ same pinned file (`98219d27…`).
 
 ### Candidate status
 
-The scaled corpus has not been trained yet. Two measured candidates on
-the strict mined data exist: `deberta-en-real-mined` (the 6,004-row R1
-strict set; official M² gate F0.5 0.5869 vs the 0.5835 real-mix baseline,
-+0.34 pt) and the incumbent `grammar-en` v0.6.0 (lineage includes
-`realmining-en-strict`; gate 0.6082, calibrated 0.6172 at MIN_CONFIDENCE
-0.8). The per-rule mixtures question of #514 was measured on the
-synthetic rule families (`kotoshu/kotoshu` `docs/synthetic-rule-pack.md`, 15 arms: rule
-packs match extra real data on a 300k screening base and are a null on
-the full recipe, 0.5842 vs 0.5854).
+The scaled candidate `deberta-en-real-scaled` (recipe identical to
+`deberta-en-real-mined`: `microsoft/deberta-v3-base`, 1 round, keep 0.3,
+bf16, h200; 2,842,663 rows) trained on 2027-01-02 (HF Jobs h200, 42,734 s;
+`r1s2/final`) and was measured on the official CoNLL-14 M² gate
+(MIN_CONFIDENCE 0.0, 4 decode rounds) and the calibration sweep
+(MIN_CONFIDENCE 0.0–0.9):
+
+| row | P | R | F0.5 |
+|---|---:|---:|---:|
+| gate, MIN_CONFIDENCE 0.0 | 0.6201 | 0.4700 | **0.5828** |
+| calibrated, MIN_CONFIDENCE 0.7 (sweep best) | 0.6659 | 0.4035 | 0.5892 |
+| incumbent `grammar-en` v0.6.0 (gate / calibrated 0.8) | 0.6630 / 0.9686 | 0.4570 / 0.4748 | 0.6082 / 0.6172 |
+
+**Not adopted (measured null).** The scaled candidate is 2.54 pt below the
+incumbent gate row, 2.80 pt below the incumbent calibrated row, 0.07 pt
+below the `deberta-en-real-mix` gate baseline (0.5835) and 0.41 pt below the
+R1 candidate `deberta-en-real-mined` (0.5869). Scaling the strict mined
+corpus from 6,004 to 53,662 rows (0.21% → 1.89% of the training mixture) did
+not move the official gate. The artifact and its gates remain as a working
+record in `kotoshu/gec-artifacts/deberta-en-real-scaled` (`parity.json`
+PASS; `calibration.json`; `serving.json` min_confidence 0.7); the published
+`grammar-en` stays v0.6.0. The per-rule mixtures question of #514 was
+measured on the synthetic rule families (`kotoshu/kotoshu`
+`docs/synthetic-rule-pack.md`, 15 arms: rule packs match extra real data on
+a 300k screening base and are a null on the full recipe, 0.5842 vs 0.5854).
 
 ## Limitations / next steps
 
-- The mined corpus is 0.21% of the 2.795M-row mixture; this lane tests
-  whether real-edit breadth moves the official M² gate at that dose. The
+- The mined corpus is 0.21% of the 2.795M-row mixture (1.89% in the scaled
+  candidate); this lane tests whether real-edit breadth moves the official
+  M² gate at that dose — neither dose moved it above the incumbent. The
   24,145-row enjson-only set is the higher-dose alternative if the
   real-word FP-probe overlap is judged acceptable for grammar training.
 - Wikipedia yield is per-window: the 48 h window gave 2,849 pairs; more
@@ -335,9 +353,7 @@ the full recipe, 0.5842 vs 0.5854).
   archived as a manifest of candidate revision ids.
 - Single-direction reverts that were never reversed can still enter;
   contradictory a→b / b→a pairs are removed automatically.
-- The scaled corpus (53,662 rows) is registered but not yet trained; a
-  candidate run on the full mixture (or a reduced base + scaled pack) on
-  the official CoNLL-14 M² gate is the next step for #514. Windows older
-  than the recent-changes retention need `--enumerator allrevisions`
-  (~12.5 min per day at the throttle).
+- The scaled corpus (53,662 rows) is trained and measured (null, see
+  Candidate status); Windows older than the recent-changes retention need
+  `--enumerator allrevisions` (~12.5 min per day at the throttle).
 - 18 candidates had suppressed revision contents and were skipped.
