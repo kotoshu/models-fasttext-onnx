@@ -63,37 +63,51 @@ def load_dump(path, confusion, vocab):
     return rows
 
 
-def merge_rows(row_lists):
-    """Align ordered dumps on their (kind, key, ncand, true_pos) signature."""
-    idx = [0] * len(row_lists)
-    out = []
-    while all(idx[j] < len(row_lists[j]) for j in range(len(row_lists))):
-        sigs = [row_lists[j][idx[j]]["sig"] for j in range(len(row_lists))]
-        if len(set(sigs)) == 1:
-            out.append(tuple(row_lists[j][idx[j]] for j in range(len(row_lists))))
-            idx = [i + 1 for i in idx]
+def align_pair(ref, other, window=64):
+    """Order-preserving map ref index -> other index on matching row
+    signatures, skipping the few rows a model marks unscoreable."""
+    out = {}
+    i = j = 0
+    n, m = len(ref), len(other)
+    while i < n and j < m:
+        if ref[i]["sig"] == other[j]["sig"]:
+            out[i] = j
+            i += 1
+            j += 1
             continue
-        # advance whichever dump lags behind the first dump's signature
-        target = sigs[0]
-        advanced = False
-        for j in range(1, len(row_lists)):
-            # look ahead in dump j for target; look ahead in dump 0 for sigs[j]
-            for k in range(idx[j] + 1, min(idx[j] + 8, len(row_lists[j]))):
-                if row_lists[j][k]["sig"] == target:
-                    idx[j] = k
-                    advanced = True
-                    break
-            if advanced:
+        found_j = None
+        for jj in range(j + 1, min(m, j + window + 1)):
+            if other[jj]["sig"] == ref[i]["sig"]:
+                found_j = jj
                 break
-            for k in range(idx[0] + 1, min(idx[0] + 8, len(row_lists[0]))):
-                if row_lists[0][k]["sig"] == sigs[j]:
-                    idx[0] = k
-                    advanced = True
-                    break
-            if advanced:
+        found_i = None
+        for ii in range(i + 1, min(n, i + window + 1)):
+            if ref[ii]["sig"] == other[j]["sig"]:
+                found_i = ii
                 break
-        if not advanced:
-            idx = [i + 1 for i in idx]
+        if found_j is not None and (found_i is None or (found_j - j) <= (found_i - i)):
+            j = found_j
+        elif found_i is not None:
+            i = found_i
+        else:
+            i += 1
+            j += 1
+    return out
+
+
+def merge_rows(row_lists):
+    """Align ordered dumps on their (kind, key, ncand, true_pos) signature;
+    the first dump is the reference, rows missing from any dump are dropped."""
+    ref = row_lists[0]
+    maps = [{i: i for i in range(len(ref))}]
+    for other in row_lists[1:]:
+        maps.append(align_pair(ref, other))
+    out = []
+    for i in range(len(ref)):
+        idxs = [mp.get(i) for mp in maps]
+        if any(x is None for x in idxs):
+            continue
+        out.append(tuple(row_lists[k][idxs[k]] for k in range(len(row_lists))))
     return out
 
 
