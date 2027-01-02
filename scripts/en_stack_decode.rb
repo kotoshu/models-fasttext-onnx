@@ -40,7 +40,8 @@ module EnStackDecode
 
     def correct(words)
       Kotoshu::Grammar::GectorDecoder.new(
-        tagger: @tagger, rounds: @rounds, min_confidence: @min_confidence
+        tagger: @tagger, rounds: @rounds, min_confidence: @min_confidence,
+        accept_head: false
       ).correct(words)
     end
 
@@ -102,9 +103,9 @@ module EnStackDecode
             second_confidence: second_conf.round(4),
             dist: d }
         end
-        gated = findings.select do |f|
+        gated = apply_order(findings.select do |f|
           f[:confidence] >= @min_confidence && f[:index] < tokens.length
-        end.sort_by { |f| -f[:index] }
+        end)
         before = tokens.dup
         fired = []
         gated.each do |f|
@@ -244,7 +245,7 @@ module EnStackDecode
 
           a.merge(index: idx)
         end
-        resolved.sort_by { |a| -a[:index] }.each do |a|
+        apply_order(resolved).each do |a|
           before_token = tokens[a[:index]]
           result = apply(a[:label], tokens, a[:index])
           next if result.nil?
@@ -272,6 +273,18 @@ module EnStackDecode
         [a[:base][:confidence].to_f, a[:base][:keep_confidence].to_f,
          a[:base][:second_confidence].to_f]
       end
+    end
+
+    # Gem GectorDecoder#apply_order (v1.0.24): right-to-left, dropping the
+    # $DELETE a $MERGE_x on its left consumes (commit 3e17e89).
+    def apply_order(gated)
+      merging = {}
+      gated.each do |f|
+        merging[f[:index]] = true if f[:label].to_s.start_with?("$MERGE_")
+      end
+      gated.reject do |f|
+        f[:label] == "$DELETE" && f[:index].positive? && merging[f[:index] - 1]
+      end.sort_by { |f| -f[:index] }
     end
 
     # Longest-common-subsequence mapping (same as GectorDecoder).

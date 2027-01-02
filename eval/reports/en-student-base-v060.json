@@ -1,0 +1,579 @@
+{
+ "issue": "kotoshu/kotoshu#517",
+ "title": "deberta-v3-base student on the grammar-en v0.6.0 recipe corpus \u2014 trained prefix",
+ "date": "2027-01-02",
+ "status": "prefix measurement; full 6-epoch recipe not finished (see training)",
+ "training": {
+  "base_model": "microsoft/deberta-v3-base (187.7M params, 12 layers x 768, vocab 128,100)",
+  "corpus": "rhtse/jobs-artifacts deberta-en-large-mergeddata-a16461c2/deberta-en-large-merged_gector.jsonl (2,795,005 rows; the v0.6.0 recipe corpus)",
+  "recipe": "v0.6.0 hyperparameters: rounds 1, epochs-s1 4, epochs-s2 2, keep 0.3, enc-lr 1e-5, head-lr 1e-4, batch 16, max-len 96, top-labels 5000, bf16; scripts/train_gector_hf.py (kotoshu-code snapshot, slow spm tokenizer path)",
+  "runner": "HF Jobs h200 (job 6b3844f58ed4b5948fa4c284, 23 vCPU / 1x H200), python:3.12, torch 2.6.0+cu124, transformers 4.50.3",
+  "throughput": {
+   "steps_per_second_measured": 23.65,
+   "steps_per_epoch": 174688,
+   "seconds_per_epoch": 7386,
+   "hours_per_epoch": 2.05,
+   "full_recipe_steps": 1048128,
+   "full_recipe_hours_projected_1x_h200": 12.31,
+   "data_tokenization_startup_seconds": 170,
+   "note": "measured 163,023 steps in 6,893 s before the job was stopped at the 160,000-step snapshot to stay inside the timebox; first 20k steps ran at 22-24 steps/s and warmed to ~25.4 steps/s"
+  },
+  "checkpoints_in_bucket": "hf://buckets/rhtse/jobs-artifacts/k27-sv2/student-base/ckpt/r1s1/latest (and checkpoints are overwritten every 20,000 steps; the 160,000-step snapshot was exported and evaluated)",
+  "labels_check": "checkpoint id2label map identical to the v0.6.0 shipped labels.json (5000 labels)"
+ },
+ "artifacts_protocol": {
+  "export": "prune_export_hf.py --no-quantize (kotoshu main branch): corpus keep from base_en_xl.txt = 110,783 pieces; fp16 cast; same packaging as grammar-en v0.6.0",
+  "size_variants": {
+   "full": "corpus-keep vocab (110,783 pieces, pieces.json 7,124,902 B)",
+   "cap48k": "--max-pieces 48000 (48,258 pieces)",
+   "cap32k": "--max-pieces 32000 (32,258 pieces)"
+  },
+  "eval": "CoNLL-14 (1,312 sentences), official M2 scorer (--max_unchanged_words 2), decoded through the gem serving lane (kotoshu 1.0.25, GectorDecoder#correct_batch, scripts/serving_lane_bench.rb, BATCH_SIZE=8 SORT_BATCH=1 ORT_THREADS=8 ROUNDS=4; single-sentence lane BATCH_SIZE=1 ORT_THREADS=32)",
+  "targets": {
+   "gate_f0.5": 0.6082,
+   "serving_f0.5": 0.6172,
+   "size_bytes": 250000000,
+   "ms_per_sentence": 100,
+   "peak_rss_mb": 1000
+  }
+ },
+ "results": {
+  "prefix_80000_steps": {
+   "checkpoint": "80,000-step snapshot (latest/ at export)",
+   "step": 80000,
+   "epoch_of_s1": 0.458,
+   "artifacts": {
+    "full": {
+     "onnx_size_bytes": 349748974,
+     "onnx_megabytes_decimal": 349.7,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.6181,
+       "R": 0.3528,
+       "F05": 0.5373,
+       "ms_per_sentence": 76.0,
+       "ms_per_sentence_incl_load": 78.6,
+       "ms_per_sentence_p50": 63.9,
+       "ms_per_sentence_p95": 143.6,
+       "peak_rss_mb": 1424.4,
+       "output_sha256": "600078d5722f4e6b98e7ba15929031249f35fc0876458fe4904715712a281353"
+      },
+      {
+       "mc": 0.1,
+       "P": 0.6227,
+       "R": 0.3517,
+       "F05": 0.5395,
+       "ms_per_sentence": 75.6,
+       "ms_per_sentence_incl_load": 77.2,
+       "ms_per_sentence_p50": 63.8,
+       "ms_per_sentence_p95": 143.7,
+       "peak_rss_mb": 1476.3,
+       "output_sha256": "120f3ae372715f901f99b4c8bfaf24dc476e66b4b3dae8e58980a32fe89dc501"
+      },
+      {
+       "mc": 0.2,
+       "P": 0.6304,
+       "R": 0.3505,
+       "F05": 0.5436,
+       "ms_per_sentence": 75.3,
+       "ms_per_sentence_incl_load": 76.9,
+       "ms_per_sentence_p50": 63.9,
+       "ms_per_sentence_p95": 145.2,
+       "peak_rss_mb": 1455.6,
+       "output_sha256": "947f82d52d1bdd610fa798887dc8aa082c090a6b97299a9534eaac1627ee545b"
+      },
+      {
+       "mc": 0.3,
+       "P": 0.6299,
+       "R": 0.3412,
+       "F05": 0.5387,
+       "ms_per_sentence": 73.6,
+       "ms_per_sentence_incl_load": 75.2,
+       "ms_per_sentence_p50": 62.9,
+       "ms_per_sentence_p95": 140.1,
+       "peak_rss_mb": 1441.2,
+       "output_sha256": "3327191ced72bf6068c2445e244441e21650900c864d49d5eec9d4ac9ae0e747"
+      },
+      {
+       "mc": 0.4,
+       "P": 0.631,
+       "R": 0.3235,
+       "F05": 0.5302,
+       "ms_per_sentence": 71.5,
+       "ms_per_sentence_incl_load": 73.1,
+       "ms_per_sentence_p50": 60.3,
+       "ms_per_sentence_p95": 137.2,
+       "peak_rss_mb": 1473.2,
+       "output_sha256": "a8b4a3f2504426d3a5fa8c012409bb59d122c20f39bae8961fa5d85dd2073818"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.6347,
+       "R": 0.3039,
+       "F05": 0.5212,
+       "ms_per_sentence": 68.8,
+       "ms_per_sentence_incl_load": 70.4,
+       "ms_per_sentence_p50": 59.5,
+       "ms_per_sentence_p95": 128.3,
+       "peak_rss_mb": 1427.6,
+       "output_sha256": "6028748927bda841d45acdf8b6cf2d7e2a26eda3c4623e9695ffc1704ada5589"
+      },
+      {
+       "mc": 0.6,
+       "P": 0.666,
+       "R": 0.2676,
+       "F05": 0.5132,
+       "ms_per_sentence": 65.2,
+       "ms_per_sentence_incl_load": 66.8,
+       "ms_per_sentence_p50": 55.5,
+       "ms_per_sentence_p95": 123.9,
+       "peak_rss_mb": 1471.1,
+       "output_sha256": "e9a1e858cb8199ba99869af4f9a37b3578e03139712e30083434338ae091ee1d"
+      },
+      {
+       "mc": 0.7,
+       "P": 0.7051,
+       "R": 0.2334,
+       "F05": 0.5021,
+       "ms_per_sentence": 61.0,
+       "ms_per_sentence_incl_load": 62.5,
+       "ms_per_sentence_p50": 52.3,
+       "ms_per_sentence_p95": 107.2,
+       "peak_rss_mb": 1426.0,
+       "output_sha256": "edf0c8534472bf74af336bdb8a9fff2a773fc18caebf5d3a6cec5dfa6c560579"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.7328,
+       "R": 0.1841,
+       "F05": 0.4591,
+       "ms_per_sentence": 56.3,
+       "ms_per_sentence_incl_load": 58.0,
+       "ms_per_sentence_p50": 50.2,
+       "ms_per_sentence_p95": 99.4,
+       "peak_rss_mb": 1436.5,
+       "output_sha256": "45260ea50142d61a024a96fefdcd3ba15777e970bcac6921889a6444570414a3"
+      },
+      {
+       "mc": 0.9,
+       "P": 0.7647,
+       "R": 0.1122,
+       "F05": 0.3536,
+       "ms_per_sentence": 48.8,
+       "ms_per_sentence_incl_load": 50.4,
+       "ms_per_sentence_p50": 44.6,
+       "ms_per_sentence_p95": 86.5,
+       "peak_rss_mb": 1360.4,
+       "output_sha256": "5f936f4c610c190cde5956842c7c6e31eb4b7aa490a5da6e8eb2da024be9f193"
+      }
+     ],
+     "best_row": {
+      "mc": 0.2,
+      "P": 0.6304,
+      "R": 0.3505,
+      "F05": 0.5436,
+      "ms_per_sentence": 75.3,
+      "ms_per_sentence_incl_load": 76.9,
+      "ms_per_sentence_p50": 63.9,
+      "ms_per_sentence_p95": 145.2,
+      "peak_rss_mb": 1455.6,
+      "output_sha256": "947f82d52d1bdd610fa798887dc8aa082c090a6b97299a9534eaac1627ee545b"
+     }
+    },
+    "cap48k": {
+     "onnx_size_bytes": 253710573,
+     "onnx_megabytes_decimal": 253.7,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.6028,
+       "R": 0.346,
+       "F05": 0.5249,
+       "ms_per_sentence": 77.9,
+       "ms_per_sentence_incl_load": 80.0,
+       "ms_per_sentence_p50": 68.3,
+       "ms_per_sentence_p95": 144.1,
+       "peak_rss_mb": 1277.6,
+       "output_sha256": "a7f094c41186bd39464391136d81b4260093ef4184de4aa865f69cbb6d66c31f"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.6249,
+       "R": 0.3003,
+       "F05": 0.5138,
+       "ms_per_sentence": 69.3,
+       "ms_per_sentence_incl_load": 70.5,
+       "ms_per_sentence_p50": 58.8,
+       "ms_per_sentence_p95": 127.1,
+       "peak_rss_mb": 1196.4,
+       "output_sha256": "faaef905b3e6789330e5b6e839ea41bc741fcff9f2571cce4fbd282bb03c6e0e"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.7238,
+       "R": 0.1804,
+       "F05": 0.4517,
+       "ms_per_sentence": 56.4,
+       "ms_per_sentence_incl_load": 57.7,
+       "ms_per_sentence_p50": 50.5,
+       "ms_per_sentence_p95": 101.4,
+       "peak_rss_mb": 1182.2,
+       "output_sha256": "5d4b1731138cfc188155968e8a162ca03b5a5b22d7b0e28c37c3c6ebf751af4f"
+      }
+     ],
+     "best_row": {
+      "mc": 0.0,
+      "P": 0.6028,
+      "R": 0.346,
+      "F05": 0.5249,
+      "ms_per_sentence": 77.9,
+      "ms_per_sentence_incl_load": 80.0,
+      "ms_per_sentence_p50": 68.3,
+      "ms_per_sentence_p95": 144.1,
+      "peak_rss_mb": 1277.6,
+      "output_sha256": "a7f094c41186bd39464391136d81b4260093ef4184de4aa865f69cbb6d66c31f"
+     }
+    },
+    "cap32k": {
+     "onnx_size_bytes": 229134573,
+     "onnx_megabytes_decimal": 229.1,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.5826,
+       "R": 0.3409,
+       "F05": 0.5102,
+       "ms_per_sentence": 80.2,
+       "ms_per_sentence_incl_load": 82.2,
+       "ms_per_sentence_p50": 69.6,
+       "ms_per_sentence_p95": 149.3,
+       "peak_rss_mb": 1200.1,
+       "output_sha256": "ac4f039813d23a63d814b23317c1098db21d39f760790b2aaeed34ebd92c664b"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.617,
+       "R": 0.2979,
+       "F05": 0.5081,
+       "ms_per_sentence": 70.8,
+       "ms_per_sentence_incl_load": 72.0,
+       "ms_per_sentence_p50": 59.9,
+       "ms_per_sentence_p95": 128.0,
+       "peak_rss_mb": 1199.9,
+       "output_sha256": "e2606dfcb7b278770dfd0cd001442e77753bc7b5d7ba6fd884ceb46a26e17e05"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.7113,
+       "R": 0.1765,
+       "F05": 0.4429,
+       "ms_per_sentence": 57.2,
+       "ms_per_sentence_incl_load": 58.3,
+       "ms_per_sentence_p50": 50.9,
+       "ms_per_sentence_p95": 101.6,
+       "peak_rss_mb": 1177.0,
+       "output_sha256": "43995b3c6c6b29b404e2c063210f075b4cf7dd90050c771b3618b475afda8865"
+      }
+     ],
+     "best_row": {
+      "mc": 0.0,
+      "P": 0.5826,
+      "R": 0.3409,
+      "F05": 0.5102,
+      "ms_per_sentence": 80.2,
+      "ms_per_sentence_incl_load": 82.2,
+      "ms_per_sentence_p50": 69.6,
+      "ms_per_sentence_p95": 149.3,
+      "peak_rss_mb": 1200.1,
+      "output_sha256": "ac4f039813d23a63d814b23317c1098db21d39f760790b2aaeed34ebd92c664b"
+     }
+    }
+   },
+   "single_sentence_lane_mc0.0": {
+    "mc": 0.0,
+    "P": 0.6181,
+    "R": 0.3528,
+    "F05": 0.5373,
+    "ms_per_sentence": 121.0,
+    "peak_rss_mb": 1361.0
+   }
+  },
+  "prefix_160000_steps": {
+   "checkpoint": "160,000-step snapshot (latest/ at export)",
+   "step": 160000,
+   "epoch_of_s1": 0.916,
+   "artifacts": {
+    "full": {
+     "onnx_size_bytes": 349748974,
+     "onnx_megabytes_decimal": 349.7,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.6544,
+       "R": 0.3774,
+       "F05": 0.5706,
+       "ms_per_sentence": 73.8,
+       "ms_per_sentence_incl_load": 76.6,
+       "ms_per_sentence_p50": 62.3,
+       "ms_per_sentence_p95": 140.7,
+       "peak_rss_mb": 1418.4,
+       "output_sha256": "c3ddf147d915088c4ed9fa7f1cd04bd53b76f51111839fee3798c8de8caea633"
+      },
+      {
+       "mc": 0.1,
+       "P": 0.6544,
+       "R": 0.3774,
+       "F05": 0.5706,
+       "ms_per_sentence": 74.5,
+       "ms_per_sentence_incl_load": 76.1,
+       "ms_per_sentence_p50": 63.8,
+       "ms_per_sentence_p95": 141.0,
+       "peak_rss_mb": 1419.4,
+       "output_sha256": "c3ddf147d915088c4ed9fa7f1cd04bd53b76f51111839fee3798c8de8caea633"
+      },
+      {
+       "mc": 0.2,
+       "P": 0.6552,
+       "R": 0.3759,
+       "F05": 0.5704,
+       "ms_per_sentence": 72.7,
+       "ms_per_sentence_incl_load": 74.3,
+       "ms_per_sentence_p50": 61.4,
+       "ms_per_sentence_p95": 140.8,
+       "peak_rss_mb": 1490.9,
+       "output_sha256": "6f02abc9d917a0ee25c8bb6e0fff15a22be25a72dd45458ba085d26ab62297ac"
+      },
+      {
+       "mc": 0.3,
+       "P": 0.656,
+       "R": 0.3729,
+       "F05": 0.5695,
+       "ms_per_sentence": 73.1,
+       "ms_per_sentence_incl_load": 74.7,
+       "ms_per_sentence_p50": 61.5,
+       "ms_per_sentence_p95": 141.0,
+       "peak_rss_mb": 1493.9,
+       "output_sha256": "8f545dd871cc28809b51c22c6f81034a37aa8d26d94fc388b7f83bd3bde06c91"
+      },
+      {
+       "mc": 0.4,
+       "P": 0.6616,
+       "R": 0.3648,
+       "F05": 0.569,
+       "ms_per_sentence": 71.9,
+       "ms_per_sentence_incl_load": 73.6,
+       "ms_per_sentence_p50": 60.7,
+       "ms_per_sentence_p95": 135.7,
+       "peak_rss_mb": 1425.7,
+       "output_sha256": "d9251304208f23d6290468e69899e0b8c978c08db5fbc754b98942553bf9832b"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.6712,
+       "R": 0.3466,
+       "F05": 0.5653,
+       "ms_per_sentence": 70.4,
+       "ms_per_sentence_incl_load": 72.1,
+       "ms_per_sentence_p50": 59.6,
+       "ms_per_sentence_p95": 135.9,
+       "peak_rss_mb": 1469.9,
+       "output_sha256": "1e8d4e2098d4e0a77cd8a4f59c9e3a59fe7e61954574c5722bd6787fed386bcd"
+      },
+      {
+       "mc": 0.6,
+       "P": 0.6967,
+       "R": 0.3105,
+       "F05": 0.5579,
+       "ms_per_sentence": 66.4,
+       "ms_per_sentence_incl_load": 68.0,
+       "ms_per_sentence_p50": 58.2,
+       "ms_per_sentence_p95": 123.2,
+       "peak_rss_mb": 1417.6,
+       "output_sha256": "6ad2b2bac46ec8aaf855282b6802c499be36dbc251024265664d89036a55d1f4"
+      },
+      {
+       "mc": 0.7,
+       "P": 0.7281,
+       "R": 0.2732,
+       "F05": 0.5462,
+       "ms_per_sentence": 62.5,
+       "ms_per_sentence_incl_load": 64.1,
+       "ms_per_sentence_p50": 54.7,
+       "ms_per_sentence_p95": 110.5,
+       "peak_rss_mb": 1412.2,
+       "output_sha256": "3b046df2dd331637ca75d1b172fd106b23ac34baf879007d1e2ca0a0ca03a068"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.7569,
+       "R": 0.2203,
+       "F05": 0.509,
+       "ms_per_sentence": 57.6,
+       "ms_per_sentence_incl_load": 59.3,
+       "ms_per_sentence_p50": 50.4,
+       "ms_per_sentence_p95": 100.0,
+       "peak_rss_mb": 1421.1,
+       "output_sha256": "029381fe28d925dbef86d2acc88f7cafb42f518c2ba54d07069e24f3cb7448f0"
+      },
+      {
+       "mc": 0.9,
+       "P": 0.7757,
+       "R": 0.1491,
+       "F05": 0.4215,
+       "ms_per_sentence": 52.1,
+       "ms_per_sentence_incl_load": 53.7,
+       "ms_per_sentence_p50": 46.3,
+       "ms_per_sentence_p95": 93.6,
+       "peak_rss_mb": 1411.6,
+       "output_sha256": "b023a66cb6b09d2c768b9e322b5f9ff3d1daad27b34b507c31f2fa2b2fa71071"
+      }
+     ],
+     "best_row": {
+      "mc": 0.0,
+      "P": 0.6544,
+      "R": 0.3774,
+      "F05": 0.5706,
+      "ms_per_sentence": 73.8,
+      "ms_per_sentence_incl_load": 76.6,
+      "ms_per_sentence_p50": 62.3,
+      "ms_per_sentence_p95": 140.7,
+      "peak_rss_mb": 1418.4,
+      "output_sha256": "c3ddf147d915088c4ed9fa7f1cd04bd53b76f51111839fee3798c8de8caea633"
+     }
+    },
+    "cap48k": {
+     "onnx_size_bytes": 253710573,
+     "onnx_megabytes_decimal": 253.7,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.6427,
+       "R": 0.3721,
+       "F05": 0.5611,
+       "ms_per_sentence": 76.0,
+       "ms_per_sentence_incl_load": 78.3,
+       "ms_per_sentence_p50": 64.2,
+       "ms_per_sentence_p95": 147.7,
+       "peak_rss_mb": 1306.9,
+       "output_sha256": "5a2ca81a1fa353fada54fc852ca9b01f372dff9d7638f255405586e3e17866e6"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.6614,
+       "R": 0.3423,
+       "F05": 0.5575,
+       "ms_per_sentence": 71.8,
+       "ms_per_sentence_incl_load": 73.1,
+       "ms_per_sentence_p50": 60.3,
+       "ms_per_sentence_p95": 138.5,
+       "peak_rss_mb": 1273.8,
+       "output_sha256": "386f750884467da5a5fb95803994d2eca91e8fdd1ff576d136d2eb1c97846c85"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.7418,
+       "R": 0.2128,
+       "F05": 0.4954,
+       "ms_per_sentence": 59.7,
+       "ms_per_sentence_incl_load": 61.0,
+       "ms_per_sentence_p50": 51.4,
+       "ms_per_sentence_p95": 103.7,
+       "peak_rss_mb": 1181.8,
+       "output_sha256": "b08d99cc4e2cb4c3bb1378dc3b64682422ad9faa6390948a7837312f90573fd3"
+      }
+     ],
+     "best_row": {
+      "mc": 0.0,
+      "P": 0.6427,
+      "R": 0.3721,
+      "F05": 0.5611,
+      "ms_per_sentence": 76.0,
+      "ms_per_sentence_incl_load": 78.3,
+      "ms_per_sentence_p50": 64.2,
+      "ms_per_sentence_p95": 147.7,
+      "peak_rss_mb": 1306.9,
+      "output_sha256": "5a2ca81a1fa353fada54fc852ca9b01f372dff9d7638f255405586e3e17866e6"
+     }
+    },
+    "cap32k": {
+     "onnx_size_bytes": 229134573,
+     "onnx_megabytes_decimal": 229.1,
+     "rows": [
+      {
+       "mc": 0.0,
+       "P": 0.6314,
+       "R": 0.3685,
+       "F05": 0.5526,
+       "ms_per_sentence": 79.3,
+       "ms_per_sentence_incl_load": 81.3,
+       "ms_per_sentence_p50": 66.4,
+       "ms_per_sentence_p95": 151.0,
+       "peak_rss_mb": 1206.7,
+       "output_sha256": "f3219ce93503d0c0886cd66e6066f895143b1179082d6a2183e7e62df2e1c404"
+      },
+      {
+       "mc": 0.5,
+       "P": 0.6518,
+       "R": 0.3366,
+       "F05": 0.549,
+       "ms_per_sentence": 74.3,
+       "ms_per_sentence_incl_load": 75.5,
+       "ms_per_sentence_p50": 62.6,
+       "ms_per_sentence_p95": 138.5,
+       "peak_rss_mb": 1232.7,
+       "output_sha256": "d3807ede791df7209e295b94c7fd96c240141e860191d0016bdb30a0faaf615f"
+      },
+      {
+       "mc": 0.8,
+       "P": 0.73,
+       "R": 0.2077,
+       "F05": 0.4857,
+       "ms_per_sentence": 61.2,
+       "ms_per_sentence_incl_load": 62.3,
+       "ms_per_sentence_p50": 52.0,
+       "ms_per_sentence_p95": 105.0,
+       "peak_rss_mb": 1162.8,
+       "output_sha256": "55688350cd63cfd4b586e4f2f70d7ed63f279e54ead23a1f646c24b6658ff9ea"
+      }
+     ],
+     "best_row": {
+      "mc": 0.0,
+      "P": 0.6314,
+      "R": 0.3685,
+      "F05": 0.5526,
+      "ms_per_sentence": 79.3,
+      "ms_per_sentence_incl_load": 81.3,
+      "ms_per_sentence_p50": 66.4,
+      "ms_per_sentence_p95": 151.0,
+      "peak_rss_mb": 1206.7,
+      "output_sha256": "f3219ce93503d0c0886cd66e6066f895143b1179082d6a2183e7e62df2e1c404"
+     }
+    }
+   },
+   "single_sentence_lane_mc0.0": {
+    "mc": 0.0,
+    "P": 0.6544,
+    "R": 0.3774,
+    "F05": 0.5706,
+    "ms_per_sentence": 122.6,
+    "peak_rss_mb": 1362.2
+   }
+  }
+ },
+ "reproduce": {
+  "jobs": "k27-sv2-student-base 6b3844f58ed4b5948fa4c284 (train, stopped after snapshot); k27-sv2-student-export-half 6b38552d96fdc27e8a678f08; k27-sv2-student-eval-half 6b3856ba96fdc27e8a6791bc; k27-sv2-student-export-160k 6b3862d78ed4b5948fa4fe1c; k27-sv2-student-eval-160k 6b38644196fdc27e8a67a4c0",
+  "bucket": "hf://buckets/rhtse/jobs-artifacts/k27-sv2/student-base/",
+  "scripts": [
+   "scripts/student_export_job.sh",
+   "scripts/student_sweep.py",
+   "kotoshu scripts/prune_export_hf.py, cast_fp16_onnx.py, rebuild_pruned_pieces.py, serving_lane_bench.rb"
+  ]
+ },
+ "caveats": [
+  "Both measured checkpoints are prefixes of stage 1 (vanilla CE, cosine LR over 4 epochs): 0.46 and 0.92 epochs. Stage 2 (KEEP-weighted, LR/10) and the remaining stage-1 epochs were not run inside the timebox.",
+  "F0.5 rises 0.5373 -> 0.5706 at gate mc 0.0 between 80k and 160k steps (+3.33 pt); the remaining ~0.33 epoch to the end of stage 1 and the stage-2 fine-tune are expected to add more, but no full-recipe number is measured.",
+  "The vocabulary caps trade accuracy for size: at 160k steps cap48k is -0.95 pt (0.5611 vs 0.5706) and cap32k -1.80 pt (0.5526 vs 0.5706) below the full artifact at gate mc 0.0; at 80k steps they are -1.24 and -2.71 pt. Only cap32k (229.1 MB) is under the 250 MB ceiling.",
+  "RSS is 1.18-1.49 GB, above the ~1 GB target; latency with length-sorted batch 8 is under the 100 ms/sentence target for all three artifacts (48.8-80.2 ms/sent) while single-sentence batch 1 is 121.0 ms/sent."
+ ]
+}
