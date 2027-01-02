@@ -8311,5 +8311,124 @@
    ],
    "note": "best extended-grid dev point 0.1/3 = 68.78% vs 74.65% for the baseline mbert-combined 0.05/2; not frozen-probed (dev clearly below). Prior-based hard slates compress margins and reverse the learned dl1 prior; the approach as implemented is a measured null."
   }
+ },
+ "round3_reranker": {
+  "note": "Round 3 (#511): sentence-disjoint real-typo dev/train split (scripts/realword_real_typo_split.py), real-context ModernBERT-base (mbert-real, eval/realword/en.probe.xenc-mbert-real.json: 45.79% true-top @FP1 raw), PLL-mined hard negatives for distilroberta (rbase-mined, eval/realword/en.probe.xenc-rbase-mined-last.json: 45.79% @FP1 raw), and ensemble-grid selection on the real-typo dev split (scripts/realword_ensemble_select.py). Full record: eval/reports/round3-realword-selection.json.",
+  "record": "eval/reports/round3-realword-selection.json",
+  "probes": {
+   "mbert_real": "eval/realword/en.probe.xenc-mbert-real.json",
+   "rbase_mined_last": "eval/realword/en.probe.xenc-rbase-mined-last.json"
+  },
+  "scripts": [
+   "scripts/realword_real_typo_split.py",
+   "scripts/realword_mine_hard.py",
+   "scripts/realword_ensemble_select.py"
+  ],
+  "verdict": {
+   "gate_cleared": false,
+   "status": "borderline: the gate is met by 0.03-0.35 pt only under a class-weighted dev selection; not cleared robustly",
+   "best_dev_selected_frozen": {
+    "real_dev_class_weighted_argmax": {
+     "weights": {
+      "mbert": 0.55,
+      "rbase": 0.15,
+      "deberta": 0.3
+     },
+     "blend": {
+      "log": 0.0,
+      "dl1": 1.0
+     },
+     "frozen_true_top_fp1": 0.600258,
+     "frozen_fp_strict": 0.009994,
+     "top1": 0.818899,
+     "fp_at_60": 0.009973,
+     "boot_ci95": [
+      0.585014,
+      0.614821
+     ]
+    },
+    "combined_dev_class_weighted_argmax": {
+     "weights": {
+      "mbert": 0.5,
+      "rbase": 0.1,
+      "deberta": 0.4
+     },
+     "blend": {
+      "log": 0.0,
+      "dl1": 1.0
+     },
+     "frozen_true_top_fp1": 0.603519,
+     "frozen_fp_strict": 0.009994,
+     "top1": 0.821098,
+     "fp_at_60": 0.00993,
+     "boot_ci95": [
+      0.58782,
+      0.617018
+     ]
+    }
+   },
+   "unweighted_dev_selected_frozen": {
+    "3model_real_dev_argmax": {
+     "weights": {
+      "mbert": 0.5,
+      "rbase": 0.4,
+      "deberta": 0.1
+     },
+     "blend": {
+      "log": 0.025,
+      "dl1": 2.0
+     },
+     "frozen_true_top_fp1": 0.576521,
+     "top1": 0.815789
+    },
+    "4model_real_dev_argmax": {
+     "weights": {
+      "mbert": 0.2,
+      "rbase": 0.3,
+      "deberta": 0.2,
+      "mreal": 0.3
+     },
+     "blend": {
+      "log": 0.0,
+      "dl1": 1.0
+     },
+     "frozen_true_top_fp1": 0.59912,
+     "frozen_true_top_strict": 0.598817,
+     "top1": 0.813666
+    }
+   },
+   "round2_reference_frozen": 0.572577,
+   "rbase_mined_swap_ensemble": {
+    "unweighted_real_dev_argmax": {
+     "weights": {
+      "mbert": 0.45,
+      "rmin": 0.25,
+      "deberta": 0.3
+     },
+     "blend": {
+      "log": 0.0,
+      "dl1": 1.5
+     },
+     "dev_true_top_fp1": 0.735915,
+     "frozen_true_top_strict": 0.599044,
+     "top1": 0.822387
+    },
+    "weighted_real_dev_argmax": {
+     "weights": {
+      "mbert": 0.5,
+      "rmin": 0.25,
+      "deberta": 0.25
+     },
+     "blend": {
+      "log": 0.0,
+      "dl1": 1.0
+     },
+     "dev_weighted_true_top_fp1": 0.714504,
+     "frozen_true_top_strict": 0.597073,
+     "top1": 0.818216
+    }
+   },
+   "summary": "Round 3 adds a sentence-disjoint real-typo dev/train split, a ModernBERT-base trained on real contexts (mbert-real, frozen raw 45.79% @FP1) and PLL-mined hard negatives for distilroberta (rbase-mined, dev 61.36% vs 60.09% for rbase-combined; frozen raw 45.79% @FP1). Neither adds a robust gain: mbert-real lowers the 4-model dev-selected frozen result to 59.88% (unweighted), and rbase-mined lowers the 3-model dev-selected frozen result to 59.90% (unweighted) / 59.71% (weighted). Selecting the round-2 3-model ensemble on the real-typo dev split gives 57.65% frozen under the unweighted criterion and 60.03% (0.9994% FP, top-1 81.89%, bootstrap 95% CI [58.50, 61.48]) under a class-reweighted criterion; with the combined dev pool the weighted selection gives 60.35% (CI [58.78, 61.70]). The 60% bar is met at best by 0.03-0.35 pt with an interval that straddles it, and not under the unweighted dev criterion; the gate is not cleared robustly."
+  }
  }
 }
