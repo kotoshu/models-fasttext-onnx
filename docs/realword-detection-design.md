@@ -834,3 +834,137 @@ slates with the current cross-encoder rather than the static prior).
 Gate restatement remains the owner's call: frozen top-1 is 82.03% for the
 selected ensemble (81.63% for ModernBERT 0.05/2), and 60% true-top costs
 1.23% token FP for the selected ensemble.
+
+### Round 3 — real-typo dev split, real-context ModernBERT, PLL-mined hard negatives (issue #511)
+
+Recorded 2027-01-02. The frozen gate is unchanged: eligible-token FP <= 1% AND
+covered true-top >= 60% on `eval/realword/en.json` + `en.clean.jsonl`
+(confusion table v2: 13,225 / 21,696 instances covered = 60.96%, 46,927 clean
+eligible tokens). **Verdict: borderline — the gate is met by 0.03–0.35 pt only
+under a class-reweighted dev selection and not under the unweighted one; it is
+not cleared robustly.** Full record: `eval/reports/round3-realword-selection.json`
+(summary pointer in `eval/reports/realword-reranker-en.json` → `round3_reranker`).
+
+#### Real-typo split (`scripts/realword_real_typo_split.py`)
+
+The frozen eval was extracted from GitHub Typo Corpus v1.0.0 with up to three
+contexts per pair. The split script recovers the other real contexts of the
+same corpus and excludes every frozen-eval sentence (exact and
+whitespace/case-normalised, on source and target): of 54,073 real-word edits
+across 1,950 pairs, 28,411 contexts remain.
+
+| split | real error contexts | clean eligible tokens | total | sha256 |
+|---|---:|---:|---:|---|
+| dev (`real_dev`) | 4,681 (cap 3 contexts per pair, seed 43) | 12,000 | 16,681 | `f8a35e8d…` |
+| train (`real_train`) | 23,730 | 20,000 | 43,730 | `a5c262ba…` |
+
+Both splits are sentence-disjoint from the frozen eval (exact and normalised)
+and from each other; the clean tokens are sampled from the strict GitHub-domain
+corpus already free of frozen-eval sentences. The 23,730 train error contexts
+re-tagged as an error-only dump (`real_train_errors_dev`) are used as extra dev
+rows only for the round-2 encoders (which never trained on them); `mbert-real`,
+which trained on them, is selected on `real_dev` only. With it the combined dev
+pool is 40,383 rows (28,383 errors + 12,000 clean).
+
+#### Models
+
+| model | training | real_dev raw FP1 | best dev blend | frozen raw probe |
+|---|---|---|---|---|
+| `mbert-real` | ModernBERT-base, labels truth, train split 43,730, in-loop dev = a 3,000-instance subset of real_dev (1,500 error + 1,500 clean; its real_dev numbers are mildly optimistic, the frozen probe is the clean comparison), 3 epochs, 29,461 steps, best epoch 1 (in-loop dev raw 58.12%) | 54.25% (top-1 88.49%) | 64.40% @0.125/4 (top-1 89.80%) | 45.79% @FP1 (`en.probe.xenc-mbert-real.json`) |
+| `rbase-mined` | distilroberta-base, 53,899 combined instances, 8 of 32 slate slots from PLL-mined hard negatives, 3 epochs, 27,896 steps, best epoch 1 | 57.28% (model-last; 55.80% model-best) | 61.36% @0.05/2 (top-1 84.83%; model-best 59.07%) | 45.79% @FP1 (`en.probe.xenc-rbase-mined-last.json`, model-last) |
+| round-2 `mbert-combined` | reference | 61.92% | 67.23% @0.05/2 (top-1 89.61%) | 51.87% raw / 55.32% blended (round 2) |
+| round-2 `deberta-combined` | reference | 61.34% | 66.06% @0.05/2 (top-1 88.47%) | 55.48% raw / 56.53% blended (round 2) |
+| round-2 `rbase-combined` | reference | 58.05% | 60.09% @0.05/2 (top-1 84.74%) | 45.96% raw / 47.25% blended (round 2) |
+
+`mbert-real` frozen probe (HF Jobs h200, `eval_realword_detection.py --scorer
+xenc`, 68,434 rows): 45.79% true-top @FP1 (tau 5.2724, flag rate 34.9%; FP
+0.5/2/5/10% = 34.61 / 58.66 / 72.64 / 81.21%; natural tau=0: recall 87.81%,
+FP 17.87%). `rbase-mined` model-last probe: 45.79% @FP1 (tau 6.1362, flag
+35.0%; FP 0.5/2/5/10% = 37.2 / 55.3 / 68.2 / 76.5%).
+
+PLL-mined hard negatives (`scripts/realword_mine_hard.py`; `--mined-negatives`
+/ `--mined-slots` in `scripts/train_realword_distill_reranker.py`) replace the
+prior-based selection of round 2: the top wrong candidates of each training
+slate by masked-LM PLL margin are forced into every sampled slate. For
+distilroberta-base on the combined data the change is within noise of
+`rbase-combined` (dev best 61.36% vs 60.09%; frozen raw 45.79% vs 45.96%).
+Neither round-3 model beats its round-2 counterpart on the real_dev split.
+
+#### Ensemble selection on the real-typo dev split (`scripts/realword_ensemble_select.py`)
+
+Per-model margins are standardised by the real_dev dump standard deviation of
+ModernBERT-combined (mbert 3.0327, rbase 3.6351, deberta 3.4899, mreal 3.149,
+rmin 3.7499 → ratios 1.0 / 0.8343 / 0.8690 / 0.9631 / 0.8088) and combined
+with the channel prior `lam_log * log((obs+1)/(cand+1)) + lam_dl1 * [dl1]`.
+The grid covers ensemble weights (step 0.05; 0.1 for the 4-model run) and
+lam_log 0–0.1, lam_dl1 0.5–3 (6,930 configs for the 3-model runs, 8,580 for
+the 4-model run, 1,980 for the combined-dev run). Configurations are ranked on
+dev only by two criteria: unweighted dev true-top@FP1, and class-weighted dev
+true-top@FP1 where dl1 and non-dl1 covered errors are reweighted so the dl1
+share matches the corpus-wide covered-edit share (0.7488; the cap-3 real_dev
+split has 0.8359 because repeated contexts of frequent dl1 pairs dominate).
+Frozen gate values are reported for the top 15 of each criterion.
+
+| selection (dev set, criterion) | weights mbert/rbase/deberta(/mreal) | blend log/dl1 | dev true-top@FP1 | frozen true-top@FP1 | frozen strict FP<=1%: true-top / FP | frozen top-1 | FP at 60% true-top |
+|---|---|---|---:|---:|---:|---:|---:|
+| real_dev, unweighted argmax | 0.50/0.40/0.10 | 0.025/2 | 73.19% | 57.65% | 57.65% / 0.9994% | 81.58% | 1.19% |
+| real_dev, class-weighted argmax | 0.55/0.15/0.30 | 0/1 | 72.82% (weighted 71.10%) | 60.03% | 60.03% / 0.9994% | 81.89% | 0.997% |
+| real_dev, class-weighted #2 | 0.55/0.10/0.35 | 0/1 | 72.77% (71.05%) | 60.12% | 60.11% / 0.9994% | 82.03% | 0.982% |
+| combined dev, unweighted argmax | 0.50/0.20/0.30 | 0.025/3 | 79.43% | 57.62% | 57.61% / 0.9994% | 82.16% | 1.21% |
+| combined dev, class-weighted argmax | 0.50/0.10/0.40 | 0/1 | 77.56% (74.26%) | 60.35% | 60.35% / 0.9994% | 82.11% | 0.993% |
+| 4-model real_dev, unweighted argmax | 0.20/0.30/0.20/0.30 | 0/1 | 74.86% | 59.91% | 59.88% / 0.9994% | 81.37% | 1.01% |
+| 4-model real_dev, class-weighted argmax | 0.10/0.00/0.30/0.60 | 0/1 | 74.83% (72.95%) | 58.55% | 58.55% / 0.9994% | 81.10% | 1.09% |
+| 3-model, rbase-mined replaces rbase, unweighted argmax | 0.45/0.25/0.30 | 0/1.5 | 73.59% | 59.90% | 59.90% / 0.9994% | 82.24% | 1.02% |
+| 3-model, rbase-mined replaces rbase, class-weighted argmax | 0.50/0.25/0.25 | 0/1 | 73.27% (71.45%) | 59.75% | 59.71% / 0.9994% | 81.82% | 1.03% |
+| round-2 recorded selection (reference) | 0.80/0.10/0.10 | 0.075/2 | 70.39% | 57.26% | 57.23% / 0.9994% | 82.03% | 1.22% |
+
+Replay runs over the aligned intersection of the model dumps (68,418 rows:
+13,186 covered errors, 46,927 clean tokens); 39 covered rows (0.29%) are
+dropped where a model marks the row unscoreable, and replayed reference values
+match the single-model probes within 0.05 pt. Top-15 frozen ranges (strict
+FP<=1%): real_dev unweighted 57.33–59.86%, real_dev weighted 59.37–60.58%,
+combined-dev unweighted 57.25–58.71%, combined-dev weighted 59.81–60.59%,
+4-model unweighted 58.55–60.70%, 4-model weighted 58.02–60.03%, rbase-mined
+unweighted 58.72–59.96%, rbase-mined weighted 58.97–60.59%.
+
+Bootstrap over the frozen instances (2,000 resamples, errors and clean tokens
+resampled independently, threshold = 99th percentile of the resample clean
+margins):
+
+| configuration | frozen true-top@FP1 | bootstrap mean | 95% CI |
+|---|---:|---:|---|
+| real_dev class-weighted argmax | 60.03% | 59.97% | [58.50, 61.48] |
+| combined-dev class-weighted argmax | 60.35% | 60.22% | [58.78, 61.70] |
+| real_dev unweighted argmax | 57.65% | 57.60% | [55.96, 59.18] |
+| round-2 recorded selection (reference) | 57.26% | 57.30% | [55.85, 58.80] |
+
+#### Verdict and next rung
+
+The gate is **NOT cleared robustly**. The class-weighted dev selection picks
+the same 3-model family as round 2 with a stronger dl1 prior (ModernBERT-base
+0.55 / distilroberta-base 0.15 / DeBERTa-v3-base 0.30, channel blend dl1 1.0,
+no log-rank prior): it measures **60.03% covered true-top at 0.9994% token FP**
+on the frozen gate (top-1 81.89%; 60% true-top costs 0.997% FP) on the
+real_dev split, and **60.35%** (top-1 82.11%; 0.993% FP) when selected on the
+combined dev pool. That is 0.03–0.35 pt above the 60% bar, with bootstrap 95%
+CIs of [58.50, 61.48] and [58.78, 61.70] that straddle it, and it depends on
+the class-reweighting of dev. Under the unweighted dev criterion the 3-model
+family selects to 57.65% (real_dev) and 57.62% (combined dev); adding
+`mbert-real` as a fourth model selects to 59.88–59.91% (unweighted) and
+58.55% (weighted); replacing distilroberta with `rbase-mined` selects to
+59.71–59.90%. Every other top-15 configuration with frozen >= 60% is outside
+the dev argmax and within the same ±1 pt band (the field of top dev
+configurations spans 57–60.6% frozen in all runs).
+
+Recorded as a borderline result, not a gate clearance: no shipping change;
+gem plan 146 / rs plan 07 stay blocked on the 60% bar. Round-3 additions:
+the real-typo split is kept as the larger, sentence-disjoint dev/train
+resource; `mbert-real` and `rbase-mined` are measured nulls relative to their
+round-2 counterparts; model-mined hard negatives and the real-context
+training are now tested rather than untested. Next rungs: (1) teacher
+labelling + distillation (blocked on the owner's `DEEPSEEK_KEY`; the #455
+teacher probe remains the only rung measured near the bar); (2) the remaining
+~0–0.5 pt is inside dev-selection noise — the class-weighted ensemble already
+reaches 60% true-top at 0.99–1.00% FP, so a gate restatement (for example
+60% true-top at FP <= 1.25%, as noted in round 2) or a larger teacher rung is
+the owner's decision.

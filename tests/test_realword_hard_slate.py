@@ -118,6 +118,16 @@ class HardSlateTest(unittest.TestCase):
         self.assertIn("w5", words)
         self.assertEqual(len(words), 4)
 
+    def test_mined_negatives_forced_into_slate(self):
+        mined = ["w9", "w10", "w5", "w0"]  # w5 is the chosen correction
+        g = self.mod.build_group(self.ex, _FakeSlots(), CONF, VOCAB,
+                                 rng=random.Random(7), max_slate=4,
+                                 mined=mined, mined_slots=2)
+        self.assertIn("w5", g["words"])
+        self.assertIn("w9", g["words"])
+        self.assertIn("w10", g["words"])
+        self.assertLessEqual(len(g["words"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

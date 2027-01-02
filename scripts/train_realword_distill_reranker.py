@@ -146,12 +146,16 @@ def hard_prior(typo, cand, confusion, vocab, w_log=0.5, w_dl1=4.0):
 
 def build_group(ex, slots, confusion, vocab, rng=None, max_slate=0,
                 require_choice=True, hard_frac=0.0, hard_pool=32,
-                hard_prior_log=0.5, hard_prior_dl1=4.0):
+                hard_prior_log=0.5, hard_prior_dl1=4.0,
+                mined=None, mined_slots=0):
     """Listwise group for one instance: option 0 = observed, rest = slate.
 
     With hard_frac > 0, that fraction of the sampled slate is drawn from the
     top-prior pool (frequent words + dl1 table neighbours) instead of
     uniformly, so the clean-token FP candidates are trained every epoch.
+    With mined (a list of candidate words ranked by a trained model's
+    margin, from realword_mine_hard.py), up to mined_slots of those wrong
+    candidates are forced into every sampled slate.
     """
     ctx = slots.get(ex["sentence"], ex["idx"])
     if ctx is None:
@@ -168,18 +172,23 @@ def build_group(ex, slots, confusion, vocab, rng=None, max_slate=0,
         rest = [c for c in cands if c != chosen]
         rng = rng or random
         slots = max(0, max_slate - (1 if chosen else 0))
+        keep = []
+        if mined and mined_slots > 0:
+            rest_set = set(rest)
+            keep = [w for w in mined if w in rest_set][:min(mined_slots, slots)]
+            kset = set(keep)
+            rest = [c for c in rest if c not in kset]
         if hard_frac > 0:
             n_hard = min(slots, int(round(hard_frac * max_slate)))
             ranked = sorted(rest, key=lambda w: hard_prior(
                 ex["typo"], w, confusion, vocab, hard_prior_log, hard_prior_dl1),
                 reverse=True)
             pool = ranked[:min(len(ranked), max(hard_pool, n_hard))]
-            keep = rng.sample(pool, min(n_hard, len(pool)))
-            chosen_set = set(keep)
-            rest = [c for c in rest if c not in chosen_set]
-            keep = keep + rng.sample(rest, min(slots - len(keep), len(rest)))
-        else:
-            keep = rng.sample(rest, min(slots, len(rest)))
+            add = rng.sample(pool, min(max(0, n_hard - len(keep)), len(pool)))
+            keep = keep + add
+            kset = set(keep)
+            rest = [c for c in rest if c not in kset]
+        keep = keep + rng.sample(rest, min(slots - len(keep), len(rest)))
         cands = keep + ([chosen] if chosen else [])
     seqs = [obs_seq]
     feats = [(0.0, 0.0)]
@@ -438,6 +447,10 @@ def main():
                     help="size of the top-prior pool hard negatives are drawn from")
     ap.add_argument("--hard-prior-log", type=float, default=0.5)
     ap.add_argument("--hard-prior-dl1", type=float, default=4.0)
+    ap.add_argument("--mined-negatives", default=None,
+                    help="JSONL id -> {'hard': [...]} mined by realword_mine_hard.py")
+    ap.add_argument("--mined-slots", type=int, default=8,
+                    help="mined hard candidates forced into each sampled slate")
     ap.add_argument("--max-pieces", type=int, default=8)
     ap.add_argument("--max-len", type=int, default=128)
     ap.add_argument("--lr", type=float, default=5e-5)
@@ -471,6 +484,12 @@ def main():
     vocab = json.load(open(args.vocab))["word_to_idx"]
     train_ex, dev_ex, skipped = load_examples(
         args.instances, args.state, args.labels, args.clean_fp)
+    mined_map = {}
+    if args.mined_negatives:
+        for line in open(args.mined_negatives, encoding="utf-8"):
+            r = json.loads(line)
+            mined_map[r["id"]] = r.get("hard", [])
+        print(f"mined negatives: {len(mined_map)} instances", flush=True)
     print(f"examples: train {len(train_ex)} dev {len(dev_ex)} "
           f"(skipped {skipped}) ({time.time()-t0:.1f}s)", flush=True)
     if not train_ex:
@@ -534,6 +553,8 @@ def main():
         "hard_slate": {
             "frac": args.hard_frac, "pool": args.hard_pool,
             "prior_log": args.hard_prior_log, "prior_dl1": args.hard_prior_dl1,
+            "mined_negatives": args.mined_negatives,
+            "mined_slots": args.mined_slots,
         },
         "loss": {
             "target": args.target, "conf_weight": args.conf_weight,
@@ -576,7 +597,9 @@ def main():
                                     hard_frac=args.hard_frac,
                                     hard_pool=args.hard_pool,
                                     hard_prior_log=args.hard_prior_log,
-                                    hard_prior_dl1=args.hard_prior_dl1)
+                                    hard_prior_dl1=args.hard_prior_dl1,
+                                    mined=mined_map.get(train_ex[i]["id"]),
+                                    mined_slots=args.mined_slots)
                     if g is not None:
                         gs.append(g)
                 if gs:
