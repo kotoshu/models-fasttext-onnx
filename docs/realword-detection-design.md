@@ -690,3 +690,147 @@ dev (0.05/2 and 0.1/2 look stronger on the frozen grid than the dev-tested
 0.125/4) and consider hard-negative slates; (4) treat the clean-side residual
 typos (top clean FP margins: "it amy take", "Note tha", "you hae") as a
 known share of the FP budget in any future gate restatement.
+
+### Round 2 — dev-selected blend, cross-encoder ensemble, DeBERTa-v3 frozen probe, hard-negative slates (issue #511)
+
+Recorded 2027-01-02. The frozen gate is unchanged: eligible-token FP <= 1%
+AND covered true-top >= 60% on `eval/realword/en.json` + `en.clean.jsonl`
+(confusion table v2: 13,225 / 21,696 instances covered = 60.96%, 46,927 clean
+eligible tokens). **Gate NOT cleared** — best dev-selected frozen true-top@FP1:
+**57.24%** (2.8 pt short). Every number is recorded in
+`eval/reports/realword-reranker-en.json` (`round2_reranker`).
+
+### Dev dump (`scripts/realword_dev_dump.py`)
+
+Round 1 could only select the channel-prior blend over three points
+(0/0, 0.125/4, 0.25/8) inside the training loop. The new script scores the
+3,000 GitHub-domain dev instances with the frozen-eval harness
+semantics (`XencScorer`: full confusion-v2 slate, max_len 512, max_pieces 8,
+-inf for unscoreable candidates) and writes the same npz dump as the
+frozen probe, so blends, ensembles, per-class offsets and threshold
+calibration are selected on dev only. All four models score 2,999 of
+3,000 dev instances (1,499 covered error + 1,500 clean).
+
+| model | dev raw true-top@FP1 | dev 0.05/2 | dev 0.125/4 | dev top-1 (0.05/2) |
+|---|---|---|---|---|
+| ModernBERT-base combined | 64.11% | 74.65% | 69.45% | 90.33% |
+| distilroberta-base combined | 53.10% | 56.04% | 53.44% | 84.86% |
+| DeBERTa-v3-base combined (strict) | 62.91% | 66.38% | 63.64% | 88.66% |
+| ModernBERT-base hard-slate (round 2) | 49.37% | 65.18% | 67.11% | 89.53% |
+
+### Rung 1 — dev-selected blend and calibration
+
+The dev grid (log weight 0-0.25, dl1 weight 0-8) selects **0.05/2** for
+ModernBERT-base combined: dev 74.65% vs 69.45% for the round-1 dev
+selection 0.125/4. On the
+frozen harness dump the same dev-selected point measures
+**55.32% true-top @ FP 1%** (tau 6.1765, flag rate
+38.86%, frozen top-1 81.63%; FP 0.5/2/5/10% =
+46.3 / 65.1 / 77.6 / 84.9%) — +1.95 pt over the round-1 dev-selected
+53.37%. The frozen grid maximum is unchanged (55.32%, now reached by
+dev selection, not frozen selection).
+
+| blend | dev true-top@FP1 | frozen true-top@FP1 |
+|---|---|---|
+| 0/0 | 64.11% | 51.87% |
+| 0.025/2 | 74.45% | 55.51% |
+| 0.05/2 | 74.65% | 55.32% |
+| 0.075/2 | 74.25% | 54.96% |
+| 0.1/2 | 73.45% | 54.70% |
+| 0.125/2 | 72.45% | 54.54% |
+| 0.125/4 | 69.45% | 53.37% |
+| 0.25/8 | 64.18% | 49.57% |
+
+Threshold calibration without frozen peeking: the dev clean-max 99th
+percentile (tau 6.2131) applied to the frozen clean set flags 0.96% of
+eligible tokens and reaches 54.92% true-top (vs 55.32% at the frozen
+anchored tau 6.1765); the dev-calibrated threshold transfers within
+0.4 pt. The FP/true-top trade-off on frozen shows 60% true-top costs
+1.38% token FP at 0.05/2 (tau 5.67), 1.38x the budget.
+
+Per-class thresholds: a dev-selected dl1/non-dl1 offset is 0 (dev 74.65%
+unchanged); frozen-tuned offsets reach at most 55.55% (delta -0.5) — null.
+
+### Rung 4 — context features
+
+All tested as additive terms on the dev-selected 0.05/2 blend:
+- slate-size calibration (-alpha*log(n_candidates)): dev prefers alpha=0
+  (74.65% vs 74.18% at 0.1); frozen gains at alpha>0 are frozen-tuned — null.
+- observed-word absolute PLL (distilroberta fixed tokenizer): dev prefers
+  beta=0 (74.65%), frozen-tuned beta=-0.1 reaches 57.35%; the synthetic and
+  frozen observed-PLL distributions differ (clean median -3.69 vs -2.94),
+  so this is a diagnostic only, not kept.
+- candidate features (dl2, edit distance, length ratio, quadratic rank):
+  all lower dev; the 2-feature channel blend is dev-optimal.
+- ASCII-alpha filter: no change at 0.05/2 (74.65% / 55.32%).
+
+### Rung 3 — DeBERTa-v3-base frozen probe and cross-encoder ensemble
+
+DeBERTa-v3-base combined (model-best epoch 1, strict tokenize) frozen probe:
+**55.48% true-top @ FP 1% raw** (tau
+5.4062, flag 40.68%; FP 0.5/2/5/10% =
+43.94% / 65.17% / 75.77% / 82.66%).
+With dev-selected blend 0.05/2: 56.53% frozen true-top @ FP 1% (tau 6.6626, frozen top-1 79.95%).
+distilroberta-base combined frozen probe: raw 45.96% true-top @ FP 1% (FP 0.5/2/5/10% = 36.16% / 55.71% / 68.32% / 76.86%);
+with dev-selected blend 0.05/2: 47.25% true-top @ FP 1%.
+
+Ensemble: per-model margins are standardized with dev-dump mean/std
+(ModernBERT sd 3.865, distilroberta 4.759, DeBERTa 4.670), weighted sum plus
+channel blend; weights and blend are selected on dev (`scripts/realword_ensemble_replay.py`).
+
+| ensemble (dev-selected grid) | dev true-top@FP1 | frozen true-top@FP1 | frozen top-1 |
+|---|---|---|---|
+| ModernBERT only, 0.05/2 | 74.65% | 55.32% | 81.63% |
+| ModernBERT 0.80 + DeBERTa 0.20, 0.125/2 | 75.78% | 57.47% | 82.01% |
+| ModernBERT 0.85 + distilroberta 0.15, 0.05/2 | 74.52% | 56.46% | 81.80% |
+| ModernBERT 0.70 + distilroberta 0.30, 0.05/3 | 74.85% | 55.44% | 81.58% |
+| 3-model 0.80/0.10/0.10, 0.075/2 | 75.98% | 57.24% | 82.03% |
+
+Dev selection over the ensemble grid picks 3-model 0.80/0.10/0.10 at
+0.075/2 (tied with 0.1/2; dev 75.98%, dev top-1 90.26%; bootstrap delta vs
+single +2.15 pt, 95% CI -1.9..+9.4, P(>0)=0.85). Frozen: 57.24% true-top @ FP 1%.
+(tau 5.936, flag rate 39.9%, frozen top-1 82.03%; FP 0.5/2/5/10% = 47.9 /
+66.5 / 78.3 / 85.5%). At that score 60% true-top costs 1.23% token FP
+(tau 5.597). The dev plateau of 3-model configs within 0.13 pt on dev
+(75.85-75.98%) measures 57.1-59.1% on frozen; the best plateau point
+(0.5/0.2/0.3, 0.025/2; dev 75.85%, two instances below the argmax) reaches
+59.11% frozen with 60% true-top at 1.08% token FP. It is recorded as
+sensitivity and not selected, because dev cannot distinguish it from the
+argmax.
+The 2-model ModernBERT+distilroberta ensemble is a dev-selection null: its
+dev-favoured point (0.70/0.30, 0.05/3) reaches only +0.12 pt frozen over
+ModernBERT alone; the ModernBERT+DeBERTa pair dev-argmax is 75.78% at
+0.80/0.20 0.125/2 (frozen 57.49%).
+
+### Rung 2 — prior-based hard-negative slate training
+
+`train_realword_distill_reranker.py --hard-frac 0.5 --hard-pool 24` fills
+16 of the 32 sampled slate slots from the top-24 channel-prior candidates
+(frequent words + dl1 table neighbours; 90.4% of frozen clean FP winners
+rank top-8 by prior). Same recipe as the combined ModernBERT-base run
+(3 epochs, 28,000 steps, 1,602 s). Learned priors collapse (log 0.165,
+dl1 -0.058 vs 0.248 / 0.554 baseline) and dev falls: raw 49.50%, best
+extended-grid 0.1/3 68.78% (ep 2; ep 1 0.125/4 69.79%) vs 74.65% for the
+baseline 0.05/2. Not frozen-probed. The approach as implemented is a
+measured null; model-mined hard negatives remain untested.
+
+### Verdict and next rung
+
+Gate NOT cleared. Best dev-selected frozen FP 1% true-top: **57.24%**
+(3-model ensemble (ModernBERT 0.80 / distilroberta 0.10 / DeBERTa 0.10) + dev-selected blend 0.075/2; frozen top-1 82.03%), 2.8 pt short of the 60% gate;
+coverage 60.96% and the FP 1% budget is met. The rung ladder: PLL+blend bar
+40.79%, feature reranker 43.49%, GitHub-domain distilroberta 45.15% raw /
+47.06% blended, combined ModernBERT-base 51.87% raw / 55.32% (dev-selected
+0.05/2), DeBERTa-v3-base combined raw 55.48% / 56.53% (dev-selected 0.05/2), dev-selected 3-model ensemble 57.24%.
+Next rung: (1) teacher-label the 29,900 GitHub-domain instances with the
+#455 prompt and distill (blocked on the owner's DEEPSEEK_KEY; the teacher
+probe was 56.8% @ FP 0.80%, the only rung near the gate); (2) a modest
+ensemble/feature or calibration gain: the dev-tied plateau point already
+reaches 59.11% at FP 1% and 60% true-top costs 1.08-1.23% token FP, so a
+~1 pt gain or a gate restatement to FP ~1.1-1.25% closes it; (3) generate a
+larger synthetic GitHub-domain set from the 109,203-sentence corpus and
+train longer/larger slate; (4) model-mined hard negatives (score the train
+slates with the current cross-encoder rather than the static prior).
+Gate restatement remains the owner's call: frozen top-1 is 82.03% for the
+selected ensemble (81.63% for ModernBERT 0.05/2), and 60% true-top costs
+1.23% token FP for the selected ensemble.

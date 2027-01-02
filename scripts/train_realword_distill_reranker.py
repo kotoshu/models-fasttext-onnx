@@ -63,7 +63,9 @@ FP_ANCHORS = (0.995, 0.99, 0.98, 0.95, 0.90)
 # External channel-prior blends (log rank-ratio weight, dl1 weight) scored
 # on dev next to the raw student. Entry 0 is the raw margin; (0.25, 8.0) is
 # the #439 blend the PLL bar (`en.probe.pllblend.fixed.json`) runs with.
-BLEND_GRID = ((0.0, 0.0), (0.125, 4.0), (0.25, 8.0))
+# Round 2 (#511) dev scans over the GitHub-domain dev dump selected the
+# lower-dl1 region (0.05/2 and 0.1/2), so the grid covers it.
+BLEND_GRID = ((0.0, 0.0), (0.05, 2.0), (0.1, 2.0), (0.125, 4.0), (0.25, 8.0))
 
 
 class SlotCache:
@@ -131,9 +133,26 @@ def load_examples(instances_path, state_path, labels, clean_fp="keep"):
     return train, dev, skipped
 
 
+def hard_prior(typo, cand, confusion, vocab, w_log=0.5, w_dl1=4.0):
+    """Channel-prior hardness score for a candidate against the observed word:
+    w_log * log((obs_idx+1)/(cand_idx+1)) + w_dl1 * dl1_flag. High scores are
+    the frequent / edit-distance-1 confusions where clean-token FPs live."""
+    oi = vocab.get(typo)
+    ci = vocab.get(cand)
+    lr = math.log((oi + 1.0) / (ci + 1.0)) if oi is not None and ci is not None else 0.0
+    dl1 = 1.0 if "dl1" in confusion.get(typo, {}).get(cand, ()) else 0.0
+    return w_log * lr + w_dl1 * dl1
+
+
 def build_group(ex, slots, confusion, vocab, rng=None, max_slate=0,
-                require_choice=True):
-    """Listwise group for one instance: option 0 = observed, rest = slate."""
+                require_choice=True, hard_frac=0.0, hard_pool=32,
+                hard_prior_log=0.5, hard_prior_dl1=4.0):
+    """Listwise group for one instance: option 0 = observed, rest = slate.
+
+    With hard_frac > 0, that fraction of the sampled slate is drawn from the
+    top-prior pool (frequent words + dl1 table neighbours) instead of
+    uniformly, so the clean-token FP candidates are trained every epoch.
+    """
     ctx = slots.get(ex["sentence"], ex["idx"])
     if ctx is None:
         return None
@@ -148,7 +167,19 @@ def build_group(ex, slots, confusion, vocab, rng=None, max_slate=0,
         chosen = choice if choice != "OK" else None
         rest = [c for c in cands if c != chosen]
         rng = rng or random
-        keep = rng.sample(rest, max(0, max_slate - (1 if chosen else 0)))
+        slots = max(0, max_slate - (1 if chosen else 0))
+        if hard_frac > 0:
+            n_hard = min(slots, int(round(hard_frac * max_slate)))
+            ranked = sorted(rest, key=lambda w: hard_prior(
+                ex["typo"], w, confusion, vocab, hard_prior_log, hard_prior_dl1),
+                reverse=True)
+            pool = ranked[:min(len(ranked), max(hard_pool, n_hard))]
+            keep = rng.sample(pool, min(n_hard, len(pool)))
+            chosen_set = set(keep)
+            rest = [c for c in rest if c not in chosen_set]
+            keep = keep + rng.sample(rest, min(slots - len(keep), len(rest)))
+        else:
+            keep = rng.sample(rest, min(slots, len(rest)))
         cands = keep + ([chosen] if chosen else [])
     seqs = [obs_seq]
     feats = [(0.0, 0.0)]
@@ -399,6 +430,14 @@ def main():
     ap.add_argument("--max-rows", type=int, default=2048)
     ap.add_argument("--max-slate", type=int, default=0,
                     help="cap candidates per instance per epoch (0 = full slate)")
+    ap.add_argument("--hard-frac", type=float, default=0.0,
+                    help="fraction of --max-slate filled from the top-prior "
+                         "hard-negative pool (frequent words + dl1 table "
+                         "neighbours); 0 = uniform random slate")
+    ap.add_argument("--hard-pool", type=int, default=32,
+                    help="size of the top-prior pool hard negatives are drawn from")
+    ap.add_argument("--hard-prior-log", type=float, default=0.5)
+    ap.add_argument("--hard-prior-dl1", type=float, default=4.0)
     ap.add_argument("--max-pieces", type=int, default=8)
     ap.add_argument("--max-len", type=int, default=128)
     ap.add_argument("--lr", type=float, default=5e-5)
@@ -492,6 +531,10 @@ def main():
         "strict_tokenize": bool(args.strict_tokenize),
         "labels": args.labels,
         "clean_fp": args.clean_fp,
+        "hard_slate": {
+            "frac": args.hard_frac, "pool": args.hard_pool,
+            "prior_log": args.hard_prior_log, "prior_dl1": args.hard_prior_dl1,
+        },
         "loss": {
             "target": args.target, "conf_weight": args.conf_weight,
             "clip_conf": args.clip_conf, "margin_weight": args.margin_weight,
@@ -529,7 +572,11 @@ def main():
                 gs = []
                 for i in idxs:
                     g = build_group(train_ex[i], slots, confusion, vocab,
-                                    rng=rng, max_slate=args.max_slate)
+                                    rng=rng, max_slate=args.max_slate,
+                                    hard_frac=args.hard_frac,
+                                    hard_pool=args.hard_pool,
+                                    hard_prior_log=args.hard_prior_log,
+                                    hard_prior_dl1=args.hard_prior_dl1)
                     if g is not None:
                         gs.append(g)
                 if gs:
